@@ -1,109 +1,165 @@
-# FRANKFURT LIFE - editor-side city blockout generator
-# Unreal Engine 5.8 | Enable Python Editor Script Plugin, restart, open an empty level,
-# then run this file from Tools > Execute Python Script.
+# FRANKFURT LIFE - expanded editor-side city map generator
+# Unreal Engine 5.8.x | Content-only project; no Visual Studio build required.
+# Run from Tools > Execute Python Script after enabling Python Editor Script Plugin.
 #
-# Creates editable greybox geometry only. It does NOT download third-party assets,
-# create finished interiors, or produce a shippable game.
+# This creates a large, editable greybox map from Unreal's built-in cube mesh.
+# It is a playable-world layout foundation, not finished art, interiors, traffic,
+# missions, or a complete game.
 
 import unreal
 import math
 
-PREFIX = "FL_Blockout_"
+PREFIX = "FL_Map_"
 CUBE_PATH = "/Engine/BasicShapes/Cube.Cube"
+CUBE = unreal.load_asset(CUBE_PATH)
 
-def spawn_cube(label, location, scale, material=None):
+def clear_previous_map():
+    # Re-running the generator replaces only actors created by this script.
+    for actor in unreal.EditorLevelLibrary.get_all_level_actors():
+        if actor and actor.get_actor_label().startswith(PREFIX):
+            unreal.EditorLevelLibrary.destroy_actor(actor)
+
+def cube(label, x, y, z, sx, sy, sz, yaw=0):
     actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
-        unreal.StaticMeshActor, unreal.Vector(*location), unreal.Rotator(0, 0, 0))
+        unreal.StaticMeshActor,
+        unreal.Vector(x, y, z),
+        unreal.Rotator(0, 0, yaw))
     if not actor:
-        unreal.log_error("Could not spawn " + label)
+        unreal.log_error("FRANKFURT LIFE: could not create " + label)
         return None
     actor.set_actor_label(PREFIX + label)
     comp = actor.get_editor_property("static_mesh_component")
-    cube = unreal.load_asset(CUBE_PATH)
-    if cube:
-        comp.set_static_mesh(cube)
-    actor.set_actor_scale3d(unreal.Vector(*scale))
-    if material:
-        comp.set_material(0, material)
+    if CUBE:
+        comp.set_static_mesh(CUBE)
+    actor.set_actor_scale3d(unreal.Vector(sx, sy, sz))
     return actor
 
-def make_city():
-    # Coordinates are metres-like Unreal units (centimetres); 1uu = 1cm.
-    # Main ground and water channel
-    spawn_cube("Ground", (0, 0, -120), (600, 600, 2))
-    spawn_cube("River", (0, 18000, -90), (180, 22, 1))
-    spawn_cube("Coastal_Inlet", (12500, 0, -85), (55, 180, 1))
+def building(label, x, y, width, depth, height, yaw=0):
+    return cube(label, x, y, height / 2.0,
+                width / 100.0, depth / 100.0, height / 100.0, yaw)
 
-    # North-south and east-west arterial roads
-    for x in [-12000, -4000, 4000, 12000]:
-        spawn_cube("Road_NS", (x, 0, -45), (1.8, 150, 0.18))
-    for y in [-12000, -4000, 4000, 12000]:
-        spawn_cube("Road_EW", (0, y, -44), (180, 1.8, 0.18))
+def road(label, x, y, length_x, length_y, width, z=12):
+    return cube(label, x, y, z, length_x / 100.0,
+                length_y / 100.0, width / 100.0, 0)
 
-    # Downtown grid: varied building massing with simple street setbacks.
-    heights = [1800, 2600, 3400, 2200, 4200, 3000, 1500, 2400, 3800]
-    idx = 0
-    for ix in range(-2, 3):
-        for iy in range(-2, 3):
-            if abs(ix) <= 1 and abs(iy) <= 1:
-                continue
-            x = ix * 8000
-            y = iy * 8000
-            h = heights[idx % len(heights)]
-            idx += 1
-            spawn_cube("Downtown_Tower_%02d" % idx,
-                       (x, y, h / 2), (18, 16, h / 200))
+def make_map():
+    clear_previous_map()
 
-    # Residential districts with lower blocks and courtyards.
-    for ix in range(-4, 5):
-        for iy in range(-4, 5):
-            if abs(ix) < 2 and abs(iy) < 2:
-                continue
-            x = ix * 6500 + 2800
-            y = iy * 6500 + 2800
-            h = 500 + ((ix * ix + iy * iy) % 5) * 170
-            spawn_cube("Residential_%02d_%02d" % (ix, iy),
-                       (x, y, h / 2), (12.5, 11, h / 200))
+    # World base: approximately 3.8 km x 3.8 km.
+    cube("World_Ground", 0, 0, -180, 190000 / 100.0,
+         190000 / 100.0, 3.0)
 
-    # Industrial district, warehouses and yard pads.
+    # Main river on the north side and a coastal inlet in the southeast.
+    cube("Main_River", 0, 137000, -20, 190000 / 100.0, 12500 / 100.0, 0.4)
+    cube("Harbor_Basin", 122000, -112000, -15, 52000 / 100.0,
+         47000 / 100.0, 0.4)
+    cube("Canal_Connector", 100000, -20000, -15, 8500 / 100.0,
+         93000 / 100.0, 0.4)
+
+    # City street grid. Wide avenues every 600 m, smaller connectors between.
+    for i, pos in enumerate([-150000, -90000, -30000, 30000, 90000, 150000]):
+        road("Avenue_NS_%02d" % i, pos, 0, 18000, 350000, 2600)
+        road("Avenue_EW_%02d" % i, 0, pos, 350000, 18000, 2600)
+    for i, pos in enumerate([-120000, -60000, 0, 60000, 120000]):
+        road("Street_NS_%02d" % i, pos, 0, 11000, 340000, 1400)
+        road("Street_EW_%02d" % i, 0, pos, 340000, 11000, 1400)
+
+    # Downtown core: a recognisable skyline with mixed tower heights.
+    tower_heights = [7800, 11200, 9200, 14500, 6500, 12600, 10400,
+                     15800, 8400, 11800, 7200, 13600, 9700, 6200]
+    tower_points = [
+        (-18000, -18000), (18000, -18000), (-18000, 18000),
+        (18000, 18000), (0, -26000), (0, 26000),
+        (-26000, 0), (26000, 0), (-42000, -18000),
+        (42000, 18000), (-42000, 18000), (42000, -18000),
+        (-18000, 42000), (18000, -42000)
+    ]
+    for i, (x, y) in enumerate(tower_points):
+        h = tower_heights[i]
+        building("Downtown_Tower_%02d" % i, x, y, 8500, 7800, h)
+        # Smaller podium beside each tower makes the skyline less uniform.
+        building("Downtown_Podium_%02d" % i, x + 8500, y + 7000,
+                 5200, 4800, 1800 + (i % 3) * 350)
+
+    # Residential districts west, south and northeast of the centre.
+    districts = [
+        ("West", -105000, 0), ("South", 0, -105000),
+        ("Northeast", 105000, 65000), ("Northwest", -105000, 80000)
+    ]
+    for district, cx, cy in districts:
+        for ix in range(4):
+            for iy in range(4):
+                x = cx + (ix - 1.5) * 19000
+                y = cy + (iy - 1.5) * 19000
+                h = 1800 + ((ix * 7 + iy * 3) % 5) * 450
+                building("Residential_%s_%02d_%02d" % (district, ix, iy),
+                         x, y, 9000, 7800, h)
+                if (ix + iy) % 2 == 0:
+                    building("Courtyard_Block_%s_%02d_%02d" % (district, ix, iy),
+                             x + 6500, y + 6000, 4200, 3800, 1100)
+
+    # Industrial/logistics quarter in the northwest: warehouses and yards.
+    for i in range(8):
+        x = -145000 + (i % 4) * 23000
+        y = 105000 + (i // 4) * 26000
+        building("Warehouse_%02d" % i, x, y, 17500, 12500, 950)
+        cube("Warehouse_Yard_%02d" % i, x, y - 9500, 8, 205, 75, 0.15)
+    for i in range(5):
+        building("Factory_Hall_%02d" % i, -155000 + i * 21000,
+                 155000, 14500, 11500, 1550)
+
+    # Marina and waterfront promenade.
+    for i in range(8):
+        x = 101000 + i * 5200
+        cube("Marina_Pier_%02d" % i, x, -112000, 30, 180, 2800, 0.5)
+    road("Waterfront_Promenade", 122000, -76000, 58000, 1800, 500, 18)
     for i in range(6):
-        x = -23000 + i * 5200
-        y = 25000
-        spawn_cube("Warehouse_%02d" % i, (x, y, 500), (22, 15, 5))
-        spawn_cube("Industrial_Yard_%02d" % i, (x, y - 2200, -35), (25, 9, 0.12))
+        building("Waterfront_Building_%02d" % i, 95000 + i * 10500,
+                 -65000, 7200, 6200, 2400 + (i % 3) * 500)
 
-    # Bridges crossing the river; approach ramps are represented by deck blocks.
-    for i, x in enumerate([-9000, 0, 9000]):
-        spawn_cube("Bridge_Deck_%02d" % i, (x, 18000, 180), (1500, 6500, 120))
-        spawn_cube("Bridge_Approach_A_%02d" % i, (x, 11500, 70), (1500, 3000, 80))
-        spawn_cube("Bridge_Approach_B_%02d" % i, (x, 24500, 70), (1500, 3000, 80))
+    # River crossings: three broad bridge decks with approach sections.
+    for i, x in enumerate([-90000, 0, 90000]):
+        road("River_Bridge_Deck_%02d" % i, x, 137000, 12500, 19000, 850, 700)
+        road("River_Bridge_West_%02d" % i, x, 119000, 12500, 17000, 850, 300)
+        road("River_Bridge_East_%02d" % i, x, 155000, 12500, 17000, 850, 300)
 
-    # Marina piers and a row of simple waterfront buildings.
-    for i in range(7):
-        x = 7000 + i * 1200
-        spawn_cube("Marina_Pier_%02d" % i, (x, -10000, -10), (180, 3600, 25))
-    for i in range(5):
-        x = 5000 + i * 2600
-        spawn_cube("Waterfront_Building_%02d" % i,
-                   (x, -14500, 380), (10, 8, 3.8))
+    # Large central-west park, paths, and sports/recreation pads.
+    cube("Riverside_Park", -78000, -35000, 5, 34000, 26000, 0.2)
+    for i in range(6):
+        road("Park_Path_%02d" % i, -78000 + i * 9500, -35000,
+             450, 22500, 180, 20)
+    cube("Park_Lake", -82000, -35000, 18, 7800, 4200, 0.25)
+    cube("Sports_Field", -65000, -60000, 18, 9500, 6200, 0.25)
 
-    # Park green space placeholders and path strips.
-    spawn_cube("Central_Park", (-5000, -5000, -25), (3600, 2800, 0.12))
-    for i in range(5):
-        spawn_cube("Park_Path_%02d" % i, (-5000 + i * 1200, -5000, -5),
-                   (0.35, 26, 0.08))
+    # Suburban edge and rural green belt.
+    for i in range(10):
+        x = -155000 + i * 32000
+        building("Suburban_House_%02d" % i, x, -158000, 2200, 1800,
+                 650 + (i % 3) * 100)
+    for i in range(12):
+        x = -165000 + i * 30000
+        cube("Green_Belt_Patch_%02d" % i, x, 174000, 3, 11000, 8500, 0.12)
 
-    # Basic lighting so the generated level is visible.
-    light = unreal.EditorLevelLibrary.spawn_actor_from_class(
-        unreal.DirectionalLight, unreal.Vector(0, 0, 12000), unreal.Rotator(-45, 0, 0))
-    if light:
-        light.set_actor_label(PREFIX + "Sun")
+    # Simple perimeter highway loop with four broad entry connectors.
+    road("Highway_North", 0, 177000, 350000, 5200, 1200, 22)
+    road("Highway_South", 0, -177000, 350000, 5200, 1200, 22)
+    road("Highway_West", -177000, 0, 5200, 350000, 1200, 22)
+    road("Highway_East", 177000, 0, 5200, 350000, 1200, 22)
+    for i, (x, y) in enumerate([(-90000, 0), (90000, 0), (0, -90000), (0, 90000)]):
+        road("Highway_Ramp_%02d" % i, x, y, 9000, 9000, 650, 28)
+
+    # Basic lighting actors for a visible editor preview.
+    sun = unreal.EditorLevelLibrary.spawn_actor_from_class(
+        unreal.DirectionalLight, unreal.Vector(0, 0, 45000),
+        unreal.Rotator(-45, 0, 0))
+    if sun:
+        sun.set_actor_label(PREFIX + "Sun")
     sky = unreal.EditorLevelLibrary.spawn_actor_from_class(
-        unreal.SkyLight, unreal.Vector(0, 0, 10000), unreal.Rotator(0, 0, 0))
+        unreal.SkyLight, unreal.Vector(0, 0, 30000), unreal.Rotator(0, 0, 0))
     if sky:
         sky.set_actor_label(PREFIX + "SkyLight")
 
-    unreal.log("FRANKFURT LIFE blockout generated. Save the level as /Game/Maps/FL_City_Blockout.")
+    unreal.log("FRANKFURT LIFE: expanded city blockout created. Save the level.")
     unreal.EditorLevelLibrary.save_current_level()
 
-make_city()
+make_map()
