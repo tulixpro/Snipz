@@ -30,7 +30,7 @@ def spawn_cube(label, location, scale, material=None):
 def make_city():
     # Coordinates are metres-like Unreal units (centimetres); 1uu = 1cm.
     # Main ground and water channel
-    spawn_cube("Ground", (0, 0, -120), (180, 150, 2))
+    spawn_cube("Ground", (0, 0, -120), (600, 600, 2))
     spawn_cube("River", (0, 18000, -90), (180, 22, 1))
     spawn_cube("Coastal_Inlet", (12500, 0, -85), (55, 180, 1))
 
@@ -52,7 +52,7 @@ def make_city():
             h = heights[idx % len(heights)]
             idx += 1
             spawn_cube("Downtown_Tower_%02d" % idx,
-                       (x, y, h / 2), (1800, 1600, h / 2))
+                       (x, y, h / 2), (18, 16, h / 200))
 
     # Residential districts with lower blocks and courtyards.
     for ix in range(-4, 5):
@@ -63,14 +63,14 @@ def make_city():
             y = iy * 6500 + 2800
             h = 500 + ((ix * ix + iy * iy) % 5) * 170
             spawn_cube("Residential_%02d_%02d" % (ix, iy),
-                       (x, y, h / 2), (1250, 1100, h / 2))
+                       (x, y, h / 2), (12.5, 11, h / 200))
 
     # Industrial district, warehouses and yard pads.
     for i in range(6):
         x = -23000 + i * 5200
         y = 25000
-        spawn_cube("Warehouse_%02d" % i, (x, y, 500), (2200, 1500, 500))
-        spawn_cube("Industrial_Yard_%02d" % i, (x, y - 2200, -35), (2500, 900, 0.12))
+        spawn_cube("Warehouse_%02d" % i, (x, y, 500), (22, 15, 5))
+        spawn_cube("Industrial_Yard_%02d" % i, (x, y - 2200, -35), (25, 9, 0.12))
 
     # Bridges crossing the river; approach ramps are represented by deck blocks.
     for i, x in enumerate([-9000, 0, 9000]):
@@ -85,13 +85,13 @@ def make_city():
     for i in range(5):
         x = 5000 + i * 2600
         spawn_cube("Waterfront_Building_%02d" % i,
-                   (x, -14500, 380), (1000, 800, 380))
+                   (x, -14500, 380), (10, 8, 3.8))
 
     # Park green space placeholders and path strips.
     spawn_cube("Central_Park", (-5000, -5000, -25), (3600, 2800, 0.12))
     for i in range(5):
         spawn_cube("Park_Path_%02d" % i, (-5000 + i * 1200, -5000, -5),
-                   (35, 2600, 0.08))
+                   (0.35, 26, 0.08))
 
     # Basic lighting so the generated level is visible.
     light = unreal.EditorLevelLibrary.spawn_actor_from_class(
