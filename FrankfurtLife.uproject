@@ -2,13 +2,12 @@
   "FileVersion": 3,
   "EngineAssociation": "5.8",
   "Category": "Games",
-  "Description": "FRANKFURT LIFE - PC Open World Prototype",
+  "Description": "FRANKFURT LIFE - PC Open World Prototype for Unreal Engine 5.8.4",
   "Modules": [
     { "Name": "FrankfurtLife", "Type": "Runtime", "LoadingPhase": "Default" }
   ],
   "Plugins": [
     { "Name": "PythonScriptPlugin", "Enabled": true },
-    { "Name": "EnhancedInput", "Enabled": true },
-    { "Name": "WorldPartitionHLODUtilities", "Enabled": true }
+    { "Name": "EnhancedInput", "Enabled": true }
   ]
 }
