@@ -82,8 +82,8 @@ def building(label, x, y, w, d, h, facade, glass, roof):
     spawn_box(label + "_Facade", x, y, h/2, w, d, h, facade)
     spawn_box(label + "_Roof", x, y, h + 35, w + 80, d + 80, 70, roof)
     # Repeating glass strips on the street-facing side create a readable window rhythm.
-    floors = max(2, int(h / 340.0))
-    cols = max(2, int(w / 520.0))
+    floors = min(14, max(2, int(h / 1000.0)))
+    cols = min(8, max(2, int(w / 1200.0)))
     for floor in range(floors):
         z = 210 + floor * (h - 350) / max(1, floors - 1)
         for col in range(cols):
