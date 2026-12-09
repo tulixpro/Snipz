@@ -1,37 +1,31 @@
 # FRANKFURT LIFE — Unreal Engine 5.8 PC Prototype
 
-This branch starts the conversion of this repository into an original Unreal Engine project. The existing Snipz application remains unchanged on `main`.
+This is an early playable foundation, not a finished commercial open-world game.
 
-## Current deliverable
+## Does the project file launch Unreal?
 
-- Unreal Engine 5.8 C++ project skeleton.
-- Editor Python script that generates an editable city greybox: road grid, downtown massing, residential blocks, industrial yards, river channel, bridges, marina piers, park and basic lighting.
-- PC-first project configuration.
+Yes. `FrankfurtLife.uproject` is the Unreal project descriptor. On Windows 11, install Unreal Engine 5.8 through Epic Games Launcher, then double-click the file or right-click it and choose **Launch**. If Windows asks which engine version to use, select 5.8. The first launch may ask to build the C++ modules; install Visual Studio 2022 with the **Game development with C++** workload and Windows SDK if needed.
 
-## Create the first map
+## Included in this branch
 
-1. Install Unreal Engine 5.8 through Epic Games Launcher.
-2. Open `FrankfurtLife.uproject` and allow Unreal to compile the C++ module.
-3. In Edit → Plugins, enable **Python Editor Script Plugin** and restart the editor.
-4. Create/open an empty level.
-5. Use Tools → Execute Python Script and select `Content/Python/BuildFrankfurtLifeBlockout.py`.
-6. Save the level as `/Game/Maps/FL_City_Blockout`.
+- UE 5.8 project descriptor and C++ module.
+- Basic first-person player controller: WASD movement, mouse look, E interaction trace.
+- Default game mode that spawns the first-person character.
+- Editor Python script for an editable greybox city with road grid, block buildings, river, bridges, marina, park and industrial zone.
 
-The generated level is a blockout made from Unreal's built-in cube mesh. It is not a finished photorealistic map and has not been compiled or run in this repository environment.
+## Generate the blockout
 
-## Planned systems
+1. Open the project and allow the C++ build to finish.
+2. Enable **Python Editor Script Plugin** under Edit → Plugins and restart Unreal.
+3. Create a new empty level.
+4. Choose Tools → Execute Python Script and run `Content/Python/BuildFrankfurtLifeBlockout.py`.
+5. Save the level as `/Game/Maps/FL_City_Blockout`.
+6. Press Play. The basic character uses WASD, mouse and E.
 
-- World Partition streaming and HLOD for the large map.
-- Modular building/interior kit and enterable building framework.
-- Enhanced Input, first-person character and interaction framework.
-- Chaos Vehicles and vehicle data assets.
-- NPC schedules, navigation and ambient traffic.
-- Fictional emergency dispatch and police-response gameplay.
-- Day/night, weather, water, lighting and audio.
-- Save game, economy, property, missions, in-game phone and CITYGRAM.
+If the generated map is not found at startup, open the saved level manually and set it as the Game Default Map in Project Settings → Maps & Modes.
 
-These are planned systems, not yet implemented. Use original assets or assets with licenses that explicitly allow use in a game; record attribution and license details for each imported asset. Do not copy GTA assets, names, logos, characters, maps, music or other protected content.
+## Not included yet
 
-## Hardware target
+No finished art assets, licensed external models, detailed interiors, traffic simulation, vehicle driving, NPC schedules, police AI, missions, economy, smartphone, CITYGRAM or polished UI are implemented yet. The generated city is a blockout built from primitive meshes. The project has not been compiled or tested in an Unreal Editor session here.
 
-Initial target: Windows 11 PC, configurable scalability, with a performance profile intended to be tuned on the target RTX 3060 Ti. Actual frame rate depends on CPU, resolution, scene complexity and asset quality; no FPS target is guaranteed until profiled in Unreal.
+Use only original or appropriately licensed assets. Record asset licenses and attribution. This is an original game concept, not a GTA asset or code reproduction.
