@@ -63,7 +63,7 @@ int32 UFLMapWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Geometr
     // Player location marker.
     const FVector2D Marker = P(0.51f, 0.43f);
     FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 4,
-        Geometry.ToPaintGeometry(Marker - FVector2D(8,8), FVector2D(16,16)),
+        PhoneGeometry.ToPaintGeometry(Marker - FVector2D(8,8), FVector2D(16,16)),
         WhiteBrush, ESlateDrawEffect::None, FLinearColor(0.20f,0.88f,0.98f));
     FSlateDrawElement::MakeText(OutDrawElements, LayerId + 4, PhoneGeometry.ToPaintGeometry(
         Marker + FVector2D(14,-10), FVector2D(1,1)), FText::FromString(TEXT("DU")),
