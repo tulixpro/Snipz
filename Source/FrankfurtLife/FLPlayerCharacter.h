@@ -5,6 +5,7 @@
 #include "FLPlayerCharacter.generated.h"
 
 class UCameraComponent;
+class UFLMapWidget;
 
 UCLASS()
 class FRANKFURTLIFE_API AFLPlayerCharacter : public ACharacter
@@ -19,10 +20,16 @@ protected:
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
+    void ToggleMap();
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
     UPROPERTY(EditAnywhere, Category="Interaction")
     float InteractionDistance = 350.0f;
+
+    UPROPERTY()
+    TObjectPtr<UFLMapWidget> MapWidget;
+
+    bool bMapOpen = false;
 };
