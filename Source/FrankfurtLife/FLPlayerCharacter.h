@@ -15,9 +15,7 @@ public:
     AFLPlayerCharacter();
 
 protected:
-    virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
-
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Interact();
