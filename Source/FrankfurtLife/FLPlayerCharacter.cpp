@@ -1,9 +1,7 @@
 #include "FLPlayerCharacter.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
-#include "DrawDebugHelpers.h"
-#include "Engine/World.h"
-#include "GameFramework/Controller.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 AFLPlayerCharacter::AFLPlayerCharacter()
 {
@@ -14,11 +12,6 @@ AFLPlayerCharacter::AFLPlayerCharacter()
     FirstPersonCamera->bUsePawnControlRotation = true;
     bUseControllerRotationYaw = true;
     GetCharacterMovement()->bOrientRotationToMovement = false;
-}
-
-void AFLPlayerCharacter::BeginPlay()
-{
-    Super::BeginPlay();
 }
 
 void AFLPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -45,7 +38,7 @@ void AFLPlayerCharacter::MoveRight(float Value)
 
 void AFLPlayerCharacter::Interact()
 {
-    if (!FirstPersonCamera) return;
+    if (!FirstPersonCamera || !GetWorld()) return;
     const FVector Start = FirstPersonCamera->GetComponentLocation();
     const FVector End = Start + FirstPersonCamera->GetForwardVector() * InteractionDistance;
     FHitResult Hit;
@@ -54,7 +47,7 @@ void AFLPlayerCharacter::Interact()
     {
         if (AActor* Target = Hit.GetActor())
         {
-            // Placeholder interaction hook: interactable actors can implement this event later.
+            // Interactable actors may expose an OnPlayerInteract function.
             Target->CallFunctionByNameWithArguments(TEXT("OnPlayerInteract"), *GLog, nullptr, true);
         }
     }
