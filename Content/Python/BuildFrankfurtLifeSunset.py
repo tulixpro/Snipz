@@ -26,7 +26,7 @@ def hide_old_moon_and_sky():
 
 def clear_visuals():
     for actor in unreal.EditorLevelLibrary.get_all_level_actors():
-        if actor and actor.get_actor_label().startswith(PREFIX):
+        if actor and (actor.get_actor_label().startswith(PREFIX) or actor.get_actor_label().startswith("FL_Map_") or actor.get_actor_label().startswith("FL_Blockout_")):
             unreal.EditorLevelLibrary.destroy_actor(actor)
 
 def make_material(name, color, roughness=0.8, metallic=0.0):
