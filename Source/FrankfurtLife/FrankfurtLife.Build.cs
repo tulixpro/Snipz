@@ -8,7 +8,7 @@ public class FrankfurtLife : ModuleRules
         PublicDependencyModuleNames.AddRange(new string[]
         {
             "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
-            "AIModule", "GameplayTasks", "NavigationSystem", "UMG"
+            "AIModule", "GameplayTasks", "NavigationSystem", "UMG", "Slate", "SlateCore"
         });
     }
 }
