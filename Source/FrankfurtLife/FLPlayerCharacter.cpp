@@ -1,7 +1,10 @@
 #include "FLPlayerCharacter.h"
+#include "FLMapWidget.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Blueprint/UserWidget.h"
+#include "GameFramework/PlayerController.h"
 
 AFLPlayerCharacter::AFLPlayerCharacter()
 {
@@ -22,23 +25,24 @@ void AFLPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAxis("Turn", this, &APawn::AddControllerYawInput);
     PlayerInputComponent->BindAxis("LookUp", this, &APawn::AddControllerPitchInput);
     PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &AFLPlayerCharacter::Interact);
+    PlayerInputComponent->BindAction("OpenMap", IE_Pressed, this, &AFLPlayerCharacter::ToggleMap);
 }
 
 void AFLPlayerCharacter::MoveForward(float Value)
 {
-    if (Controller && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
+    if (Controller && !bMapOpen && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
         AddMovementInput(GetActorForwardVector(), Value);
 }
 
 void AFLPlayerCharacter::MoveRight(float Value)
 {
-    if (Controller && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
+    if (Controller && !bMapOpen && FMath::Abs(Value) > KINDA_SMALL_NUMBER)
         AddMovementInput(GetActorRightVector(), Value);
 }
 
 void AFLPlayerCharacter::Interact()
 {
-    if (!FirstPersonCamera || !GetWorld()) return;
+    if (bMapOpen || !FirstPersonCamera || !GetWorld()) return;
     const FVector Start = FirstPersonCamera->GetComponentLocation();
     const FVector End = Start + FirstPersonCamera->GetForwardVector() * InteractionDistance;
     FHitResult Hit;
@@ -46,9 +50,35 @@ void AFLPlayerCharacter::Interact()
     if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
     {
         if (AActor* Target = Hit.GetActor())
-        {
-            // Interactable actors may expose an OnPlayerInteract function.
             Target->CallFunctionByNameWithArguments(TEXT("OnPlayerInteract"), *GLog, nullptr, true);
-        }
+    }
+}
+
+void AFLPlayerCharacter::ToggleMap()
+{
+    APlayerController* PC = Cast<APlayerController>(Controller);
+    if (!PC) return;
+    if (!MapWidget)
+        MapWidget = CreateWidget<UFLMapWidget>(PC, UFLMapWidget::StaticClass());
+    if (!MapWidget) return;
+
+    bMapOpen = !bMapOpen;
+    if (bMapOpen)
+    {
+        MapWidget->AddToViewport(100);
+        PC->SetIgnoreLookInput(true);
+        PC->SetIgnoreMoveInput(true);
+        PC->bShowMouseCursor = true;
+        FInputModeGameAndUI Mode;
+        Mode.SetHideCursorDuringCapture(false);
+        PC->SetInputMode(Mode);
+    }
+    else
+    {
+        MapWidget->RemoveFromParent();
+        PC->SetIgnoreLookInput(false);
+        PC->SetIgnoreMoveInput(false);
+        PC->bShowMouseCursor = false;
+        PC->SetInputMode(FInputModeGameOnly());
     }
 }
