@@ -2,12 +2,8 @@
   "FileVersion": 3,
   "EngineAssociation": "5.8",
   "Category": "Games",
-  "Description": "FRANKFURT LIFE - PC Open World Prototype for Unreal Engine 5.8.4",
-  "Modules": [
-    { "Name": "FrankfurtLife", "Type": "Runtime", "LoadingPhase": "Default" }
-  ],
+  "Description": "FRANKFURT LIFE - Blueprint/content-only prototype for Unreal Engine 5.8.4 (no Visual Studio build required)",
   "Plugins": [
-    { "Name": "PythonScriptPlugin", "Enabled": true },
-    { "Name": "EnhancedInput", "Enabled": true }
+    { "Name": "PythonScriptPlugin", "Enabled": true }
   ]
 }
