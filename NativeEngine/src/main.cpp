@@ -149,7 +149,10 @@ int main() {
                 if (dx < b.size.x * 0.5f + 2.2f && dz < b.size.z * 0.5f + 4.0f && b.p.y > 2.0f) {
                     const float impact = std::clamp(std::abs(carSpeed) / 42.0f, 0.08f, 0.85f);
                     if (collisionCooldown <= 0.0f) {
-                        carDamage.apply_impact(VehicleZone::Front, impact, static_cast<std::uint32_t>(worldTime * 1000.0f));
+                        const VehicleZone impactZone = (std::abs(carSpeed) < 1.0f) ? VehicleZone::Front :
+                            (carSpeed > 0.0f ? VehicleZone::Front : VehicleZone::Rear);
+                        carDamage.apply_impact(impactZone, impact, static_cast<std::uint32_t>(worldTime * 1000.0f));
+                        carDamage.add_dirt(impact * 0.12);
                         collisionCooldown = 0.9f;
                     }
                     carPosition = oldPosition;
@@ -200,7 +203,6 @@ int main() {
                 for (int side : {-1,1}) {
                     DrawCube({(float)i+side*22.0f,0.12f,0},{0.8f,0.06f,2200.0f},Color{110,113,111,255});
                 }
-                }
             }
             for (const auto& b: buildings) {
                 DrawCube(b.p,b.size,b.color);
@@ -250,9 +252,11 @@ int main() {
             for (int side : {-1,1}) {
                 for (int axle : {-1,1}) {
                     const Vector3 wheel={carPosition.x+side*2.05f,carY-0.38f,carPosition.z+axle*2.35f};
-                    DrawCylinder(wheel,0.68f,0.68f,0.42f,16,Color{22,23,25,255});
-                    DrawCylinder({wheel.x+side*0.22f,wheel.y,wheel.z},0.36f,0.36f,0.44f,12,Color{145,151,157,255});
-                    DrawSphere({wheel.x+side*0.45f,wheel.y,wheel.z},0.10f,Color{195,198,200,255});
+                    const Vector3 axleStart={wheel.x-side*0.25f,wheel.y,wheel.z};
+                    const Vector3 axleEnd={wheel.x+side*0.25f,wheel.y,wheel.z};
+                    DrawCylinderEx(axleStart,axleEnd,0.68f,0.68f,18,Color{22,23,25,255});
+                    DrawCylinderEx({wheel.x+side*0.25f,wheel.y,wheel.z},{wheel.x+side*0.31f,wheel.y,wheel.z},0.36f,0.36f,16,Color{145,151,157,255});
+                    DrawSphere({wheel.x+side*0.34f,wheel.y,wheel.z},0.10f,Color{195,198,200,255});
                 }
                 DrawCube({carPosition.x+side*2.0f,carY+0.58f,carPosition.z+0.2f},{0.42f,0.22f,0.48f},Color{38,43,48,255});
             }
@@ -266,9 +270,46 @@ int main() {
                 DrawCube({carPosition.x-1.72f, carY+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
             if (!carDamage.state().glass[3].broken)
                 DrawCube({carPosition.x+1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
-            // Damage becomes visible as darkened body panels after repeated impacts.
-            if (carDamage.state().zones[static_cast<std::size_t>(VehicleZone::Front)].deformation > 0.02)
-                DrawCube({carPosition.x, carPosition.y-0.05f, carPosition.z+3.62f}, {3.5f,0.35f,0.22f}, Color{35,35,39,255});
+            // Damage visualization: dented bumpers/panels, paint scrapes, cracked glass and engine smoke.
+            const auto& damage=carDamage.state();
+            const float frontDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::Front)].deformation;
+            const float rearDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::Rear)].deformation;
+            const float leftDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::LeftSide)].deformation;
+            const float rightDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::RightSide)].deformation;
+            if(frontDent>0.015f) {
+                DrawCube({carPosition.x,carY-0.30f,carPosition.z+3.42f},{3.5f,0.42f+frontDent*0.22f,0.24f+frontDent*0.35f},Color{39,42,46,255});
+                DrawCube({carPosition.x-1.0f,carY+0.12f,carPosition.z+3.67f},{0.72f,0.25f,0.09f},Color{75,78,81,255});
+            }
+            if(rearDent>0.015f)
+                DrawCube({carPosition.x,carY-0.28f,carPosition.z-3.48f},{3.45f,0.38f+rearDent*0.25f,0.25f+rearDent*0.28f},Color{43,45,48,255});
+            if(leftDent>0.015f)
+                DrawCube({carPosition.x-2.04f+leftDent*0.20f,carY+0.05f,carPosition.z},{0.22f+leftDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
+            if(rightDent>0.015f)
+                DrawCube({carPosition.x+2.04f-rightDent*0.20f,carY+0.05f,carPosition.z},{0.22f+rightDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
+            const float scratches=(float)damage.zones[0].paint_damage;
+            for(int mark=0;mark<(int)(scratches*12.0f);++mark) {
+                const float offset=(mark%4)*0.38f-0.57f;
+                DrawLine3D({carPosition.x+offset,carY+0.42f+mark*0.025f,carPosition.z+3.70f},
+                           {carPosition.x+offset+0.22f,carY+0.36f+mark*0.025f,carPosition.z+3.705f},Color{190,185,173,255});
+            }
+            if(!damage.glass[0].broken && damage.glass[0].integrity<0.98) {
+                const Vector3 glassCenter={carPosition.x,carY+1.0f,carPosition.z+1.77f};
+                for(int ray=0;ray<8;++ray) {
+                    const float a=ray*0.785398f;
+                    DrawLine3D(glassCenter,{glassCenter.x+std::cos(a)*1.25f,glassCenter.y+std::sin(a)*0.34f,glassCenter.z+0.01f},Color{205,220,225,220});
+                }
+                DrawSphere(glassCenter,0.045f,Color{220,230,232,230});
+            }
+            if(damage.engine_health<0.72) {
+                for(int puff=0;puff<5;++puff) {
+                    const float phase=worldTime*1.8f+puff*1.3f;
+                    const float rise=std::fmod(phase,2.8f);
+                    DrawSphere({carPosition.x+std::sin(phase)*0.22f,carY+1.5f+rise,carPosition.z+2.7f},0.18f+rise*0.09f,Fade(LIGHTGRAY,0.42f-rise*0.10f));
+                }
+            }
+            // Dirt accumulates as a translucent-looking dark lower trim band.
+            if(damage.dirt_amount>0.02)
+                DrawCube({carPosition.x,carY-0.48f,carPosition.z},{4.18f,0.18f,6.9f},Color{72,65,54,255});
             // Subtle atmospheric horizon haze as layered distant skyline silhouettes.
             for (int layer=0;layer<3;++layer) {
                 const float z=680.0f+layer*115.0f;
@@ -304,7 +345,7 @@ int main() {
         DrawText(TextFormat("Wind: %.1f m/s | Wolken: %.0f%%",env.wind_mps,env.cloud_cover*100),32,84,17,LIGHTGRAY);
         if (driving) {
             DrawText(TextFormat("FAHRZEUG | Tempo: %.0f km/h", std::abs(carSpeed) * 3.6f), 32, 112, 15, SKYBLUE);
-            DrawText(TextFormat("Motor %.0f%% | Frontschaden %.0f%% | Scheibe: %s", carDamage.state().engine_health*100.0, carDamage.state().zones[0].deformation*100.0, carDamage.state().glass[0].broken ? "beschaedigt" : "intakt"), 32, 134, 14, LIGHTGRAY);
+            DrawText(TextFormat("Motor %.0f%% | Reifen %.0f%% | Treffer %u", carDamage.state().engine_health*100.0, carDamage.state().tire_health*100.0, carDamage.state().collision_count), 32, 134, 14, LIGHTGRAY);
             DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
