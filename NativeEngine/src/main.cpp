@@ -92,6 +92,12 @@ int main() {
     SetWindowMinSize(960, 600);
     SetExitKey(KEY_NULL);
 
+    // Native OpenGL post-processing pass (no Unreal Engine dependency).
+    RenderTexture2D postFxTarget = LoadRenderTexture(1440, 900);
+    SetTextureFilter(postFxTarget.texture, TEXTURE_FILTER_BILINEAR);
+    Shader postFxShader = LoadShader(0, "assets/shaders/CoastalPostFX.fs");
+    const bool postFxEnabled = IsShaderValid(postFxShader);
+
     // Load optimized glTF coastal assets from the bundled assets folder.
     Model coastalPalmModel = {0};
     Model waterfrontHotelModel = {0};
@@ -516,6 +522,7 @@ int main() {
         sky = ColorBrightness(sky, exposure);
         if (env.cloud_cover > 0.6) sky = MixColor(sky, Color{90,99,112,255}, (float)env.cloud_cover*0.55f);
         BeginDrawing();
+        BeginTextureMode(postFxTarget);
         ClearBackground(sky);
         BeginMode3D(camera);
             // Main river and banks.
@@ -1086,8 +1093,18 @@ int main() {
             if(phoneApp==6) socialPhone.draw(GetScreenWidth(),GetScreenHeight(),x,y,w);
             DrawText("P oder ESC: Handy schliessen",(int)x+20,(int)y+540,9,SKYBLUE);
         }
+        EndTextureMode();
+        ClearBackground(BLACK);
+        if (postFxEnabled) BeginShaderMode(postFxShader);
+        DrawTexturePro(postFxTarget.texture,
+            {0.0f, 0.0f, (float)postFxTarget.texture.width, -(float)postFxTarget.texture.height},
+            {0.0f, 0.0f, (float)GetScreenWidth(), (float)GetScreenHeight()},
+            {0.0f, 0.0f}, 0.0f, WHITE);
+        if (postFxEnabled) EndShaderMode();
         EndDrawing();
     }
+    UnloadRenderTexture(postFxTarget);
+    if (postFxEnabled) UnloadShader(postFxShader);
     if (coastalPalmModel.meshCount>0) UnloadModel(coastalPalmModel);
     if (waterfrontHotelModel.meshCount>0) UnloadModel(waterfrontHotelModel);
     if (coastalSpeedboatModel.meshCount>0) UnloadModel(coastalSpeedboatModel);
