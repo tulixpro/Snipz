@@ -1,6 +1,6 @@
 {
   "project": "FRANKFURT LIFE",
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "prototype_design_data_not_runtime_implemented",
   "currency": {
     "name": "Euro",
@@ -126,7 +126,11 @@
           "dealerships",
           "emergency_event_markers",
           "route_planning",
-          "map_zoom_and_filters"
+          "map_zoom_and_filters",
+          "bike_lanes",
+          "bike_racks",
+          "scooter_stations",
+          "charging_points"
         ]
       },
       {
@@ -196,7 +200,9 @@
           "parking_location",
           "service_reminders",
           "active_vehicle_selection",
-          "vehicle_documents_fictional"
+          "vehicle_documents_fictional",
+          "owned_bicycles_and_scooters",
+          "micromobility_battery_state"
         ]
       },
       {
@@ -255,7 +261,8 @@
     "dealerships": [
       "Innenstadt Autohaus",
       "Gebrauchtwagenzentrum",
-      "Nutzfahrzeughof"
+      "Nutzfahrzeughof",
+      "Fahrradladen und E-Mobilitäts-Shop"
     ],
     "requirements": [
       "available_balance",
@@ -533,9 +540,18 @@
       "bus",
       "motorcycle",
       "bicycle",
-      "electric_bicycle"
+      "electric_bicycle",
+      "e_scooter",
+      "shared_e_scooter",
+      "city_bicycle",
+      "mountain_bicycle",
+      "road_bicycle",
+      "cargo_bicycle",
+      "folding_bicycle",
+      "bmx",
+      "electric_cargo_bike"
     ],
-    "note": "Targets only. No licensed or imported vehicle meshes are included in this data file."
+    "note": "100 distinct car models remain a separate long-term target. Bicycle and e-scooter models are additional micromobility assets, not counted as cars. No external meshes are bundled in this data file."
   },
   "safety_and_scope": {
     "crime_content": "fictional_non_graphic_story_events_only",
@@ -546,5 +562,40 @@
       "ambulance"
     ],
     "note": "This JSON is structured design data, not a connected runtime system."
+  },
+  "micromobility": {
+    "modes": [
+      "bicycle",
+      "electric_bicycle",
+      "cargo_bicycle",
+      "e_scooter",
+      "shared_e_scooter"
+    ],
+    "features": [
+      "rideable_vehicle_blueprint_target",
+      "front_and_rear_light_states",
+      "bell_or_electric_buzzer_audio",
+      "parking_and_rack_interaction",
+      "designated_bike_lane_navigation",
+      "speed_limited_city_mobility",
+      "battery_state_for_electric_modes",
+      "rental_pickup_and_return_for_shared_scooters",
+      "ownership_and_garage_for_personal_bikes"
+    ],
+    "world_props": [
+      "bike_racks",
+      "scooter_parking_bays",
+      "rental_scooter_stations",
+      "charging_points",
+      "bike_lane_markings",
+      "repair_stands"
+    ],
+    "npc_behaviors": [
+      "cyclist_lane_following",
+      "pedestrian_yielding_at_crossings",
+      "scooter_parking_compliance",
+      "bike_lock_and_unlock_abstract_interaction"
+    ],
+    "safety_and_scope": "Fictional game mechanics only; use safe, non-real-world instructional presentation."
   }
 }
