@@ -391,4 +391,47 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawLine3D({boatX,0.2f,boatZ+15.0f},{boatX,0.12f,boatZ+45.0f},Fade(WHITE,0.25f));
     }
 }
+
+    // Additional coastal-city detail pass (keeps the original non-Portuguese style).
+    // Street furniture, layered facade accents, utility details, landscaping and marina props.
+    for (int i=0;i<18;++i) {
+        const float x=-820.0f+i*92.0f;
+        const float z=235.0f+std::sin(i*0.7f)*28.0f;
+        DrawCube({x,0.12f,z},{5.4f,0.24f,2.0f},Color{105,111,113,255});
+        DrawCube({x,0.32f,z-0.7f},{4.8f,0.12f,0.08f},Color{224,217,194,255});
+        DrawCube({x,0.32f,z+0.7f},{4.8f,0.12f,0.08f},Color{224,217,194,255});
+        DrawCylinder({x+2.0f,0.8f,z},0.12f,0.12f,1.35f,8,Color{75,82,82,255});
+        DrawCube({x+2.0f,1.5f,z},{0.6f,0.35f,0.42f},Color{48,58,62,255});
+    }
+    for (int i=0;i<14;++i) {
+        const float x=-760.0f+i*112.0f;
+        const float z=-360.0f+(i%3)*34.0f;
+        DrawCube({x,2.8f,z},{13.0f,5.6f,0.22f},Color{211,205,187,255});
+        for(int w=0;w<4;++w) {
+            const float wx=x-4.5f+w*3.0f;
+            DrawCube({wx,3.0f,z-0.16f},{1.35f,1.8f,0.10f},Color{86,145,166,255});
+            DrawCube({wx,3.0f,z-0.23f},{1.48f,0.10f,0.08f},Color{232,226,210,255});
+            DrawCube({wx,3.0f,z-0.23f},{0.08f,1.95f,0.08f},Color{232,226,210,255});
+        }
+        DrawCube({x,5.75f,z},{13.4f,0.22f,0.5f},Color{184,177,160,255});
+        DrawCube({x+5.0f,6.35f,z},{2.4f,0.18f,1.0f},Color{90,103,109,255});
+        DrawCylinder({x-5.0f,6.0f,z},0.16f,0.16f,1.2f,8,Color{67,75,78,255});
+    }
+    for(int i=0;i<12;++i) {
+        const float x=-680.0f+i*118.0f;
+        const float z=510.0f+(i%2)*18.0f;
+        DrawCylinder({x,0.9f,z},0.16f,0.16f,1.8f,10,Color{82,91,92,255});
+        DrawCube({x,1.85f,z},{0.65f,0.32f,0.55f},Color{236,185,88,255});
+        DrawCube({x+1.6f,0.35f,z},{1.4f,0.7f,0.7f},Color{60,107,117,255});
+        DrawCube({x+1.6f,0.73f,z},{1.5f,0.08f,0.75f},Color{209,217,210,255});
+    }
+    for(int i=0;i<20;++i) {
+        const float x=-900.0f+i*88.0f;
+        const float z=690.0f+std::sin(i*0.8f)*20.0f;
+        DrawCylinder({x,0.45f,z},0.42f,0.52f,0.9f,10,Color{116,100,81,255});
+        DrawSphere({x,1.25f,z},0.75f,Color{50,119,82,255});
+        DrawSphere({x+0.28f,1.38f,z+0.18f},0.42f,Color{69,139,92,255});
+        DrawSphere({x-0.22f,1.35f,z-0.18f},0.4f,Color{62,128,86,255});
+    }
+
 }
