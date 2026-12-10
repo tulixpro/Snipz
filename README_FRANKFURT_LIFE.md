@@ -1,31 +1,71 @@
-# FRANKFURT LIFE — Unreal Engine 5.8 PC Prototype
+# FRANKFURT LIFE — Unreal Engine 5.8.4 prototype
 
-This is an early playable foundation, not a finished commercial open-world game.
+**Status: early prototype. This is not a finished game or a finished realistic city.**
 
-## Does the project file launch Unreal?
+The project descriptor is content-only (no C++ module is required). It has not been opened, compiled, profiled, or tested in an Unreal Editor session by the assistant. Always keep a backup before running editor scripts.
 
-Yes. `FrankfurtLife.uproject` is the Unreal project descriptor. On Windows 11, install Unreal Engine 5.8 through Epic Games Launcher, then double-click the file or right-click it and choose **Launch**. If Windows asks which engine version to use, select 5.8. The first launch may ask to build the C++ modules; install Visual Studio 2022 with the **Game development with C++** workload and Windows SDK if needed.
+## Current repository contents
 
-## Included in this branch
+- `FrankfurtLife.uproject`: Unreal Engine 5.8 project descriptor.
+- `Content/Python/BuildFrankfurtLifeBlockout.py`: creates a rough, editable layout from Unreal's built-in cube mesh. This is only a greybox and is not realistic art.
+- `Content/Python/BuildFrankfurtLifeSunset.py`: experimental visual script. **Do not run it for now**; it may remove generated map actors before material creation succeeds.
+- `Content/Python/InspectFrankfurtLife.py`: read-only project/level diagnostic. It does not delete or change actors.
 
-- UE 5.8 project descriptor and C++ module.
-- Basic first-person player controller: WASD movement, mouse look, E interaction trace.
-- Default game mode that spawns the first-person character.
-- Editor Python script for an editable greybox city with road grid, block buildings, river, bridges, marina, park and industrial zone.
+## Recommended realistic-world foundation
 
-## Generate the blockout
+Use Epic's official **City Sample** as a separate source project, then migrate only the compatible assets and example systems that the project actually needs.
 
-1. Open the project and allow the C++ build to finish.
-2. Enable **Python Editor Script Plugin** under Edit → Plugins and restart Unreal.
-3. Create a new empty level.
-4. Choose Tools → Execute Python Script and run `Content/Python/BuildFrankfurtLifeBlockout.py`.
-5. Save the level as `/Game/Maps/FL_City_Blockout`.
-6. Press Play. The basic character uses WASD, mouse and E.
+1. In Epic Games Launcher or Fab, find the official **City Sample** by Epic Games.
+2. Check that the listing offers an Unreal Engine 5.8-compatible version, then add/download it to your library.
+3. Open City Sample separately first. Do not overwrite this project or copy the whole sample over it.
+4. Explore its city/PCG examples and test performance on your PC.
+5. Migrate selected assets into this project using Unreal's Content Browser **Asset Actions → Migrate**. Keep the original folder structure and required dependencies.
+6. Build an original Frankfurt-inspired layout: Main river, skyline, old town, port, rail corridor, stations, residential and industrial districts.
 
-If the generated map is not found at startup, open the saved level manually and set it as the Game Default Map in Project Settings → Maps & Modes.
+Official references:
+- City Sample on Fab: https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68
+- Epic's UE5.8 City Sample update: https://www.unrealengine.com/learning/city-sample-gets-a-major-update-with-pcg-and-unreal-mcp-workflows
+- Epic free content guide: https://dev.epicgames.com/documentation/en-us/unreal-engine/free-epic-games-content-for-unreal-engine
 
-## Not included yet
+**Important:** City Sample is a technical sample, not a ready-made Frankfurt map. Some systems and examples may be experimental or require extra setup. Verify the license and engine compatibility on each Fab listing. Do not redistribute purchased/downloaded asset files in this public repository.
 
-No finished art assets, licensed external models, detailed interiors, traffic simulation, vehicle driving, NPC schedules, police AI, missions, economy, smartphone, CITYGRAM or polished UI are implemented yet. The generated city is a blockout built from primitive meshes. The project has not been compiled or tested in an Unreal Editor session here.
+## Intended development order
 
-Use only original or appropriately licensed assets. Record asset licenses and attribution. This is an original game concept, not a GTA asset or code reproduction.
+1. Stabilize the project and create a saved startup map.
+2. Import and test a small set of licensed city/environment assets.
+3. Create one polished vertical slice: a few city blocks, a waterfront/harbor, one station, one enterable shop, a controllable character and a vehicle.
+4. Add traffic signals and pedestrian crossings with tested state logic.
+5. Add a rail route and a controllable train in a contained test section.
+6. Add weather, wet-road materials and reflections; profile quality settings.
+7. Expand the city with World Partition/streaming and HLODs where appropriate.
+8. Add NPC routines, jobs, story missions, interiors and cutscenes.
+
+## Realism and feature status
+
+Not implemented just by having this repository:
+- photorealistic scanned buildings/roads/foliage;
+- enterable, furnished shops and interiors;
+- working traffic lights, stop-sign rules or traffic simulation;
+- passenger trains, stations or train gameplay;
+- rain accumulation, puddles or wet-road reflections;
+- vehicle deformation, NPC schedules, jobs, story or cutscenes;
+- a finished start menu or three-camera gameplay switching.
+
+Those features need real Unreal assets, Blueprints/C++ gameplay systems, level design, animation, sound and in-editor testing. The goal is to build them incrementally rather than claim they already work.
+
+## Generate the old greybox (optional)
+
+Only if you want to inspect the rough layout:
+1. Enable **Python Editor Script Plugin** and restart Unreal.
+2. Open a disposable test level or a backup copy of the project.
+3. Run `Content/Python/BuildFrankfurtLifeBlockout.py` from **Tools → Execute Python Script**.
+4. Inspect the result, then save only if you want to keep it.
+
+The greybox script replaces actors with labels beginning `FL_Map_` and `FL_Blockout_` in the currently open level. Do not run it in a level containing work you want to preserve.
+
+## Project safety
+
+- Keep the `main` branch untouched; development is on `frankfurt-life-dev`.
+- Back up the project before running editor scripts.
+- Do not commit large marketplace asset packs or licensed source assets to this repository.
+- This is an original game concept; do not copy proprietary GTA assets, characters, maps, music or branding.
