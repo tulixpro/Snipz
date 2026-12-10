@@ -42,6 +42,90 @@ def road(label, x, y, length_x, length_y, z=8):
     return cube(label, x, y, z, length_x / 100.0,
                 length_y / 100.0, 0.16)
 
+
+def streetlight(label, x, y, z=0):
+    # Simple editable placeholder; replace with a proper streetlight asset later.
+    cube(label + "_Pole", x, y, z + 420, 0.18, 0.18, 8.4)
+    cube(label + "_Arm", x + 110, y, z + 820, 2.2, 0.16, 0.16)
+    cube(label + "_Lamp", x + 210, y, z + 790, 0.55, 0.42, 0.12)
+
+def tree_placeholder(label, x, y, z=0):
+    # Blockout tree silhouette. Replace with instanced foliage assets in the art pass.
+    cube(label + "_Trunk", x, y, z + 220, 0.45, 0.45, 4.4)
+    cube(label + "_Canopy_Lower", x, y, z + 510, 3.2, 3.2, 2.8)
+    cube(label + "_Canopy_Upper", x, y, z + 680, 2.3, 2.3, 2.2)
+
+def crossing(label, center_x, center_y, horizontal=True):
+    # Five zebra stripes per approach; compact blockout markings.
+    for stripe in range(5):
+        offset = (stripe - 2) * 145
+        if horizontal:
+            cube(label + "_Stripe_%02d" % stripe,
+                 center_x + offset, center_y, 20, 1.0, 7.0, 0.035)
+        else:
+            cube(label + "_Stripe_%02d" % stripe,
+                 center_x, center_y + offset, 20, 7.0, 1.0, 0.035)
+
+def parked_car_placeholder(label, x, y, yaw=0):
+    # Greybox traffic proxy only; not a real vehicle mesh or drivable pawn.
+    actor = cube(label + "_Body", x, y, 85, 4.2, 1.85, 0.72)
+    cabin = cube(label + "_Cabin", x - 0.15, y, 145, 2.0, 1.55, 0.75)
+    if actor:
+        actor.set_actor_rotation(unreal.Rotator(0, yaw, 0), False)
+    if cabin:
+        cabin.set_actor_rotation(unreal.Rotator(0, yaw, 0), False)
+
+def add_urban_detail_pass():
+    # Continuous sidewalk ribbons beside the larger avenues.
+    for i, pos in enumerate([-150000, -90000, -30000, 30000, 90000, 150000]):
+        for side in (-1, 1):
+            offset = side * 3050
+            cube("Sidewalk_Avenue_NS_%02d_%s" % (i, side),
+                 pos + offset, 0, 22, 3.5, 3500, 0.22)
+            cube("Sidewalk_Avenue_EW_%02d_%s" % (i, side),
+                 0, pos + offset, 22, 3500, 3.5, 0.22)
+
+    # Smaller sidewalks and lane-edge markers in the central districts.
+    for i, pos in enumerate([-120000, -60000, 0, 60000, 120000]):
+        for side in (-1, 1):
+            offset = side * 2200
+            cube("Sidewalk_Street_NS_%02d_%s" % (i, side),
+                 pos + offset, 0, 21, 2.8, 3400, 0.20)
+            cube("Sidewalk_Street_EW_%02d_%s" % (i, side),
+                 0, pos + offset, 21, 3400, 2.8, 0.20)
+
+    # Marked crossings at the five-by-five central street grid.
+    for ix, x in enumerate([-120000, -60000, 0, 60000, 120000]):
+        for iy, y in enumerate([-120000, -60000, 0, 60000, 120000]):
+            crossing("Crossing_H_%02d_%02d" % (ix, iy), x, y - 1900, True)
+            crossing("Crossing_V_%02d_%02d" % (ix, iy), x - 1900, y, False)
+
+    # Streetlights concentrated around the playable central area and waterfront.
+    light_index = 0
+    for pos in range(-120000, 120001, 30000):
+        for side in (-1, 1):
+            streetlight("Streetlight_NS_%03d" % light_index, 3300 * side, pos)
+            light_index += 1
+            streetlight("Streetlight_EW_%03d" % light_index, pos, 3300 * side)
+            light_index += 1
+    for i in range(18):
+        streetlight("Waterfront_Light_%02d" % i, 92000 + i * 3400, -75500)
+
+    # Tree-lined park and river promenade placeholders.
+    for i in range(14):
+        tree_placeholder("Park_Tree_N_%02d" % i, -104000 + i * 4000, -23000)
+        tree_placeholder("Park_Tree_S_%02d" % i, -104000 + i * 4000, -47000)
+    for i in range(20):
+        tree_placeholder("River_Tree_%02d" % i, -85000 + i * 8500, 128000)
+
+    # A few static vehicle silhouettes to give the starter district scale.
+    # These are deliberately labelled placeholders, not the promised model fleet.
+    for i in range(8):
+        parked_car_placeholder("Traffic_Proxy_%02d" % i,
+                               -18000 + (i % 4) * 5200,
+                               -9000 + (i // 4) * 4800,
+                               0 if i % 2 == 0 else 90)
+
 def make_map():
     clear_previous_map()
 
@@ -171,7 +255,7 @@ def make_map():
                  x-4200+(j%4)*2200, -45500+(j//4)*1700,
                  10, 18, 7, 0.06)
 
-    # Named district markers make the greybox easier to navigate in the editor.
+    # Urban detail pass: sidewalks, crossings, lighting, trees and scale proxies.\n    add_urban_detail_pass()\n\n    # Named district markers make the greybox easier to navigate in the editor.
     district_markers = [
         ("Innenstadt", 0, 0), ("Bankenviertel", -18000, -18000),
         ("Hauptbahnhof", -92000, -25000), ("Sachsenhausen", 0, 70000),
@@ -197,7 +281,7 @@ def make_map():
     if start:
         start.set_actor_label(PREFIX + "PlayerStart")
 
-    unreal.log("FRANKFURT LIFE: corrected starter blockout created. Save the level.")
+    unreal.log("FRANKFURT LIFE: expanded city blockout with sidewalks, crossings, lights, trees and static traffic proxies created. Save the level.")
     unreal.EditorLevelLibrary.save_current_level()
 
 make_map()
