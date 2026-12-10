@@ -1,6 +1,8 @@
 # FRANKFURT LIFE — Entwicklungsprojekt
 
-**Zwei getrennte Entwicklungswege:**
+**Ziel: eigenständiges Windows-PC-Spiel.** Die verbindlichen Anforderungen für einen späteren EXE-/Installer-Build stehen in [FRANKFURT_LIFE_WINDOWS_BUILD_ZIEL_DE.md](FRANKFURT_LIFE_WINDOWS_BUILD_ZIEL_DE.md). Es gibt aktuell noch keine fertige Windows-EXE.
+
+**Vorhandene Prototypen:**
 
 - **[Standalone-PC-Prototyp ohne Game-Engine](FRANKFURT_LIFE_PC/FrankfurtLife.html)** – eine einzelne Offline-HTML-Datei zum lokalen Spielen. [Startanleitung und Sicherheitsinfos](FRANKFURT_LIFE_PC/START_HIER_DE.md).
 - **[Unreal-Engine-5.8.4-Projekt](FrankfurtLife.uproject)** – separater technischer Greybox-Prototyp; benötigt Unreal Engine.
