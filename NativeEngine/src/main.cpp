@@ -9,6 +9,16 @@
 
 using namespace frankfurt_life;
 
+static Color MixColor(Color a, Color b, float t) {
+    t = std::clamp(t, 0.0f, 1.0f);
+    return {
+        (unsigned char)(a.r + (b.r - a.r) * t),
+        (unsigned char)(a.g + (b.g - a.g) * t),
+        (unsigned char)(a.b + (b.b - a.b) * t),
+        255
+    };
+}
+
 struct Building { Vector3 p; Vector3 size; Color color; };
 static std::vector<Building> MakeDistrict(int seed, int minX, int maxX, int minZ, int maxZ, float spacing, float heightScale) {
     std::vector<Building> out;
@@ -92,8 +102,8 @@ int main() {
         if (IsKeyPressed(KEY_FOUR)) { weather.type=Weather::Fog; weather.cloud_cover=0.8; weather.precipitation=0; weather.fog=0.75; environment.set_weather_target(weather,8); }
 
         const float daylight = (float)env.daylight;
-        Color sky = ColorLerp(Color{8,12,30,255}, Color{105,170,220,255}, daylight);
-        if (env.cloud_cover > 0.6) sky = ColorLerp(sky, Color{90,99,112,255}, (float)env.cloud_cover*0.55f);
+        Color sky = MixColor(Color{8,12,30,255}, Color{105,170,220,255}, daylight);
+        if (env.cloud_cover > 0.6) sky = MixColor(sky, Color{90,99,112,255}, (float)env.cloud_cover*0.55f);
         BeginDrawing();
         ClearBackground(sky);
         BeginMode3D(camera);
