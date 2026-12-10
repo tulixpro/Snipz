@@ -149,7 +149,10 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawCubeV({-1000.0f,3.45f,690.0f},{5.8f,2.4f,5.2f},Color{224,91,70,255});
     DrawCubeV({-1000.0f,4.75f,690.0f},{6.4f,0.25f,5.8f},Color{246,239,216,255});
     DrawCubeV({-996.5f,2.3f,686.8f},{0.12f,1.2f,0.12f},Color{245,239,218,255});
-    DrawTorus({-996.2f,2.2f,686.8f},0.35f,0.10f,12,8,Color{239,86,67,255});
+    for(int segment=0;segment<16;++segment) {
+        const float angle=segment*(2.0f*3.14159265f/16.0f);
+        DrawSphere({-996.2f+std::cos(angle)*0.35f,2.2f+std::sin(angle)*0.35f,686.8f},0.105f,Color{239,86,67,255});
+    }
     DrawCubeV({-1085.0f,1.0f,570.0f},{0.18f,2.0f,0.18f},Color{78,75,68,255});
     DrawCubeV({-1085.0f,1.8f,570.0f},{3.0f,1.1f,0.15f},Color{34,105,135,255});
     DrawCubeV({-1085.0f,2.05f,570.1f},{2.4f,0.12f,0.08f},Color{243,224,184,255});
