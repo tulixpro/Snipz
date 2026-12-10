@@ -234,3 +234,26 @@ Zusätzlich zur Pkw-Flotte kommen City-/Trekkingräder, Rennräder, Mountainbike
 - Fahrbare Modelle benötigen eigene Pawn-/Vehicle-Blueprints, Lenkung, Radrotation, Physik, Kamera, Audio, Beleuchtung und SaveGame-Integration. Ein Static Mesh oder ein Anbieter-Blueprint ist nicht automatisch ein getestetes Fahrzeugsystem.
 - NPC-Radfahrer benötigen Spurführung, Kreuzungs-/Fußgängerlogik und LOD-/Distanzverhalten.
 - Asset-Kandidaten, Lizenzhinweise und Import-Checkliste stehen in FRANKFURT_LIFE_ASSET_MANIFEST_DE.md. Kein externes Mesh ist damit bereits importiert.
+
+
+## 13. Zusätzlicher Stadt-Blockout-Pass (Dezember 2026)
+
+Der Editor-Generator wurde um eine erste Detailrunde erweitert:
+- durchgehende Gehweg-Streifen entlang der Hauptachsen;
+- vereinfachte Zebrastreifen an zentralen Kreuzungen;
+- Straßenlaternen-Platzhalter in der Innenstadt und am Ufer;
+- Baum-Silhouetten im Park und an der Promenade;
+- wenige statische Fahrzeug-Silhouetten als Maßstabsreferenz.
+
+**Einordnung:** Das sind weiterhin einfache Würfel-Platzhalter aus dem Unreal-Cube-Mesh. Sie machen die Blockout-Struktur lesbarer, sind aber weder fotorealistische Assets noch funktionierende Ampeln, animierter Verkehr oder fahrbare Autos. Der Generator entfernt beim Neuaufbau alle vom Generator markierten `FL_Map_`- und alten `FL_Blockout_`-Actors im aktuell geöffneten Level. Deshalb vor dem Ausführen eine Kopie des Levels sichern und ausschließlich `FL_Main` verwenden.
+
+## 14. Realismus-Prioritäten für den nächsten Art- und Gameplay-Pass
+
+1. **Stadt-Silhouette:** echte modulare Fassaden, unterschiedliche Dachlinien, Balkone, Fenster, Schaufenster und Landmarken statt gleichförmiger Würfel.
+2. **Straßenraum:** Bordsteine, Rinnen, Markierungen, Verkehrszeichen, Ampel-Blueprints, Haltestellen und Einfahrten.
+3. **Materialien:** Asphalt mit variierter Rauheit, Pflaster, Beton, Glas, Metall, Fassadenmaterialien, Decals und bei Regen kontrollierte Wetness.
+4. **Fahrzeuge:** erst ein hochwertiges, lizenziertes Testauto mit Innenraum, Rädern, Licht, Physik und Schadenszonen vollständig integrieren; danach Varianten und weitere Fahrzeugklassen.
+5. **Verkehr:** Fahrspuren, Kreuzungslogik, Ampelphasen, Parkzustände und vereinfachte Fernverkehrssimulation.
+6. **Performance:** World Partition/Streaming, HLODs, Instancing für wiederholte Props, LODs, Nanite wo sinnvoll und Profiling auf Zielhardware.
+
+Die statischen Verkehrssilhouetten im Blockout zählen nicht als echte Fahrzeugmodelle und sind nicht fahrbar. Für das Ziel von 100 unterschiedlichen Fahrzeugmodellen muss ein Asset-Inventar mit Modell, Quelle, Lizenz, Importstatus, Rig/Physik, LODs und Teststatus geführt werden.
