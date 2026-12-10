@@ -94,6 +94,13 @@ int main() {
     bool driving = false;
     float collisionCooldown = 0.0f;
     VehicleDamage carDamage;
+    // Fictional vehicle-acquisition gameplay: abstract interaction only, no real-world instructions.
+    Vector3 parkedCarPosition{34.0f, 1.0f, -35.0f};
+    bool parkedCarAvailable = true;
+    bool vehicleAlarmActive = false;
+    bool vehicleAcquired = false;
+    float alarmTimer = 0.0f;
+    std::string vehicleMessage = "Nahe am geparkten Auto: E druecken";
     while (!WindowShouldClose()) {
         const float dt = GetFrameTime();
         worldTime += dt;
@@ -105,6 +112,25 @@ int main() {
             else DisableCursor();
         }
         collisionCooldown = std::max(0.0f, collisionCooldown - dt);
+        alarmTimer = std::max(0.0f, alarmTimer - dt);
+        if (alarmTimer <= 0.0f) vehicleAlarmActive = false;
+        if (!driving && parkedCarAvailable) {
+            const float dx = camera.position.x - parkedCarPosition.x;
+            const float dz = camera.position.z - parkedCarPosition.z;
+            if (dx*dx + dz*dz < 100.0f && IsKeyPressed(KEY_E)) {
+                // A single fictional game action; no lock bypass or real vehicle-theft procedure.
+                parkedCarAvailable = false;
+                vehicleAcquired = true;
+                vehicleAlarmActive = true;
+                alarmTimer = 18.0f;
+                vehicleMessage = "Fahrzeug uebernommen - Alarm ausgeloest!";
+                carPosition = parkedCarPosition;
+                carHeading = 0.0f;
+                carSpeed = 0.0f;
+                driving = true;
+                EnableCursor();
+            }
+        }
         if (driving) {
             const float throttle = IsKeyDown(KEY_W) ? 1.0f : 0.0f;
             const float brake = IsKeyDown(KEY_S) ? 1.0f : 0.0f;
@@ -214,6 +240,16 @@ int main() {
             DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
+        }
+        if (vehicleAcquired) {
+            DrawRectangle(18, GetScreenHeight()-76, 520, 48, Color{0,0,0,165});
+            DrawText(vehicleMessage.c_str(), 30, GetScreenHeight()-62, 16, RAYWHITE);
+            if (vehicleAlarmActive) DrawText("FAHRZEUGALARM - fiktive Spielwelt", 30, GetScreenHeight()-94, 15, ORANGE);
+        } else if (parkedCarAvailable) {
+            const float dx = camera.position.x - parkedCarPosition.x;
+            const float dz = camera.position.z - parkedCarPosition.z;
+            if (!driving && dx*dx + dz*dz < 100.0f)
+                DrawText("E: Geparktes Fahrzeug uebernehmen (Spielaktion)", 32, GetScreenHeight()-42, 16, SKYBLUE);
         }
         DrawFPS(GetScreenWidth()-90,20);
         EndDrawing();
