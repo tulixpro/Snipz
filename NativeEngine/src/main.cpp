@@ -134,6 +134,11 @@ int main() {
     bool vehicleAcquired = false;
     float alarmTimer = 0.0f;
     std::string vehicleMessage = "Nahe am geparkten Auto: E druecken";
+    // Small non-graphic ambient traffic-event mission.
+    bool trafficEventActive = false;
+    bool trafficEventComplete = false;
+    float trafficEventClock = 0.0f;
+    const Vector3 trafficEventPosition{155.0f,0.0f,95.0f};
     while (!WindowShouldClose()) {
         if (!phoneRequested && !settingsOpen) {
             if (IsKeyPressed(KEY_FIVE)) { graphicsPreset = GraphicsPreset::Low; applyGraphicsPreset(); renderDistance = 850.0f; facadeStep = 3; }
@@ -143,6 +148,13 @@ int main() {
         }
         const float dt = GetFrameTime();
         worldTime += dt;
+        if (!trafficEventActive && !trafficEventComplete && worldTime > 35.0f) trafficEventActive = true;
+        if (trafficEventActive) trafficEventClock += dt;
+        if (trafficEventActive && IsKeyPressed(KEY_E) && !driving && !phoneRequested && !settingsOpen) {
+            const float ex=camera.position.x-trafficEventPosition.x;
+            const float ez=camera.position.z-trafficEventPosition.z;
+            if (ex*ex+ez*ez < 260.0f) { trafficEventActive=false; trafficEventComplete=true; }
+        }
         if (IsKeyPressed(KEY_F1)) { settingsOpen = !settingsOpen; if (settingsOpen) EnableCursor(); else if (!driving && !phoneRequested && !cutsceneActive) DisableCursor(); }
         if (IsKeyPressed(KEY_F2)) { cutsceneActive = !cutsceneActive; cutsceneTime = 0.0f; if (cutsceneActive) { settingsOpen=false; phoneRequested=false; EnableCursor(); } else if (!driving) DisableCursor(); }
         if (IsKeyPressed(KEY_P)) { phoneRequested = !phoneRequested; if (phoneRequested) EnableCursor(); else if (!driving && !settingsOpen) DisableCursor(); }
@@ -367,7 +379,12 @@ int main() {
                 const float z=(float)i*145.0f;
                 DrawCylinder({-28.0f,5.0f,z},0.22f,0.22f,10.0f,8,Color{55,57,58,255});
                 DrawCubeV({-28.0f,10.0f,z},{1.4f,0.35f,0.7f},Color{190,184,145,255});
-                DrawSphere({-28.0f,10.2f,z},0.45f,Color{255,224,155,255});
+                const float nightFactor=1.0f-daylight;
+                DrawSphere({-28.0f,10.2f,z},0.45f,MixColor(Color{255,224,155,255},Color{255,239,190,255},nightFactor));
+                if (nightFactor>0.12f) {
+                    DrawSphere({-28.0f,9.9f,z},1.25f,Fade(Color{255,205,125,255},nightFactor*0.16f));
+                    DrawCubeV({-28.0f,0.025f,z+8.0f},{4.8f,0.035f,15.0f},Fade(Color{255,205,135,255},nightFactor*0.09f));
+                }
                 const float sway=std::sin(worldTime*1.7f+i)*0.35f*(float)wind.sample(28.0, 8.0).vegetation_sway;
                 DrawCylinder({28.0f,3.0f,z},0.55f,0.38f,6.0f,7,Color{91,72,55,255});
                 DrawSphere({28.0f+sway,8.0f,z},3.0f,Color{55,105,68,255});
@@ -396,6 +413,33 @@ int main() {
                 DrawCubeV({tx,1.55f,tz-0.2f},{2.8f,0.65f,2.8f},Color{68,103,124,220});
                 for(int side : {-1,1}) for(int axle : {-1,1})
                     DrawCylinderEx({tx+side*1.78f,0.48f,tz+axle*1.9f},{tx+side*2.02f,0.48f,tz+axle*1.9f},0.38f,0.38f,10,Color{24,25,27,255});
+                const float nightFactor=1.0f-daylight;
+                const Color headLamp=Fade(Color{255,239,190,255},nightFactor*0.95f);
+                const Color tailLamp=Fade(Color{255,48,35,255},0.30f+nightFactor*0.70f);
+                DrawCubeV({tx-1.05f,0.86f,tz+3.12f},{0.62f,0.22f,0.12f},headLamp);
+                DrawCubeV({tx+1.05f,0.86f,tz+3.12f},{0.62f,0.22f,0.12f},headLamp);
+                DrawCubeV({tx-1.05f,0.86f,tz-3.12f},{0.62f,0.22f,0.12f},tailLamp);
+                DrawCubeV({tx+1.05f,0.86f,tz-3.12f},{0.62f,0.22f,0.12f},tailLamp);
+                if(nightFactor>0.15f) {
+                    DrawCubeV({tx,0.035f,tz+12.0f},{5.4f,0.025f,18.0f},Fade(Color{255,224,170,255},nightFactor*0.10f));
+                    DrawSphere({tx-1.05f,0.86f,tz+3.12f},0.58f,Fade(Color{255,228,175,255},nightFactor*0.12f));
+                    DrawSphere({tx+1.05f,0.86f,tz+3.12f},0.58f,Fade(Color{255,228,175,255},nightFactor*0.12f));
+                }
+            }
+            // A staged, non-graphic roadside incident: one stopped car, hazard flashers and a safe NPC nearby.
+            if (trafficEventActive || trafficEventComplete) {
+                const float blink=(std::fmod(worldTime*2.2f,1.0f)<0.5f)?1.0f:0.18f;
+                const Color hazard=Fade(Color{255,170,48,255},blink);
+                DrawCubeV({trafficEventPosition.x,0.82f,trafficEventPosition.z},{3.6f,1.2f,6.4f},Color{76,82,91,255});
+                DrawCubeV({trafficEventPosition.x,1.48f,trafficEventPosition.z-0.2f},{2.8f,0.62f,2.7f},Color{78,112,130,220});
+                for(int side : {-1,1}) {
+                    DrawCubeV({trafficEventPosition.x+side*1.2f,0.95f,trafficEventPosition.z+3.22f},{0.48f,0.22f,0.10f},hazard);
+                    DrawCubeV({trafficEventPosition.x+side*1.2f,0.95f,trafficEventPosition.z-3.22f},{0.48f,0.22f,0.10f},hazard);
+                }
+                DrawCylinder({trafficEventPosition.x+5.0f,0.55f,trafficEventPosition.z+4.0f},0.28f,0.04f,1.1f,6,Color{238,116,43,255});
+                DrawSphere({trafficEventPosition.x+6.0f,3.0f,trafficEventPosition.z+5.0f},0.25f,Color{190,155,128,255});
+                DrawCubeV({trafficEventPosition.x+6.0f,2.15f,trafficEventPosition.z+5.0f},{0.72f,1.05f,0.42f},Color{63,89,112,255});
+                if (trafficEventActive) DrawText("VERKEHRSVORFALL: Bereich sichern und Hilfe organisieren",32,GetScreenHeight()-126,16,ORANGE);
             }
             // Simple drivable sedan blockout; glass disappears when the corresponding pane breaks.
             const float suspensionBob = driving ? std::abs(std::sin(worldTime*14.0f))*0.07f*std::min(1.0f,std::abs(carSpeed)/12.0f) : 0.0f;
@@ -510,6 +554,12 @@ int main() {
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
             DrawText("Grafik: 5 Niedrig  6 Mittel  7 Hoch  8 Ultra",32,194,14,SKYBLUE);
+        }
+        if (trafficEventActive) {
+            DrawRectangle(18,GetScreenHeight()-116,610,38,Color{0,0,0,165});
+            DrawText("MISSION: Ruhig bleiben - zum markierten Vorfall gehen und E druecken",28,GetScreenHeight()-105,13,RAYWHITE);
+        } else if (trafficEventComplete) {
+            DrawText("MISSION ERLEDIGT: Vorfall gemeldet - danke fuer deine Hilfe!",32,GetScreenHeight()-126,16,GREEN);
         }
         if (vehicleAcquired) {
             DrawRectangle(18, GetScreenHeight()-76, 520, 48, Color{0,0,0,165});
