@@ -887,10 +887,6 @@ int main() {
                 }
             }
 
-        // Subtle atmospheric detail pass: distant coastal haze and sun glints.
-        if (weatherMode == 0) {
-            DrawSphere({-420.0f,48.0f,620.0f},3.0f,Color{255,238,188,42});
-        }
         EndMode3D();
         DrawRectangle(18,18,390,116,Color{0,0,0,155});
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
