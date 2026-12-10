@@ -1,6 +1,6 @@
 {
   "project": "FRANKFURT LIFE",
-  "schema_version": 3,
+  "schema_version": 4,
   "status": "prototype_design_data_not_runtime_implemented",
   "currency": {
     "name": "Euro",
@@ -253,7 +253,49 @@
           "accessibility",
           "phone_notification_controls"
         ]
+      },
+      {
+        "id": "music",
+        "title": "Musik",
+        "features": [
+          "in_game_radio_player",
+          "fictional_radio_stations",
+          "playlist_selection",
+          "track_metadata_for_licensed_or_original_audio",
+          "volume_slider",
+          "mute",
+          "vehicle_audio_output",
+          "walking_headphone_mode",
+          "radio_announcements",
+          "save_last_station"
+        ]
+      },
+      {
+        "id": "inventory",
+        "title": "Inventar",
+        "features": [
+          "item_grid",
+          "category_filters",
+          "stackable_items",
+          "item_descriptions",
+          "quest_items",
+          "consumables_non_hazardous",
+          "clothing_and_cosmetics",
+          "vehicle_keys_and_documents",
+          "capacity_limit",
+          "sort_and_search",
+          "pickup_notifications"
+        ]
       }
+    ],
+    "home_screen_features": [
+      "app_grid",
+      "notifications",
+      "quick_settings",
+      "battery_indicator",
+      "clock_and_date",
+      "wallpaper_customization",
+      "reorderable_apps"
     ]
   },
   "vehicle_ownership": {
@@ -551,7 +593,18 @@
       "bmx",
       "electric_cargo_bike"
     ],
-    "note": "100 distinct car models remain a separate long-term target. Bicycle and e-scooter models are additional micromobility assets, not counted as cars. No external meshes are bundled in this data file."
+    "note": "100 distinct car models remain a separate long-term target. Bicycle and e-scooter models are additional micromobility assets, not counted as cars. No external meshes are bundled in this data file.",
+    "asset_import_pipeline": [
+      "source_file_present",
+      "license_verified",
+      "mesh_and_texture_import",
+      "material_setup",
+      "scale_and_pivot_validation",
+      "collision_and_physics_setup",
+      "damage_zone_setup_for_supported_vehicles",
+      "in_game_spawn_test",
+      "performance_test"
+    ]
   },
   "safety_and_scope": {
     "crime_content": "fictional_non_graphic_story_events_only",
@@ -597,5 +650,109 @@
       "bike_lock_and_unlock_abstract_interaction"
     ],
     "safety_and_scope": "Fictional game mechanics only; use safe, non-real-world instructional presentation."
+  },
+  "inventory": {
+    "status": "design_target_not_runtime_implemented",
+    "categories": [
+      "quest_items",
+      "documents",
+      "keys",
+      "clothing",
+      "accessories",
+      "collectibles",
+      "food_and_drink_game_props",
+      "vehicle_items"
+    ],
+    "features": [
+      "pickup_and_drop",
+      "stacking_where_valid",
+      "item_details",
+      "category_filter",
+      "search_and_sort",
+      "capacity_and_weight_ui",
+      "quest_item_protection",
+      "save_and_load_per_profile"
+    ],
+    "rules": [
+      "quest_items_cannot_be_dropped_during_active_missions",
+      "no_real_world_hazardous_item_instructions",
+      "all_items_are_fictional_game_objects"
+    ]
+  },
+  "audio": {
+    "status": "design_target_not_runtime_implemented",
+    "music_player": {
+      "sources": [
+        "original_compositions",
+        "properly_licensed_audio"
+      ],
+      "features": [
+        "fictional_radio_stations",
+        "playlist_selection",
+        "volume_control",
+        "mute",
+        "vehicle_radio",
+        "walking_headphones_optional",
+        "fade_between_tracks",
+        "save_last_station"
+      ]
+    },
+    "mix": {
+      "buses": [
+        "master",
+        "music",
+        "dialogue",
+        "vehicle",
+        "environment",
+        "ui"
+      ],
+      "features": [
+        "independent_volume_sliders",
+        "duck_music_during_dialogue",
+        "distance_based_ambient_audio",
+        "interior_vehicle_audio_filter",
+        "radio_static_and_tuning_sfx"
+      ]
+    },
+    "copyright_rule": "Do not bundle commercial songs without appropriate licenses; use original or properly licensed tracks."
+  },
+  "vehicle_damage": {
+    "status": "design_target_not_runtime_implemented",
+    "system": "per_vehicle_damage_zones",
+    "zones": [
+      "front_bumper",
+      "rear_bumper",
+      "hood",
+      "trunk",
+      "left_front_door",
+      "right_front_door",
+      "left_rear_door",
+      "right_rear_door",
+      "roof",
+      "mirrors",
+      "windows",
+      "headlights",
+      "tail_lights",
+      "wheels"
+    ],
+    "effects": [
+      "scratches_and_paint_scuffs",
+      "graded_dents_and_panel_deformation",
+      "glass_crack_material_state",
+      "detachable_cosmetic_parts_where_supported",
+      "light_function_failure_state",
+      "wheel_alignment_and_handling_penalty"
+    ],
+    "repair": [
+      "workshop_repair",
+      "repair_cost_from_damage_state",
+      "visual_reset_after_repair"
+    ],
+    "requirements": [
+      "vehicle_specific_mesh_setup",
+      "collision_damage_thresholds",
+      "chaos_vehicle_or_custom_physics_integration",
+      "performance_budget_and_save_load"
+    ]
   }
 }
