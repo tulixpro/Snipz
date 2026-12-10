@@ -1,0 +1,27 @@
+name: Build FRANKFURT LIFE (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [frankfurt-life-dev]
+    paths:
+      - "NativeEngine/**"
+      - ".github/workflows/build-windows.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure CMake
+        run: cmake -S NativeEngine -B NativeEngine/build -A x64
+      - name: Build Release
+        run: cmake --build NativeEngine/build --config Release
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrankfurtLife-Windows-x64
+          path: NativeEngine/build/Release/FrankfurtLife.exe
+          if-no-files-found: error
+          retention-days: 14
