@@ -100,6 +100,59 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawCubeV({-360.0f,1.5f,48.0f},{8.0f,3.0f,6.0f},Color{207,145,82,255});
     DrawCubeV({-360.0f,3.1f,48.0f},{9.0f,0.35f,6.8f},Color{66,83,91,255});
     DrawText("JUICE", -378, 38, 13, Color{255,240,205,255});
+    // Extra beach dressing: dunes, rock clusters, shells, sea grass and tidal pools.
+    for(int i=0;i<42;++i) {
+        const float z=-1480.0f+i*74.0f;
+        const float x=-1160.0f+std::sin(i*1.73f)*115.0f;
+        const float scale=0.65f+(i%4)*0.22f;
+        DrawSphere({x,0.12f,z},scale,Color{133,126,111,255});
+        DrawSphere({x+0.22f,0.23f,z-0.18f},scale*0.62f,Color{158,148,127,255});
+        if(i%3==0) {
+            for(int blade=0;blade<4;++blade) {
+                const float a=blade*1.57f;
+                DrawCylinderEx({x+1.0f,0.0f,z},{x+1.0f+std::cos(a)*0.55f,0.85f,z+std::sin(a)*0.55f},0.09f,0.015f,5,Color{75,113,67,255});
+            }
+        }
+        if(i%4==0) {
+            DrawSphere({x+4.0f,0.04f,z+2.0f},0.11f,Color{231,215,181,255});
+            DrawSphere({x+4.35f,0.035f,z+2.2f},0.075f,Color{202,170,135,255});
+        }
+    }
+    // Shallow reflective tide pools and wet-sand streaks near the waterline.
+    for(int i=0;i<18;++i) {
+        const float z=-1370.0f+i*158.0f;
+        const float x=-890.0f+std::sin(i*2.1f)*22.0f;
+        DrawCylinder({x,-0.05f,z},2.4f,3.2f,0.035f,18,Color{83,157,166,190});
+        DrawCylinder({x,-0.025f,z},1.6f,2.1f,0.025f,18,Color{117,185,185,170});
+        DrawLine3D({x-8.0f,0.015f,z+5.0f},{x+7.0f,0.015f,z+6.5f},Color{224,204,163,180});
+    }
+    // Lifeguard lookout, rescue ring and beach information board.
+    DrawCubeV({-1000.0f,2.1f,690.0f},{5.5f,0.35f,5.0f},Color{231,224,202,255});
+    for(int sx : {-1,1}) for(int sz : {-1,1})
+        DrawCylinder({-1000.0f+sx*2.1f,1.05f,690.0f+sz*1.8f},0.13f,0.13f,2.1f,8,Color{190,175,148,255});
+    DrawCubeV({-1000.0f,3.45f,690.0f},{5.8f,2.4f,5.2f},Color{224,91,70,255});
+    DrawCubeV({-1000.0f,4.75f,690.0f},{6.4f,0.25f,5.8f},Color{246,239,216,255});
+    DrawCubeV({-996.5f,2.3f,686.8f},{0.12f,1.2f,0.12f},Color{245,239,218,255});
+    DrawTorus({-996.2f,2.2f,686.8f},0.35f,0.10f,12,8,Color{239,86,67,255});
+    DrawCubeV({-1085.0f,1.0f,570.0f},{0.18f,2.0f,0.18f},Color{78,75,68,255});
+    DrawCubeV({-1085.0f,1.8f,570.0f},{3.0f,1.1f,0.15f},Color{34,105,135,255});
+    DrawText("BEACH INFO", -1100, 562, 12, RAYWHITE);
+    // Outdoor rinse showers and wooden beach access mats.
+    for(int i=0;i<5;++i) {
+        const float z=-980.0f+i*390.0f;
+        DrawCylinder({-835.0f,1.55f,z},0.09f,0.09f,3.1f,8,Color{93,112,119,255});
+        DrawCylinderEx({-835.0f,3.0f,z},{-835.0f,3.0f,z+0.7f},0.07f,0.07f,8,Color{93,112,119,255});
+        DrawCubeV({-850.0f,0.035f,z+28.0f},{2.5f,0.08f,20.0f},Color{143,111,77,255});
+        DrawCubeV({-850.0f,0.04f,z+50.0f},{2.5f,0.08f,20.0f},Color{143,111,77,255});
+    }
+    // Marina detail: safety ladders, rope lines and colored navigation markers.
+    for(int p=0;p<5;++p) {
+        const float z=-900.0f+p*440.0f;
+        DrawLine3D({-1530.0f,0.8f,z-7.0f},{-1530.0f,0.8f,z+7.0f},Color{192,184,164,255});
+        DrawLine3D({-1528.0f,0.2f,z-7.0f},{-1528.0f,1.4f,z-7.0f},Color{192,184,164,255});
+        DrawLine3D({-1528.0f,0.2f,z+7.0f},{-1528.0f,1.4f,z+7.0f},Color{192,184,164,255});
+        DrawSphere({-1585.0f,0.35f,z+22.0f},0.42f,(p%2)?Color{222,83,65,255}:Color{239,210,91,255});
+    }
     // Animated speedboat in the bay, purely decorative in this map slice.
     const float boatZ=-520.0f+std::fmod(time*19.0f,1900.0f);
     const float boatX=-1430.0f+std::sin(time*0.22f)*35.0f;
