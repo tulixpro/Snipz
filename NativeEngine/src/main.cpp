@@ -153,7 +153,7 @@ int main() {
     std::string shopMessage = "PIXEL PALACE: E nahe Eingang - Fernseher kaufen (650 Credits)";
     bool playerSwimming = false;
     float swimBob = 0.0f;
-    std::string litterMessage = "G: Muell fallen lassen | E: nahe Muelleimer entsorgen";
+    std::string litterMessage = "G: Muell fallen lassen | E: Abfall in der Naehe wieder aufnehmen";
     bool cinematicBars = true;
     bool showFps = true;
     bool cameraShake = true;
@@ -234,7 +234,7 @@ int main() {
                 Vector3 drop = {camera.position.x, 0.18f, camera.position.z + 1.0f};
                 droppedLitter.push_back(drop);
                 if (droppedLitter.size() > 80) droppedLitter.erase(droppedLitter.begin());
-                litterMessage = "Abfall abgelegt. Suche einen Muelleimer und druecke E.";
+                litterMessage = "Abfall abgelegt. Mit E in der Naehe wieder aufnehmen.";
             }
             if (IsKeyPressed(KEY_E) && !playerSwimming) {
                 for (std::size_t i=0; i<droppedLitter.size(); ++i) {
@@ -242,7 +242,7 @@ int main() {
                     const float dz=camera.position.z-droppedLitter[i].z;
                     if (dx*dx+dz*dz < 100.0f) {
                         droppedLitter.erase(droppedLitter.begin()+static_cast<std::ptrdiff_t>(i));
-                        litterMessage = "Abfall ordentlich entsorgt. Danke!";
+                        litterMessage = "Abfall wieder aufgenommen. Danke fuer die saubere Stadt!";
                         break;
                     }
                 }
