@@ -56,12 +56,12 @@ Those features need real Unreal assets, Blueprints/C++ gameplay systems, level d
 ## Generate the old greybox (optional)
 
 Only if you want to inspect the rough layout:
-1. Enable **Python Editor Script Plugin** and restart Unreal.
-2. Open a disposable test level or a backup copy of the project.
-3. Run `Content/Python/BuildFrankfurtLifeBlockout.py` from **Tools → Execute Python Script**.
-4. Inspect the result, then save only if you want to keep it.
+1. Open `FrankfurtLife.uproject` in Unreal Engine 5.8.4.
+2. The enabled Python Editor Script Plugin detects `Content/Python/init_unreal.py` and runs the bootstrap when the editor starts.
+3. On the first run, it creates `/Game/Maps/FL_Main` and generates the editable greybox. On later runs, it loads the saved map instead of rebuilding it.
+4. Check the Output Log for `FRANKFURT LIFE bootstrap` messages. Keep a backup before first run.
 
-The greybox script replaces actors with labels beginning `FL_Map_` and `FL_Blockout_` in the currently open level. Do not run it in a level containing work you want to preserve.
+The greybox generator replaces actors with labels beginning `FL_Map_` and `FL_Blockout_` in the currently open level. The bootstrap creates a dedicated new map before running it. Do not manually rerun the generator in a level containing work you want to preserve.
 
 ## Project safety
 
