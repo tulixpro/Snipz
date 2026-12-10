@@ -36,15 +36,17 @@ def building(label, x, y, width, depth, height):
     return cube(label, x, y, height / 2.0,
                 width / 100.0, depth / 100.0, height / 100.0)
 
-def road(label, x, y, length_x, length_y, width, z=12):
+def road(label, x, y, length_x, length_y, z=8):
+    # Corrected: length_x/length_y are horizontal dimensions in cm;
+    # road slab thickness is fixed at 16 cm, not the road width.
     return cube(label, x, y, z, length_x / 100.0,
-                length_y / 100.0, width / 100.0)
+                length_y / 100.0, 0.16)
 
 def make_map():
     clear_previous_map()
 
     # Approximately 3.8 km square world base.
-    cube("World_Ground", 0, 0, -180, 3800, 3800, 3)
+    cube("World_Ground", 0, 0, -50, 3800, 3800, 1)
 
     # North river and southeast harbor/canal.
     cube("Main_River", 0, 137000, -20, 1900, 125, 0.4)
@@ -53,11 +55,11 @@ def make_map():
 
     # Main street grid.
     for i, pos in enumerate([-150000, -90000, -30000, 30000, 90000, 150000]):
-        road("Avenue_NS_%02d" % i, pos, 0, 18000, 350000, 2600)
-        road("Avenue_EW_%02d" % i, 0, pos, 350000, 18000, 2600)
+        road("Avenue_NS_%02d" % i, pos, 0, 2600, 350000)
+        road("Avenue_EW_%02d" % i, 0, pos, 350000, 2600)
     for i, pos in enumerate([-120000, -60000, 0, 60000, 120000]):
-        road("Street_NS_%02d" % i, pos, 0, 11000, 340000, 1400)
-        road("Street_EW_%02d" % i, 0, pos, 340000, 11000, 1400)
+        road("Street_NS_%02d" % i, pos, 0, 1400, 340000)
+        road("Street_EW_%02d" % i, 0, pos, 340000, 1400)
 
     # Downtown skyline and podiums.
     heights = [7800, 11200, 9200, 14500, 6500, 12600, 10400,
@@ -99,21 +101,21 @@ def make_map():
     # Marina, promenade and waterfront buildings.
     for i in range(8):
         cube("Marina_Pier_%02d" % i, 101000+i*5200, -112000, 30, 1.8, 28, 0.5)
-    road("Waterfront_Promenade", 122000, -76000, 58000, 1800, 500, 18)
+    road("Waterfront_Promenade", 122000, -76000, 58000, 500, 18)
     for i in range(6):
         building("Waterfront_Building_%02d" % i, 95000+i*10500,
                  -65000, 7200, 6200, 2400+(i%3)*500)
 
     # River bridges and approach decks.
     for i, x in enumerate([-90000,0,90000]):
-        road("River_Bridge_Deck_%02d" % i,x,137000,12500,19000,850,700)
-        road("River_Bridge_West_%02d" % i,x,119000,12500,17000,850,300)
-        road("River_Bridge_East_%02d" % i,x,155000,12500,17000,850,300)
+        road("River_Bridge_Deck_%02d" % i,x,137000,19000,12500,700)
+        road("River_Bridge_West_%02d" % i,x,119000,17000,12500,300)
+        road("River_Bridge_East_%02d" % i,x,155000,17000,12500,300)
 
     # Park, lake, paths and recreation field.
     cube("Riverside_Park",-78000,-35000,5,340,260,0.2)
     for i in range(6):
-        road("Park_Path_%02d" % i,-78000+i*9500,-35000,450,22500,180,20)
+        road("Park_Path_%02d" % i,-78000+i*9500,-35000,450,22500,20)
     cube("Park_Lake",-82000,-35000,18,78,42,0.25)
     cube("Sports_Field",-65000,-60000,18,95,62,0.25)
 
@@ -126,12 +128,12 @@ def make_map():
              174000,3,110,85,0.12)
 
     # Perimeter highway and connectors.
-    road("Highway_North",0,177000,350000,5200,1200,22)
-    road("Highway_South",0,-177000,350000,5200,1200,22)
-    road("Highway_West",-177000,0,5200,350000,1200,22)
-    road("Highway_East",177000,0,5200,350000,1200,22)
+    road("Highway_North",0,177000,350000,5200,22)
+    road("Highway_South",0,-177000,350000,5200,22)
+    road("Highway_West",-177000,0,5200,350000,22)
+    road("Highway_East",177000,0,5200,350000,22)
     for i, (x,y) in enumerate([(-90000,0),(90000,0),(0,-90000),(0,90000)]):
-        road("Highway_Ramp_%02d" % i,x,y,9000,9000,650,28)
+        road("Highway_Ramp_%02d" % i,x,y,9000,9000,28)
 
     sun = unreal.EditorLevelLibrary.spawn_actor_from_class(
         unreal.DirectionalLight, unreal.Vector(0,0,45000), unreal.Rotator(-45,0,0))
@@ -142,7 +144,12 @@ def make_map():
     if sky:
         sky.set_actor_label(PREFIX + "SkyLight")
 
-    unreal.log("FRANKFURT LIFE: expanded city blockout created. Save the level.")
+    start = unreal.EditorLevelLibrary.spawn_actor_from_class(
+        unreal.PlayerStart, unreal.Vector(0, 0, 180), unreal.Rotator(0, 0, 0))
+    if start:
+        start.set_actor_label(PREFIX + "PlayerStart")
+
+    unreal.log("FRANKFURT LIFE: corrected starter blockout created. Save the level.")
     unreal.EditorLevelLibrary.save_current_level()
 
 make_map()
