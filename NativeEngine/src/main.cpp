@@ -4,6 +4,8 @@
 #include "frankfurt_life/WindSystem.hpp"
 #include "frankfurt_life/VehicleDamage.hpp"
 #include "frankfurt_life/RenderQuality.hpp"
+#include "frankfurt_life/PhoneSocialSystem.hpp"
+#include "frankfurt_life/CoastalCityMap.hpp"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -113,6 +115,7 @@ int main() {
     bool phoneRequested = false;
     float phoneAnim = 0.0f;
     int phoneApp = 0;
+    PhoneSocialSystem socialPhone;
     bool cinematicBars = true;
     bool showFps = true;
     bool cameraShake = true;
@@ -166,6 +169,7 @@ int main() {
             if (IsKeyPressed(KEY_FIVE)) phoneApp=4; if (IsKeyPressed(KEY_SIX)) phoneApp=5;
             if (IsKeyPressed(KEY_SEVEN)) phoneApp=6;
         }
+        socialPhone.update(dt, phoneRequested && phoneApp==6);
         if (settingsOpen) {
             if (IsKeyPressed(KEY_LEFT)) renderDistance = std::max(500.0f, renderDistance-250.0f);
             if (IsKeyPressed(KEY_RIGHT)) renderDistance = std::min(4000.0f, renderDistance+250.0f);
@@ -538,6 +542,7 @@ int main() {
                 }
             }
             DrawGrid(100,20.0f);
+            DrawCoastalCitySlice(worldTime, daylight, camera.position.x, camera.position.z, renderDistance);
         EndMode3D();
         DrawRectangle(18,18,390,116,Color{0,0,0,155});
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
@@ -617,7 +622,7 @@ int main() {
             DrawText("5G  100%",(int)x+218,(int)y+29,13,LIGHTGRAY);
             DrawText("FRANKFURT", (int)x+22,(int)y+72,23,RAYWHITE);
             DrawText("Donnerstag  |  Dein Alltag", (int)x+22,(int)y+101,12,SKYBLUE);
-            const char* apps[7]={"KARTE","VERKEHR","TICKETS","BANK","NEWS","MUSIK","EINST."};
+            const char* apps[7]={"KARTE","VERKEHR","TICKETS","BANK","NEWS","MUSIK","KONTAKT"};
             const Color appColors[7]={{52,130,191,255},{40,155,126,255},{194,133,48,255},{63,100,170,255},{154,83,83,255},{117,83,164,255},{85,96,108,255}};
             for(int a=0;a<7;++a) {
                 const int col=a%3, row=a/3;
@@ -627,9 +632,10 @@ int main() {
                 DrawText(apps[a],(int)ax+2,(int)ay+70,10,LIGHTGRAY);
             }
             DrawLine((int)x+20,(int)y+445,(int)x+280,(int)y+445,Color{65,78,91,255});
-            const char* appDetails[7]={"Stadtkarte | Zeil | Main | Sachsenhausen","U-Bahn | S-Bahn | Bus | Abfahrten","RMV-Verbindungen | Fahrkarten | Favoriten","Kontostand | Umsaetze | Karten","Lokale Meldungen | Wetter | Stadtleben","Playlist | Radio | Lautstaerke","Grafik | Audio | Steuerung"};
+            const char* appDetails[7]={"Stadtkarte | Zeil | Main | Sachsenhausen","U-Bahn | S-Bahn | Bus | Abfahrten","RMV-Verbindungen | Fahrkarten | Favoriten","Kontostand | Umsaetze | Karten","Lokale Meldungen | Wetter | Stadtleben","Playlist | Radio | Lautstaerke","Kontakte | Anrufe | Nachrichten"};
             DrawText(appDetails[phoneApp],(int)x+18,(int)y+462,10,LIGHTGRAY);
-            DrawText("P oder ESC: Handy schliessen",(int)x+20,(int)y+520,10,SKYBLUE);
+            if(phoneApp==6) socialPhone.draw(GetScreenWidth(),GetScreenHeight(),x,y,w);
+            DrawText("P oder ESC: Handy schliessen",(int)x+20,(int)y+540,9,SKYBLUE);
         }
         EndDrawing();
     }
