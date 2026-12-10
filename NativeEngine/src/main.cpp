@@ -324,9 +324,9 @@ int main() {
                 }
             }
             // First-person driver camera: eye point inside the cabin, looking along the car heading.
-            camera.position = {carPosition.x, carPosition.y + 2.48f, carPosition.z - 0.18f};
+            camera.position = {carPosition.x, carPosition.y + 1.48f, carPosition.z - 0.18f};
             camera.target = {carPosition.x + std::sin(carHeading) * 24.0f,
-                             carPosition.y + 2.38f,
+                             carPosition.y + 1.40f,
                              carPosition.z + std::cos(carHeading) * 24.0f};
             camera.up = {0,1,0};
             camera.fovy = 72.0f;
