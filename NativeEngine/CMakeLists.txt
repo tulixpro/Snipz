@@ -10,6 +10,12 @@ FetchContent_MakeAvailable(raylib)
 add_executable(FrankfurtLife src/main.cpp)
 target_include_directories(FrankfurtLife PRIVATE include)
 target_link_libraries(FrankfurtLife PRIVATE raylib)
+
+# Bundle runtime glTF models beside the executable for a standalone folder build.
+add_custom_command(TARGET FrankfurtLife POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_directory
+          "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+          "$<TARGET_FILE_DIR:FrankfurtLife>/assets")
 if(WIN32)
   target_link_libraries(FrankfurtLife PRIVATE winmm)
 endif()
