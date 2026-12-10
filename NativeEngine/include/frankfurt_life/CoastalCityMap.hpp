@@ -174,13 +174,59 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         DrawLine3D({-1528.0f,0.2f,z+7.0f},{-1528.0f,1.4f,z+7.0f},Color{192,184,164,255});
         DrawSphere({-1585.0f,0.35f,z+22.0f},0.42f,(p%2)?Color{222,83,65,255}:Color{239,210,91,255});
     }
+    // Small post office and street mail infrastructure to make the promenade feel lived-in.
+    if(visible(-315.0f,165.0f,35.0f)) {
+        // Compact coastal post office: facade, canopy, glazed entrance and parcel window.
+        DrawCubeV({-315.0f,1.8f,165.0f},{13.0f,3.6f,8.0f},Color{226,216,190,255});
+        DrawCubeV({-315.0f,3.75f,165.0f},{13.8f,0.22f,8.7f},Color{43,79,91,255});
+        DrawCubeV({-315.0f,2.0f,160.85f},{3.0f,2.2f,0.12f},Color{92,154,169,190});
+        DrawCubeV({-315.0f,1.05f,160.72f},{1.25f,0.16f,0.08f},Color{45,56,61,255});
+        DrawCubeV({-310.0f,1.7f,160.7f},{2.1f,1.25f,0.14f},Color{53,112,139,255});
+        DrawCubeV({-315.0f,3.0f,160.68f},{4.0f,0.12f,0.16f},Color{244,210,91,255});
+        // Red postbox with a visible mail slot and collection label.
+        DrawCubeV({-305.0f,1.25f,155.0f},{0.82f,1.7f,0.72f},Color{188,49,43,255});
+        DrawCubeV({-305.0f,1.83f,154.61f},{0.48f,0.08f,0.04f},Color{35,38,40,255});
+        DrawCubeV({-305.0f,0.38f,155.0f},{0.94f,0.18f,0.82f},Color{70,73,72,255});
+        // Parcel lockers beside the entrance.
+        for(int locker=0;locker<4;++locker) {
+            const float x=-326.0f+locker*1.05f;
+            DrawCubeV({x,1.2f,160.0f},{0.92f,2.1f,0.8f},Color{72,105,117,255});
+            DrawCubeV({x,1.65f,159.57f},{0.66f,0.44f,0.035f},Color{36,45,51,255});
+            DrawCubeV({x,1.9f,159.54f},{0.14f,0.06f,0.035f},Color{221,190,93,255});
+        }
+        // Short access ramp, tactile paving and bike rack.
+        DrawCubeV({-315.0f,0.08f,171.0f},{5.0f,0.16f,5.0f},Color{157,151,135,255});
+        for(int tile=0;tile<7;++tile)
+            DrawCubeV({-317.4f+tile*0.8f,0.17f,173.1f},{0.12f,0.035f,1.0f},Color{219,198,150,255});
+        DrawCubeV({-323.0f,0.55f,174.0f},{0.12f,1.0f,2.4f},Color{66,75,78,255});
+        DrawCubeV({-321.7f,0.55f,174.0f},{0.12f,1.0f,2.4f},Color{66,75,78,255});
+    }
+    // Smaller neighborhood mailboxes along the boardwalk access street.
+    for(int mailbox=0;mailbox<6;++mailbox) {
+        const float z=-720.0f+mailbox*290.0f;
+        if(!visible(-385.0f,z,18.0f)) continue;
+        DrawCubeV({-385.0f,1.12f,z},{0.75f,1.45f,0.72f},Color{181,48,42,255});
+        DrawCubeV({-385.0f,1.48f,z-0.38f},{0.48f,0.07f,0.035f},Color{40,42,43,255});
+        DrawCubeV({-385.0f,0.35f,z},{0.88f,0.16f,0.82f},Color{70,74,72,255});
+        DrawCubeV({-384.5f,1.82f,z},{0.5f,0.08f,0.5f},Color{150,43,39,255});
+    }
+    // Roadside drainage, curb reflectors and patched asphalt details.
+    for(int z=-1400;z<=1500;z+=120) {
+        if(!visible(-190.0f,(float)z,12.0f)) continue;
+        DrawCubeV({-190.0f,0.035f,(float)z},{2.2f,0.045f,0.72f},Color{53,59,61,255});
+        for(int grate=0;grate<5;++grate)
+            DrawCubeV({-190.8f+grate*0.4f,0.064f,(float)z},{0.045f,0.012f,0.58f},Color{126,132,132,255});
+        DrawCubeV({-181.0f,0.10f,(float)z+24.0f},{0.18f,0.12f,0.42f},Color{210,194,139,255});
+    }
     // Animated speedboat in the bay, purely decorative in this map slice.
     const float boatZ=-520.0f+std::fmod(time*19.0f,1900.0f);
     const float boatX=-1430.0f+std::sin(time*0.22f)*35.0f;
     const float bob=std::sin(time*2.2f)*0.18f;
+    if(visible(boatX,boatZ,40.0f)) {
     DrawCubeV({boatX,1.0f+bob,boatZ},{11.0f,1.3f,26.0f},Color{238,238,226,255});
     DrawCubeV({boatX,2.0f+bob,boatZ-2.0f},{7.0f,1.5f,9.0f},Color{47,79,98,255});
     DrawCubeV({boatX,1.0f+bob,boatZ+13.5f},{1.0f,0.08f,13.0f},Fade(WHITE,0.28f));
     DrawLine3D({boatX,0.2f,boatZ+15.0f},{boatX,0.12f,boatZ+45.0f},Fade(WHITE,0.25f));
+    }
 }
 }
