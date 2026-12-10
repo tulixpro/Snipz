@@ -77,3 +77,14 @@ Die Dateien unter `Content/Python` sind Editor-Werkzeuge für den Aufbau und Imp
 ## Aktueller visueller Stand der Map
 
 Der Map-Generator baut eine große, grobe Frankfurt-inspirierte Greybox aus Standardwürfeln. Straßen, Gebäude, Bahnhof, Busbahnhof, Hafen, Grünflächen, Beleuchtung und geparkte Fahrzeuge sind derzeit überwiegend Platzhalter-Geometrie. Es gibt noch keine fertigen fotorealistischen Gebäude- oder Fahrzeugmodelle, keine echten begehbaren Innenräume und keine funktionsfähige Verkehrssimulation. Die Map wurde nicht in einer lokalen UE-5.8.4-Installation ausgeführt oder visuell abgenommen. Bitte vor weiterem Ausbau in einer Kopie des Projekts testen.
+
+
+## Technische Optimierung – Map-Generator
+
+Der Greybox-Generator wurde zusätzlich abgesichert:
+- Die Engine-Cube-Ressource wird geprüft, bevor vorhandene generierte Map-Objekte gelöscht werden.
+- Ein fehlgeschlagener Actor-Spawn wird gezählt und im Output Log gemeldet.
+- Die Anzahl der erzeugten Objekte und Spawn-Fehler wird am Ende ausgegeben.
+- Ein fehlerhaftes Zeilenumbruch-Escaping im Generator wurde korrigiert.
+
+Das ist eine Stabilitätsverbesserung für das Editor-Werkzeug, keine Garantie für eine bestimmte Bildrate. Der Generator erstellt weiterhin viele einzelne Editor-Actors. Für die spätere große Stadt sollten wiederholte Objekte (z. B. Bäume, Laternen, Straßendetails) auf Instanced Static Meshes/HISM oder PCG umgestellt werden. Gebäude und Stadtteile sollten mit World Partition, HLODs und sinnvollen Streaming-Zellen aufgebaut werden. Erst nach einem UE-Test mit Unreal Insights und Stat-Befehlen lassen sich echte Performance-Engpässe sicher priorisieren.
