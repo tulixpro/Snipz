@@ -186,8 +186,12 @@ int main() {
     float carSpeed = 0.0f;
     float carHeading = 0.0f;
     bool driving = false;
-    bool flyingCowMounted = false;
-    const Vector3 flyingCowSpawn{-1770.0f,2.4f,80.0f};
+    // Map-edge rescue: helicopter pickup, flight over the city, then a guided parachute drop.
+    int helicopterRescueState = 0; // 0 normal, 1 approach, 2 lift, 3 transit, 4 parachute
+    Vector3 helicopterPosition{0.0f,0.0f,0.0f};
+    Vector3 helicopterPickupPosition{0.0f,0.0f,0.0f};
+    float helicopterRotorAngle = 0.0f;
+    bool parachuteActive = false;
     float collisionCooldown = 0.0f;
     VehicleDamage carDamage;
     // Fictional vehicle-acquisition gameplay: abstract interaction only, no real-world instructions.
@@ -269,26 +273,58 @@ int main() {
             if (IsKeyPressed(KEY_EQUAL)) exposure = std::min(0.5f, exposure+0.05f);
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving && !jobFormOpen) DisableCursor();
-        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen && !flyingCowMounted) {
-            const float cowDx=camera.position.x-flyingCowSpawn.x, cowDz=camera.position.z-flyingCowSpawn.z;
-            if (cowDx*cowDx+cowDz*cowDz<100.0f && IsKeyPressed(KEY_E)) { flyingCowMounted=true; playerSwimming=false; camera.position.y=8.0f; }
+        // Reaching any outer edge of the playable map calls a fictional rescue helicopter.
+        helicopterRotorAngle += dt * 18.0f;
+        if (helicopterRescueState == 0 && !driving && !settingsOpen && !phoneRequested && !jobFormOpen &&
+            (camera.position.x < -1780.0f || camera.position.x > 1780.0f ||
+             camera.position.z < -1640.0f || camera.position.z > 1640.0f)) {
+            helicopterRescueState = 1;
+            parachuteActive = false;
+            helicopterPickupPosition = camera.position;
+            helicopterPosition = {camera.position.x + 95.0f, camera.position.y + 38.0f, camera.position.z + 95.0f};
+            playerSwimming = false;
         }
-        if (flyingCowMounted && !driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
-            const Vector3 forward=Vector3Normalize(Vector3Subtract(camera.target,camera.position));
-            const Vector3 flatForward=Vector3Normalize(Vector3{forward.x,0.0f,forward.z});
-            const Vector3 right=Vector3Normalize(Vector3CrossProduct(flatForward,{0,1,0}));
-            const float speed=IsKeyDown(KEY_LEFT_SHIFT)?115.0f:62.0f;
-            const float move=(IsKeyDown(KEY_W)?1.0f:0.0f)-(IsKeyDown(KEY_S)?1.0f:0.0f);
-            const float side=(IsKeyDown(KEY_D)?1.0f:0.0f)-(IsKeyDown(KEY_A)?1.0f:0.0f);
-            camera.position=Vector3Add(camera.position,Vector3Scale(flatForward,move*speed*dt));
-            camera.position=Vector3Add(camera.position,Vector3Scale(right,side*speed*dt));
-            camera.position.y+=((IsKeyDown(KEY_SPACE)?1.0f:0.0f)-(IsKeyDown(KEY_LEFT_CONTROL)?1.0f:0.0f))*speed*0.55f*dt;
-            camera.position.y=std::clamp(camera.position.y,7.0f,180.0f);
-            camera.target=Vector3Add(camera.position,Vector3Scale(flatForward,24.0f));
-            camera.target.y=camera.position.y-1.0f;
-            if(camera.position.x>-820.0f && camera.position.y<16.0f) { flyingCowMounted=false; camera.position.y=2.0f; camera.target.y=2.0f; }
+        if (helicopterRescueState == 1) {
+            camera.position = helicopterPickupPosition;
+            camera.target = {camera.position.x + 0.0f, camera.position.y, camera.position.z + 24.0f};
+            const Vector3 target{helicopterPickupPosition.x, helicopterPickupPosition.y + 5.0f, helicopterPickupPosition.z};
+            Vector3 delta = Vector3Subtract(target, helicopterPosition);
+            const float distance = Vector3Length(delta);
+            if (distance > 0.01f) helicopterPosition = Vector3Add(helicopterPosition, Vector3Scale(Vector3Normalize(delta), 58.0f * dt));
+            if (distance < 9.0f) helicopterRescueState = 2;
+        } else if (helicopterRescueState == 2) {
+            helicopterPosition.y += 27.0f * dt;
+            camera.position = {helicopterPosition.x, helicopterPosition.y - 4.0f, helicopterPosition.z};
+            camera.target = {helicopterPosition.x, helicopterPosition.y - 4.0f, helicopterPosition.z + 24.0f};
+            if (helicopterPosition.y >= 132.0f) helicopterRescueState = 3;
+        } else if (helicopterRescueState == 3) {
+            const float dx = -helicopterPosition.x;
+            const float dz = -helicopterPosition.z;
+            const float distance = std::sqrt(dx*dx + dz*dz);
+            if (distance > 28.0f) {
+                helicopterPosition.x += dx / distance * 82.0f * dt;
+                helicopterPosition.z += dz / distance * 82.0f * dt;
+            } else {
+                helicopterRescueState = 4;
+                parachuteActive = true;
+            }
+            camera.position = {helicopterPosition.x, helicopterPosition.y - 4.0f, helicopterPosition.z};
+            camera.target = {helicopterPosition.x, helicopterPosition.y - 4.0f, helicopterPosition.z + 24.0f};
+        } else if (helicopterRescueState == 4) {
+            const float steerX = (IsKeyDown(KEY_D) ? 1.0f : 0.0f) - (IsKeyDown(KEY_A) ? 1.0f : 0.0f);
+            const float steerZ = (IsKeyDown(KEY_W) ? 1.0f : 0.0f) - (IsKeyDown(KEY_S) ? 1.0f : 0.0f);
+            camera.position.x += steerX * 18.0f * dt;
+            camera.position.z += steerZ * 18.0f * dt;
+            camera.position.y -= 8.5f * dt;
+            camera.target = {camera.position.x, camera.position.y - 1.0f, camera.position.z + 24.0f};
+            if (camera.position.y <= 2.2f) {
+                camera.position = {0.0f, 2.0f, 0.0f};
+                camera.target = {0.0f, 2.0f, 24.0f};
+                helicopterRescueState = 0;
+                parachuteActive = false;
+            }
         }
-        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen && !flyingCowMounted) {
+        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen && helicopterRescueState == 0) {
             const bool insideBay = camera.position.x > -1880.0f && camera.position.x < -1360.0f &&
                                    camera.position.z > -1580.0f && camera.position.z < 1780.0f;
             playerSwimming = insideBay;
@@ -404,7 +440,7 @@ int main() {
             camera.fovy = 72.0f;
             if (cameraShake) camera.position.y += std::abs(std::sin(worldTime*13.0f))*0.025f*std::min(1.0f,std::abs(carSpeed)/20.0f);
             camera.up = {0,1,0};
-        } else if (!cutsceneActive && !driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
+        } else if (!cutsceneActive && !driving && !settingsOpen && !phoneRequested && !jobFormOpen && helicopterRescueState == 0) {
             UpdateCamera(&camera, CAMERA_FIRST_PERSON);
         }
         if (cutsceneActive) {
@@ -822,31 +858,40 @@ int main() {
                 DrawCubeV(cabinPoint(-0.78f,1.08f,0.80f),{0.52f,0.08f,0.34f},Color{12,18,23,255});
                 DrawCubeV(cabinPoint(0.78f,1.08f,0.80f),{0.52f,0.08f,0.34f},Color{12,18,23,255});
             }
-            // Comedic cow mount at the water's edge.
-            const Vector3 cowPos=flyingCowMounted?Vector3{camera.position.x,camera.position.y-2.0f,camera.position.z+2.0f}:flyingCowSpawn;
-            if(flyingCowMounted || (camera.position.x-flyingCowSpawn.x)*(camera.position.x-flyingCowSpawn.x)+(camera.position.z-flyingCowSpawn.z)*(camera.position.z-flyingCowSpawn.z)<renderDistance*renderDistance) {
-                DrawSphere({cowPos.x,cowPos.y+1.25f,cowPos.z},1.35f,Color{238,235,219,255});
-                DrawSphere({cowPos.x,cowPos.y+2.05f,cowPos.z+1.55f},0.72f,Color{238,235,219,255});
-                DrawSphere({cowPos.x-0.42f,cowPos.y+2.35f,cowPos.z+1.9f},0.28f,Color{70,67,61,255});
-                DrawSphere({cowPos.x+0.40f,cowPos.y+2.35f,cowPos.z+1.9f},0.28f,Color{70,67,61,255});
-                DrawCylinderEx({cowPos.x-0.35f,cowPos.y+2.55f,cowPos.z+1.65f},{cowPos.x-0.62f,cowPos.y+3.0f,cowPos.z+1.55f},0.12f,0.02f,7,Color{205,190,151,255});
-                DrawCylinderEx({cowPos.x+0.35f,cowPos.y+2.55f,cowPos.z+1.65f},{cowPos.x+0.62f,cowPos.y+3.0f,cowPos.z+1.55f},0.12f,0.02f,7,Color{205,190,151,255});
-                for(int leg=-1;leg<=1;leg+=2) for(int along=-1;along<=1;along+=2) {
-                    DrawCylinder({cowPos.x+leg*0.78f,cowPos.y+0.48f,cowPos.z+along*1.25f},0.17f,0.13f,0.95f,7,Color{235,232,218,255});
-                    DrawCubeV({cowPos.x+leg*0.78f,cowPos.y+0.08f,cowPos.z+along*1.25f},{0.36f,0.2f,0.42f},Color{68,61,56,255});
+            // Simple stylized rescue helicopter, visible while it approaches and carries the player.
+            if (helicopterRescueState >= 1 && helicopterRescueState <= 3) {
+                const Vector3 hp = helicopterPosition;
+                DrawCubeV({hp.x,hp.y,hp.z},{5.8f,2.0f,2.6f},Color{49,58,66,255});
+                DrawCubeV({hp.x,hp.y+0.25f,hp.z+1.25f},{3.6f,1.35f,0.12f},Color{74,139,164,220});
+                DrawCubeV({hp.x,hp.y+0.25f,hp.z-1.25f},{3.6f,1.35f,0.12f},Color{74,139,164,220});
+                DrawCylinderEx({hp.x+2.7f,hp.y,hp.z},{hp.x+9.0f,hp.y+0.7f,hp.z},0.22f,0.09f,8,Color{52,62,69,255});
+                DrawSphere({hp.x+9.0f,hp.y+0.7f,hp.z},0.32f,Color{63,72,78,255});
+                DrawLine3D({hp.x,hp.y+1.15f,hp.z},{hp.x+std::cos(helicopterRotorAngle)*8.0f,hp.y+1.15f,hp.z+std::sin(helicopterRotorAngle)*8.0f},Color{30,35,39,255});
+                DrawLine3D({hp.x,hp.y+1.15f,hp.z},{hp.x-std::cos(helicopterRotorAngle)*8.0f,hp.y+1.15f,hp.z-std::sin(helicopterRotorAngle)*8.0f},Color{30,35,39,255});
+                DrawLine3D({hp.x+9.0f,hp.y+0.7f,hp.z},{hp.x+9.0f,hp.y+1.8f,hp.z+1.3f},Color{42,48,53,255});
+                DrawLine3D({hp.x+9.0f,hp.y+0.7f,hp.z},{hp.x+9.0f,hp.y+1.8f,hp.z-1.3f},Color{42,48,53,255});
+                DrawCylinderEx({hp.x-1.8f,hp.y-1.25f,hp.z-0.8f},{hp.x-1.8f,hp.y-1.25f,hp.z+0.8f},0.07f,0.07f,7,Color{35,42,47,255});
+                DrawCylinderEx({hp.x+1.8f,hp.y-1.25f,hp.z-0.8f},{hp.x+1.8f,hp.y-1.25f,hp.z+0.8f},0.07f,0.07f,7,Color{35,42,47,255});
+            }
+            // Open parachute canopy and suspension lines during the descent.
+            if (parachuteActive && helicopterRescueState == 4) {
+                const float px=camera.position.x, py=camera.position.y+9.0f, pz=camera.position.z;
+                for(int panel=0;panel<9;++panel) {
+                    const float a=3.14159265f + panel*(3.14159265f/8.0f);
+                    DrawSphere({px+std::cos(a)*4.0f,py+std::sin(a)*1.8f,pz},1.25f,
+                        (panel%2)?Color{231,236,230,255}:Color{226,91,67,255});
                 }
-                DrawSphere({cowPos.x-0.9f,cowPos.y+1.65f,cowPos.z-0.25f},0.48f,Color{64,57,54,255});
-                DrawSphere({cowPos.x+0.8f,cowPos.y+1.2f,cowPos.z+0.55f},0.36f,Color{67,61,57,255});
-                DrawCylinderEx({cowPos.x,cowPos.y+1.4f,cowPos.z-1.8f},{cowPos.x-0.15f,cowPos.y+2.0f,cowPos.z-2.25f},0.07f,0.035f,6,Color{72,65,58,255});
+                for(int line=-2;line<=2;++line) {
+                    const float lx=px+line*1.35f;
+                    DrawLine3D({lx,py-0.4f,pz},{px, camera.position.y+1.0f,pz},Color{238,238,230,255});
+                }
             }
         EndMode3D();
         DrawRectangle(18,18,390,116,Color{0,0,0,155});
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
-        if(!flyingCowMounted && !driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
-            const float cx=camera.position.x-flyingCowSpawn.x, cz=camera.position.z-flyingCowSpawn.z;
-            if(cx*cx+cz*cz<10000.0f) DrawText("E: Auf die fliegende Kuh steigen",32,205,18,GOLD);
-        }
-        if(flyingCowMounted) DrawText("KUH-FLUG | WASD bewegen | Leertaste hoch | STRG runter | Shift schneller",32,205,18,GOLD);
+        if (helicopterRescueState == 1) DrawText("RETTUNG: Hubschrauber kommt zur Abholung ...",32,205,18,GOLD);
+        if (helicopterRescueState == 2 || helicopterRescueState == 3) DrawText("RETTUNGSFLUG: Du wirst ueber die Stadt gebracht.",32,205,18,GOLD);
+        if (helicopterRescueState == 4) DrawText("FALLSCHIRM: WASD steuert die Richtung | sichere Landung",32,205,18,GOLD);
         const char* qualityName = graphicsPreset==GraphicsPreset::Low ? "LOW" :
             (graphicsPreset==GraphicsPreset::Medium ? "MEDIUM" :
             (graphicsPreset==GraphicsPreset::High ? "HIGH" : "ULTRA"));
