@@ -311,25 +311,25 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         DrawCubeV({330.0f,2.2f,471.9f},{2.8f,0.12f,0.03f},Color{233,224,201,255});
     }
     // Municipal employment office with public entrance and a visible application counter.
-    if(visible(118.0f,350.0f,65.0f)) {
-        DrawCubeV({118.0f,2.1f,350.0f},{20.0f,4.2f,13.0f},Color{211,211,196,255});
-        DrawCubeV({118.0f,4.35f,350.0f},{21.0f,0.22f,14.0f},Color{52,83,91,255});
-        DrawCubeV({118.0f,2.25f,343.35f},{5.0f,2.6f,0.12f},Color{88,148,160,190});
-        DrawCubeV({118.0f,1.05f,343.2f},{2.1f,0.15f,0.1f},Color{49,57,60,255});
-        DrawCubeV({118.0f,3.8f,343.1f},{9.0f,0.38f,0.14f},Color{52,115,91,255});
-        DrawCubeV({118.0f,3.82f,343.0f},{7.4f,0.08f,0.04f},Color{239,233,211,255});
-        DrawCubeV({106.0f,1.0f,358.0f},{5.0f,0.18f,2.5f},Color{115,91,67,255});
-        DrawCubeV({106.0f,1.5f,358.0f},{0.12f,0.85f,2.2f},Color{77,83,81,255});
-        DrawCubeV({106.0f,1.0f,356.6f},{0.15f,1.0f,0.15f},Color{73,78,76,255});
-        DrawCubeV({106.0f,1.0f,359.4f},{0.15f,1.0f,0.15f},Color{73,78,76,255});
+    if(visible(270.0f,290.0f,65.0f)) {
+        DrawCubeV({270.0f,2.1f,290.0f},{20.0f,4.2f,13.0f},Color{211,211,196,255});
+        DrawCubeV({270.0f,4.35f,290.0f},{21.0f,0.22f,14.0f},Color{52,83,91,255});
+        DrawCubeV({270.0f,2.25f,283.35f},{5.0f,2.6f,0.12f},Color{88,148,160,190});
+        DrawCubeV({270.0f,1.05f,283.2f},{2.1f,0.15f,0.1f},Color{49,57,60,255});
+        DrawCubeV({270.0f,3.8f,283.1f},{9.0f,0.38f,0.14f},Color{52,115,91,255});
+        DrawCubeV({270.0f,3.82f,343.0f},{7.4f,0.08f,0.04f},Color{239,233,211,255});
+        DrawCubeV({258.0f,1.0f,298.0f},{5.0f,0.18f,2.5f},Color{115,91,67,255});
+        DrawCubeV({258.0f,1.5f,298.0f},{0.12f,0.85f,2.2f},Color{77,83,81,255});
+        DrawCubeV({258.0f,1.0f,356.6f},{0.15f,1.0f,0.15f},Color{73,78,76,255});
+        DrawCubeV({258.0f,1.0f,359.4f},{0.15f,1.0f,0.15f},Color{73,78,76,255});
         // Queue posts and a notice board outside the entrance.
         for(int q=0;q<3;++q) {
-            DrawCylinder({128.0f+q*2.0f,0.55f,360.0f},0.12f,0.12f,1.1f,8,Color{72,79,80,255});
-            DrawSphere({128.0f+q*2.0f,1.12f,360.0f},0.12f,Color{205,179,112,255});
+            DrawCylinder({280.0f+q*2.0f,0.55f,300.0f},0.12f,0.12f,1.1f,8,Color{72,79,80,255});
+            DrawSphere({280.0f+q*2.0f,1.12f,300.0f},0.12f,Color{205,179,112,255});
         }
-        DrawCubeV({132.0f,1.6f,345.0f},{0.18f,3.2f,0.18f},Color{65,73,74,255});
-        DrawCubeV({132.0f,2.4f,345.0f},{3.6f,1.6f,0.15f},Color{69,105,117,255});
-        DrawCubeV({132.0f,2.4f,344.9f},{2.8f,0.1f,0.03f},Color{236,226,204,255});
+        DrawCubeV({284.0f,1.6f,285.0f},{0.18f,3.2f,0.18f},Color{65,73,74,255});
+        DrawCubeV({284.0f,2.4f,285.0f},{3.6f,1.6f,0.15f},Color{69,105,117,255});
+        DrawCubeV({284.0f,2.4f,344.9f},{2.8f,0.1f,0.03f},Color{236,226,204,255});
     }
     // Demonstration safety presence: calm uniformed city officers and a marked patrol car.
     if(visible(365.0f,520.0f,105.0f)) {
