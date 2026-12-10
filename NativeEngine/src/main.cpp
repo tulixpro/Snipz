@@ -6,6 +6,7 @@
 #include "frankfurt_life/RenderQuality.hpp"
 #include "frankfurt_life/PhoneSocialSystem.hpp"
 #include "frankfurt_life/CoastalCityMap.hpp"
+#include "frankfurt_life/WorldExpansion.hpp"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -117,6 +118,13 @@ int main() {
     int phoneApp = 0;
     PhoneSocialSystem socialPhone;
     std::vector<Vector3> droppedLitter;
+    Vector3 footballPosition{-1010.0f,0.85f,210.0f};
+    Vector3 packagePosition{105.0f,0.6f,325.0f};
+    bool packagePurchased = false;
+    bool carryingPackage = false;
+    bool packageInTrunk = false;
+    int wallet = 2500;
+    std::string shopMessage = "PIXEL PALACE: E nahe Eingang - Fernseher kaufen (650 Credits)";
     bool playerSwimming = false;
     float swimBob = 0.0f;
     std::string litterMessage = "G: Muell fallen lassen | E: nahe Muelleimer entsorgen";
@@ -214,6 +222,27 @@ int main() {
                 }
             }
         }
+        if (!driving && !phoneRequested && !settingsOpen && IsKeyPressed(KEY_H)) {
+            const float bx=camera.position.x-footballPosition.x, bz=camera.position.z-footballPosition.z;
+            if (bx*bx+bz*bz<100.0f) {
+                const Vector3 forward=Vector3Normalize(Vector3Subtract(camera.target,camera.position));
+                footballPosition.x+=forward.x*18.0f; footballPosition.z+=forward.z*18.0f;
+                footballPosition.y=1.0f;
+            }
+        }
+        if (!driving && !phoneRequested && !settingsOpen && IsKeyPressed(KEY_E)) {
+            const float sx=camera.position.x-105.0f, sz=camera.position.z-325.0f;
+            const float px=camera.position.x-packagePosition.x, pz=camera.position.z-packagePosition.z;
+            const float rx=camera.position.x-carPosition.x, rz=camera.position.z-(carPosition.z-4.0f);
+            if (!packagePurchased && sx*sx+sz*sz<2600.0f) {
+                if(wallet>=650) { wallet-=650; packagePurchased=true; shopMessage="Fernseher gekauft! E am Karton zum Tragen."; }
+                else shopMessage="Nicht genug Credits fuer den Fernseher.";
+            } else if(packagePurchased && !carryingPackage && !packageInTrunk && px*px+pz*pz<36.0f) {
+                carryingPackage=true; shopMessage="Paket getragen. Zum Kofferraum deines Autos gehen.";
+            } else if(carryingPackage && rx*rx+rz*rz<100.0f) {
+                carryingPackage=false; packageInTrunk=true; shopMessage="Fernseher im Kofferraum verstaut.";
+            }
+        }
         if (IsKeyPressed(KEY_F)) {
             driving = !driving;
             if (driving) EnableCursor();
@@ -288,6 +317,14 @@ int main() {
             camera.up = {0,1,0};
             camera.fovy = 58.0f;
             if (cutsceneTime >= 24.0f) { cutsceneActive=false; camera.fovy=68.0f; if (!driving) DisableCursor(); }
+        }
+        const float seasonPhase=std::fmod(worldTime,260.0f);
+        if (seasonPhase>220.0f && seasonPhase<221.0f) {
+            weather.type=Weather::Snow; weather.cloud_cover=0.88; weather.precipitation=0.55;
+            weather.fog=0.12; weather.temperature_c=-3; environment.set_weather_target(weather,6.0);
+        } else if (seasonPhase>252.0f && seasonPhase<253.0f) {
+            weather.type=Weather::Cloudy; weather.cloud_cover=0.38; weather.precipitation=0;
+            weather.fog=0.02; weather.temperature_c=8; environment.set_weather_target(weather,8.0);
         }
         environment.update(dt);
         wind.update(dt);
@@ -575,6 +612,21 @@ int main() {
             }
             DrawGrid(100,20.0f);
             DrawCoastalCitySlice(worldTime, daylight, camera.position.x, camera.position.z, renderDistance);
+            DrawWorldExpansion(worldTime,camera.position.x,camera.position.z,renderDistance,env.snow_intensity>0.08);
+            DrawFootball(footballPosition);
+            if(packagePurchased && !packageInTrunk) {
+                const Vector3 boxPos=carryingPackage?Vector3{camera.position.x,camera.position.y-0.7f,camera.position.z+1.0f}:packagePosition;
+                DrawCubeV(boxPos,{1.0f,0.9f,0.9f},Color{184,135,83,255});
+                DrawLine3D({boxPos.x-0.48f,boxPos.y+0.46f,boxPos.z},{boxPos.x+0.48f,boxPos.y+0.46f,boxPos.z},Color{231,211,170,255});
+            }
+            if(packageInTrunk) DrawCubeV({carPosition.x,carPosition.y+0.5f,carPosition.z-3.1f},{1.0f,0.7f,1.2f},Color{184,135,83,255});
+            if(env.snow_intensity>0.10) {
+                for(int patch=0;patch<18;++patch) {
+                    const float x=camera.position.x+std::fmod(patch*31.7f,150.0f)-75.0f;
+                    const float z=camera.position.z+std::fmod(patch*47.3f,150.0f)-75.0f;
+                    DrawCubeV({x,0.025f,z},{12.0f,0.04f,8.0f},Fade(WHITE,(float)env.snow_intensity*0.42f));
+                }
+            }
             for (int wave=0; wave<46; ++wave) {
                 const float z=-1500.0f+wave*70.0f+std::sin(worldTime*0.8f+wave)*5.0f;
                 const float x=-1850.0f+std::fmod(wave*41.0f+worldTime*9.0f,440.0f);
@@ -600,12 +652,15 @@ int main() {
             DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
-            DrawText("G: Abfall ablegen | E: Abfall in der Naehe aufnehmen",32,232,13,Color{183,211,183,255});
+            DrawText("G: Abfall ablegen | E: Abfall aufnehmen | H: Fussball kicken",32,232,13,Color{183,211,183,255});
+            DrawText(TextFormat("Credits: %d | PIXEL PALACE: Fernseher 650",wallet),32,292,13,Color{255,220,150,255});
             if (playerSwimming) DrawText("IM WASSER | Schwimmen / Waten",32,252,14,Color{105,220,235,255});
             if (!droppedLitter.empty()) DrawText(TextFormat("Herumliegender Abfall: %d", (int)droppedLitter.size()),32,272,12,ORANGE);
             DrawText("Grafik: 5 Niedrig  6 Mittel  7 Hoch  8 Ultra",32,194,14,SKYBLUE);
         }
         if (!driving && !settingsOpen && !phoneRequested) {
+            DrawRectangle(18,GetScreenHeight()-188,720,25,Color{0,0,0,125});
+            DrawText(shopMessage.c_str(),28,GetScreenHeight()-183,12,Color{255,220,150,255});
             DrawRectangle(18,GetScreenHeight()-156,610,25,Color{0,0,0,125});
             DrawText(litterMessage.c_str(),28,GetScreenHeight()-151,12,Color{210,220,210,255});
         }
