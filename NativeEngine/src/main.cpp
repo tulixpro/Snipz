@@ -182,6 +182,8 @@ int main() {
             DrawCube({0,-1,0},{2400,2,170},{37,103,145,255});
             DrawCube({0,-2,100},{2400,2,35},{104,112,98,255});
             DrawCube({0,-2,-100},{2400,2,35},{104,112,98,255});
+            // Asphalt base gives streets a continuous surface between intersections.
+            DrawCube({0,-0.28f,0},{3900,0.35f,3900},Color{70,73,75,255});
             // Roads, avenues and blocks. Local prototype streams a dense central slice.
             for (int i=-1800;i<=1800;i+=300) {
                 DrawCube({(float)i,0,0},{30,0.25f,2300},{48,51,55,255});
@@ -190,26 +192,92 @@ int main() {
                     DrawLine3D({(float)i+lane*4,0.2f,-1100},{(float)i+lane*4,0.2f,1100},{180,175,145,255});
                     DrawLine3D({-1100,0.2f,(float)i+lane*4},{1100,0.2f,(float)i+lane*4},{180,175,145,255});
                 }
+                // Dashed lane separators and crosswalks add readable street detail.
+                for (int p=-1050;p<1050;p+=42) {
+                    DrawCube({(float)i,0.12f,(float)p},{0.45f,0.035f,18.0f},Color{215,211,190,255});
+                    DrawCube({(float)p,0.12f,(float)i},{18.0f,0.035f,0.45f},Color{215,211,190,255});
+                }
+                for (int side : {-1,1}) {
+                    DrawCube({(float)i+side*22.0f,0.12f,0},{0.8f,0.06f,2200.0f},Color{110,113,111,255});
+                }
+                }
             }
             for (const auto& b: buildings) {
                 DrawCube(b.p,b.size,b.color);
                 DrawCubeWires(b.p,b.size,Color{45,48,54,255});
-                // Window bands give the blockout a readable urban scale.
-                if (b.size.y > 55) for (float y=-b.size.y*0.35f; y<b.size.y*0.4f; y+=12.0f)
-                    DrawCube({b.p.x,b.p.y+y,b.p.z+b.size.z*0.501f},{b.size.x*0.72f,1.1f,0.25f},{91,151,177,255});
+                // Repeated facade windows: varied lit interiors make the skyline less uniform.
+                const int floors = std::max(1, (int)(b.size.y / 10.0f));
+                const int bays = std::max(2, (int)(b.size.x / 7.0f));
+                for (int floor=0; floor<floors; ++floor) {
+                    const float wy = b.p.y - b.size.y*0.5f + 5.0f + floor*10.0f;
+                    for (int bay=0; bay<bays; ++bay) {
+                        const float wx = b.p.x - b.size.x*0.5f + 4.0f + bay*6.0f;
+                        const bool lit = ((floor*13 + bay*7 + (int)b.p.x) % 9) == 0;
+                        const Color glass = lit ? Color{220,190,128,255} : Color{61,105,129,255};
+                        DrawCube({wx,wy,b.p.z+b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
+                        DrawCube({wx,wy,b.p.z-b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
+                    }
+                }
+                for (int floor=0; floor<floors; ++floor) {
+                    const float wy = b.p.y - b.size.y*0.5f + 5.0f + floor*10.0f;
+                    const int sideBays = std::max(2,(int)(b.size.z/7.0f));
+                    for (int bay=0; bay<sideBays; ++bay) {
+                        const float wz=b.p.z-b.size.z*0.5f+4.0f+bay*6.0f;
+                        DrawCube({b.p.x+b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
+                        DrawCube({b.p.x-b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
+                    }
+                }
+            }
+            // Street furniture and trees: procedural props animate subtly with wind.
+            for (int i=-8;i<=8;++i) {
+                const float z=(float)i*145.0f;
+                DrawCylinder({-28.0f,5.0f,z},0.22f,0.22f,10.0f,8,Color{55,57,58,255});
+                DrawCube({-28.0f,10.0f,z},{1.4f,0.35f,0.7f},Color{190,184,145,255});
+                DrawSphere({-28.0f,10.2f,z},0.45f,Color{255,224,155,255});
+                const float sway=std::sin(worldTime*1.7f+i)*0.35f*(float)wind.sample().foliage_sway;
+                DrawCylinder({28.0f,3.0f,z},0.55f,0.38f,6.0f,7,Color{91,72,55,255});
+                DrawSphere({28.0f+sway,8.0f,z},3.0f,Color{55,105,68,255});
+                DrawSphere({29.0f+sway,9.3f,z+1.0f},2.1f,Color{65,119,73,255});
             }
             // Simple drivable sedan blockout; glass disappears when the corresponding pane breaks.
-            DrawCube({carPosition.x, carPosition.y, carPosition.z}, {4.2f,1.35f,7.2f}, Color{42,54,69,255});
-            DrawCube({carPosition.x, carPosition.y+0.92f, carPosition.z-0.15f}, {3.35f,1.05f,3.55f}, Color{54,68,82,255});
+            const float suspensionBob = driving ? std::abs(std::sin(worldTime*14.0f))*0.07f*std::min(1.0f,std::abs(carSpeed)/12.0f) : 0.0f;
+            const float carY=carPosition.y+suspensionBob;
+            DrawCube({carPosition.x, carY, carPosition.z}, {4.2f,1.35f,7.2f}, Color{42,54,69,255});
+            // Bumpers, grille, mirrors, wheel arches and animated wheel hubs.
+            DrawCube({carPosition.x,carY-0.18f,carPosition.z+3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
+            DrawCube({carPosition.x,carY-0.18f,carPosition.z-3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
+            DrawCube({carPosition.x,carY+0.12f,carPosition.z+3.66f},{1.45f,0.35f,0.08f},Color{28,31,34,255});
+            for (int side : {-1,1}) {
+                for (int axle : {-1,1}) {
+                    const Vector3 wheel={carPosition.x+side*2.05f,carY-0.38f,carPosition.z+axle*2.35f};
+                    DrawCylinder(wheel,0.68f,0.68f,0.42f,16,Color{22,23,25,255});
+                    DrawCylinder({wheel.x+side*0.22f,wheel.y,wheel.z},0.36f,0.36f,0.44f,12,Color{145,151,157,255});
+                    DrawSphere({wheel.x+side*0.45f,wheel.y,wheel.z},0.10f,Color{195,198,200,255});
+                }
+                DrawCube({carPosition.x+side*2.0f,carY+0.58f,carPosition.z+0.2f},{0.42f,0.22f,0.48f},Color{38,43,48,255});
+            }
+            const float lampPulse=0.82f+0.18f*std::sin(worldTime*2.0f);
+            DrawCube({carPosition.x-1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
+            DrawCube({carPosition.x+1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
+            DrawCube({carPosition.x, carY+0.92f, carPosition.z-0.15f}, {3.35f,1.05f,3.55f}, Color{54,68,82,255});
             if (!carDamage.state().glass[0].broken)
-                DrawCube({carPosition.x, carPosition.y+1.0f, carPosition.z+1.72f}, {2.75f,0.78f,0.08f}, Color{105,155,177,190});
+                DrawCube({carPosition.x, carY+1.0f, carPosition.z+1.72f}, {2.75f,0.78f,0.08f}, Color{105,155,177,190});
             if (!carDamage.state().glass[2].broken)
-                DrawCube({carPosition.x-1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
+                DrawCube({carPosition.x-1.72f, carY+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
             if (!carDamage.state().glass[3].broken)
                 DrawCube({carPosition.x+1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
             // Damage becomes visible as darkened body panels after repeated impacts.
             if (carDamage.state().zones[static_cast<std::size_t>(VehicleZone::Front)].deformation > 0.02)
                 DrawCube({carPosition.x, carPosition.y-0.05f, carPosition.z+3.62f}, {3.5f,0.35f,0.22f}, Color{35,35,39,255});
+            // Subtle atmospheric horizon haze as layered distant skyline silhouettes.
+            for (int layer=0;layer<3;++layer) {
+                const float z=680.0f+layer*115.0f;
+                for (int i=0;i<32;++i) {
+                    const float x=-1450.0f+i*92.0f;
+                    const float h=35.0f+((i*37+layer*19)%95);
+                    DrawCube({x,h*0.5f,z},{55.0f,h,48.0f},MixColor(Color{71,83,98,255},sky,0.45f+layer*0.12f));
+                }
+            }
             // Landmark tower cluster.
             for (int i=0;i<9;++i) {
                 float x=-180.0f+i*45.0f;
@@ -251,6 +319,8 @@ int main() {
             if (!driving && dx*dx + dz*dz < 100.0f)
                 DrawText("E: Geparktes Fahrzeug uebernehmen (Spielaktion)", 32, GetScreenHeight()-42, 16, SKYBLUE);
         }
+        DrawRectangle(18, GetScreenHeight()-34, 250, 18, Color{0,0,0,115});
+        DrawText("EARLY VISUAL PASS - PROTOTYP", 28, GetScreenHeight()-32, 12, LIGHTGRAY);
         DrawFPS(GetScreenWidth()-90,20);
         EndDrawing();
     }
