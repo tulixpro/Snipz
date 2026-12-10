@@ -151,6 +151,15 @@ int main() {
     bool packageInTrunk = false;
     int wallet = 2500;
     std::string shopMessage = "PIXEL PALACE: E nahe Eingang - Fernseher kaufen (650 Credits)";
+    // Fictional job application paperwork; all entered data belongs to the game character.
+    bool jobFormOpen = false;
+    bool jobApplicationSubmitted = false;
+    int jobFormField = 0;
+    int jobRole = 0;
+    std::string jobCharacterName = "Alex";
+    std::string jobAvailability = "Vollzeit";
+    std::string jobFormMessage = "Bewerbung im Buero am Platz ausfuellen (J)";
+    float jobPayTimer = 0.0f;
     bool playerSwimming = false;
     float swimBob = 0.0f;
     std::string litterMessage = "G: Muell fallen lassen | E: Abfall in der Naehe wieder aufnehmen";
@@ -188,6 +197,31 @@ int main() {
             if (IsKeyPressed(KEY_EIGHT)) { graphicsPreset = GraphicsPreset::Ultra; applyGraphicsPreset(); renderDistance = 2600.0f; facadeStep = 1; }
         }
         const float dt = GetFrameTime();
+        if (!driving && !phoneRequested && !settingsOpen && !cutsceneActive) {
+            const float jx=camera.position.x-118.0f, jz=camera.position.z-350.0f;
+            if (IsKeyPressed(KEY_J) && jx*jx+jz*jz<3600.0f && !jobApplicationSubmitted) {
+                jobFormOpen=true; jobFormField=0; EnableCursor();
+            }
+        }
+        if (jobFormOpen) {
+            if (IsKeyPressed(KEY_ESCAPE)) { jobFormOpen=false; if(!driving&&!phoneRequested&&!settingsOpen) DisableCursor(); }
+            if (IsKeyPressed(KEY_TAB) || IsKeyPressed(KEY_DOWN)) jobFormField=(jobFormField+1)%3;
+            if (IsKeyPressed(KEY_UP)) jobFormField=(jobFormField+2)%3;
+            if (jobFormField==1 && IsKeyPressed(KEY_LEFT)) jobRole=(jobRole+2)%3;
+            if (jobFormField==1 && IsKeyPressed(KEY_RIGHT)) jobRole=(jobRole+1)%3;
+            if (jobFormField==2 && (IsKeyPressed(KEY_LEFT)||IsKeyPressed(KEY_RIGHT))) jobAvailability=(jobAvailability=="Teilzeit"?"Vollzeit":"Teilzeit");
+            if (jobFormField==0) {
+                int ch=GetCharPressed();
+                while(ch>0) { if(ch>=32 && ch<=125 && jobCharacterName.size()<22) jobCharacterName.push_back((char)ch); ch=GetCharPressed(); }
+                if(IsKeyPressed(KEY_BACKSPACE) && !jobCharacterName.empty()) jobCharacterName.pop_back();
+            }
+            if (IsKeyPressed(KEY_ENTER) && !jobCharacterName.empty()) {
+                jobFormOpen=false; jobApplicationSubmitted=true; jobPayTimer=0.0f;
+                jobFormMessage="Bewerbung angenommen! Job: "+std::string(jobRole==0?"Cafe":jobRole==1?"Hotel":"Marina")+".";
+                wallet+=450;
+                if(!driving&&!phoneRequested&&!settingsOpen) DisableCursor();
+            }
+        }
         worldTime += dt;
         if (!trafficEventActive && !trafficEventComplete && worldTime > 35.0f) trafficEventActive = true;
         if (trafficEventActive) trafficEventClock += dt;
@@ -255,6 +289,10 @@ int main() {
                 footballPosition.x+=forward.x*18.0f; footballPosition.z+=forward.z*18.0f;
                 footballPosition.y=1.0f;
             }
+        }
+        if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && IsKeyPressed(KEY_E)) {
+            const float jx=camera.position.x-118.0f, jz=camera.position.z-350.0f;
+            if(jx*jx+jz*jz<3600.0f && !jobApplicationSubmitted) { jobFormOpen=true; jobFormField=0; EnableCursor(); }
         }
         if (!driving && !phoneRequested && !settingsOpen && IsKeyPressed(KEY_E)) {
             const float sx=camera.position.x-105.0f, sz=camera.position.z-325.0f;
@@ -762,6 +800,34 @@ int main() {
             DrawText(shopMessage.c_str(),28,GetScreenHeight()-183,12,Color{255,220,150,255});
             DrawRectangle(18,GetScreenHeight()-156,610,25,Color{0,0,0,125});
             DrawText(litterMessage.c_str(),28,GetScreenHeight()-151,12,Color{210,220,210,255});
+        }
+        if (!jobApplicationSubmitted && !driving && !jobFormOpen) {
+            const float jx=camera.position.x-118.0f, jz=camera.position.z-350.0f;
+            if(jx*jx+jz*jz<3600.0f) DrawText("J oder E: JOB-BEWERBUNG AUSFUELLEN",32,GetScreenHeight()-220,16,Color{255,224,153,255});
+        }
+        if(jobApplicationSubmitted) DrawText(jobFormMessage.c_str(),32,GetScreenHeight()-220,15,GREEN);
+        if(jobFormOpen) {
+            const int pw=650, ph=560, px=(GetScreenWidth()-pw)/2, py=(GetScreenHeight()-ph)/2;
+            DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{0,0,0,170});
+            DrawRectangleRounded({(float)px,(float)py,(float)pw,(float)ph},0.025f,10,Color{239,232,211,255});
+            DrawRectangle(px,py,pw,54,Color{39,71,82,255});
+            DrawText("COASTLINE SERVICES  |  BEWERBUNGSBOGEN",px+24,py+16,20,RAYWHITE);
+            DrawText("Bitte Angaben zur Spielfigur eintragen. (TAB wechselt Felder)",px+28,py+78,15,Color{65,69,67,255});
+            const char* labels[3]={"Name der Spielfigur","Gewuenschter Bereich","Arbeitszeit"};
+            const char* values[3]={jobCharacterName.c_str(),jobRole==0?"Cafe am Strand":jobRole==1?"Hotel Rezeption":"Marina Service",jobAvailability.c_str()};
+            for(int f=0;f<3;++f) {
+                const int yy=py+135+f*92;
+                DrawText(labels[f],px+32,yy,16,Color{59,67,65,255});
+                DrawRectangleRounded({(float)px+28,(float)yy+26,(float)pw-56,43},0.08f,6,f==jobFormField?Color{255,255,255,255}:Color{222,218,204,255});
+                DrawRectangleLines(px+28,yy+26,pw-56,43,f==jobFormField?Color{53,128,157,255}:Color{159,153,139,255});
+                DrawText(values[f],px+44,yy+37,18,Color{43,52,54,255});
+            }
+            DrawText("Auszahlung bei erfolgreicher Einstellung: 450 Credits",px+32,py+430,16,Color{56,103,73,255});
+            DrawText("ENTER: Bewerbung absenden     ESC: Abbrechen",px+32,py+478,15,Color{47,76,88,255});
+            // Decorative pen and signature line to evoke a paper form.
+            DrawLineEx({(float)px+pw-105,(float)py+500},{(float)px+pw-46,(float)py+454},5.0f,Color{42,75,105,255});
+            DrawLineEx({(float)px+pw-46,(float)py+454},{(float)px+pw-38,(float)py+447},2.0f,Color{177,133,78,255});
+            DrawLineEx({(float)px+pw-114,(float)py+508},{(float)px+pw-26,(float)py+508},1.0f,Color{120,120,110,255});
         }
         if (trafficEventActive) {
             DrawRectangle(18,GetScreenHeight()-116,610,38,Color{0,0,0,165});
