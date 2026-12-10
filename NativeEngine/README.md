@@ -46,3 +46,12 @@ This folder is the beginning of a native Windows 3D prototype. It uses C++20 and
 This is an early playable 3D blockout prototype, not a finished photorealistic open-world game. The 24 x 24 km region remains a world-design target; this prototype currently renders a small procedural central slice. Buildings are generated blockout geometry, not surveyed Frankfurt buildings. Pedestrians and traffic are lightweight visual proxies, not full AI or rigged character systems. Vehicle damage is a gameplay/visual approximation, not soft-body deformation; glass breakage is represented by simple visual effects. The shadow and hair HLSL files are not wired into this raylib prototype. The new cutscene is a scripted camera-and-title sequence over the existing blockout, not a fully staged motion-capture cinematic. The new graphics presets are performance/detail presets, not a photorealistic PBR renderer; real-time cascaded shadows, HDR, temporal anti-aliasing, screen-space reflections and physically based materials are still future work. There is no live weather API, production renderer, detailed character animation, full traffic AI, mission campaign, enterable interiors or final licensed asset set yet.
 
 For real photorealism, the next engineering work is a production renderer with cascaded shadow maps, PBR materials, HDR, temporal anti-aliasing, high-quality licensed assets, character rigs/grooms, animation, world streaming and profiling. Do not treat the current prototype as those systems already being implemented.
+
+
+## Automatischer Tag-Nacht-Zyklus
+
+Die Weltuhr läuft automatisch weiter. `WorldEnvironment::set_time_scale(60.0)` bedeutet 60 Spielsekunden pro echter Sekunde; damit dauert ein kompletter Spieltag 24 Minuten. Sonnenstand und Tageslicht werden laufend aus Datum und Uhrzeit berechnet. Es gibt keinen Tag/Nacht-Umschalter.
+
+## 3D-Asset-Quellen
+
+Geprüfte CC0-Quellen sind in `ASSET_SOURCES_CC0.md` dokumentiert. Die Modelle sind noch nicht heruntergeladen oder in die native Szene importiert; der aktuelle Renderer nutzt weiterhin Platzhaltergeometrie.
