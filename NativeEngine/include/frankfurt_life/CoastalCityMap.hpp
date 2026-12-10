@@ -4,7 +4,9 @@
 #include <cstdint>
 
 namespace frankfurt_life {
-inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float viewZ, float radius) {
+inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float viewZ, float radius,
+                                 bool drawProceduralPalms=true, bool drawProceduralHotels=true,
+                                 bool drawProceduralBoat=true) {
     // Fictional subtropical waterfront district: sand, turquoise lagoon, promenade and marina.
     const auto visible = [&](float x, float z, float extra=0.0f) {
         const float dx=x-viewX, dz=z-viewZ;
@@ -35,6 +37,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         DrawCubeV({-1510.0f,1.1f,z+25.0f},{75.0f,1.2f,14.0f},Color{230,235,225,255});
         DrawCubeV({-1510.0f,1.9f,z+25.0f},{54.0f,0.5f,10.0f},Color{35,115,146,255});
     }
+    if (drawProceduralPalms) {
     // Palm trees with curved-looking fronds, varied lean and subtle wind.
     for(int i=0;i<34;++i) {
         const float z=-1500.0f+i*92.0f;
@@ -48,6 +51,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
             DrawCylinderEx({x+sway,10.0f,z},end,0.20f,0.035f,6,Color{52,(unsigned char)(112+(f%3)*8),65,255});
         }
     }
+    }
     // Beach amenities, umbrellas, loungers, bins and volleyball nets.
     for(int i=0;i<16;++i) {
         const float z=-1350.0f+i*170.0f;
@@ -59,6 +63,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         DrawCubeV({x+20.0f,1.0f,z+12.0f},{2.8f,0.12f,6.6f},Color{74,119,145,255});
         DrawCubeV({x-20.0f,0.4f,z-12.0f},{1.0f,0.8f,1.0f},Color{58,93,76,255});
     }
+    if (drawProceduralHotels) {
     // Waterfront hotels: pastel podiums and glowing rooftop signs.
     for(int i=0;i<7;++i) {
         const float x=-350.0f+i*175.0f;
@@ -72,6 +77,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
                 DrawCubeV({x+bay*18.0f,5.0f+floor*7.0f,-371.8f},{9.0f,3.8f,0.25f},Color{67,126,150,255});
         DrawCubeV({x,h+5.0f,-370.0f},{35.0f,3.0f,0.8f},Color{32,78,94,255});
         DrawCubeV({x,h+5.0f,-369.4f},{26.0f,0.35f,0.12f},Fade(Color{255,220,150,255},0.45f+0.55f*(1.0f-daylight)));
+    }
     }
     // Road markings, drains, manholes and curb paint in the beach-side boulevard.
     for(int z=-1500;z<1700;z+=38) {
@@ -380,6 +386,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
             DrawCylinderEx({232.0f+rack*2.0f,1.0f,z+6.0f},{234.0f+rack*2.0f,1.0f,z+6.0f},0.06f,0.06f,8,Color{80,89,91,255});
         }
     }
+    if (drawProceduralBoat) {
     // Animated speedboat in the bay, purely decorative in this map slice.
     const float boatZ=-520.0f+std::fmod(time*19.0f,1900.0f);
     const float boatX=-1430.0f+std::sin(time*0.22f)*35.0f;
@@ -389,6 +396,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawCubeV({boatX,2.0f+bob,boatZ-2.0f},{7.0f,1.5f,9.0f},Color{47,79,98,255});
     DrawCubeV({boatX,1.0f+bob,boatZ+13.5f},{1.0f,0.08f,13.0f},Fade(WHITE,0.28f));
     DrawLine3D({boatX,0.2f,boatZ+15.0f},{boatX,0.12f,boatZ+45.0f},Fade(WHITE,0.25f));
+    }
     }
     // Additional coastal-city detail pass (keeps the original non-Portuguese style).
     // Street furniture, layered facade accents, utility details, landscaping and marina props.
