@@ -171,3 +171,10 @@ NPCs erhalten kontextabhängige Reaktionszustände, beispielsweise Alltag, aufme
 
 Keine Waffen-Kauf-, Waffeninventar- oder Waffenhandhabungsfunktion für dieses Projekt einplanen. Spannung und Konflikte können stattdessen über Dialoge, Verfolgungs-/Fluchtmissionen ohne Waffen, Alarmanlagen, Absperrungen, Beweissuche, Verhandlungen und Rettungsaufgaben entstehen. So bleiben die Ereignisse spielbar, ohne Waffen oder deren Einsatz nachzubilden.
 
+
+
+## 16. Automatischer Projektstart und Story-Prototyp
+
+Das Projekt erhält eine dedizierte Startkarte unter `/Game/Maps/FL_Main`. Ein kleines Python-Bootstrap-Skript erzeugt sie beim ersten Editorstart und lädt sie bei späteren Starts, ohne sie erneut zu überschreiben. Die Road-Geometrie des Greybox-Generators wurde korrigiert; ein PlayerStart ist vorgesehen. Das bleibt eine grobe Blockout-Karte.
+
+Die Story-/Handy-Konzeption ist in `FRANKFURT_LIFE_STORY_AND_PHONE.md` dokumentiert. Das Bug-/Testprotokoll steht in `FRANKFURT_LIFE_BUG_TESTPLAN.md`. Missionen und Smartphone-Apps sind Designspezifikationen, noch keine fertigen Gameplay-Blueprints.
