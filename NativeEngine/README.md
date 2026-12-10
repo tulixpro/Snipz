@@ -13,6 +13,9 @@ This folder is the beginning of a native Windows 3D prototype. It uses C++20 and
 ## Current prototype features
 
 - Native resizable Windows application and a startup/loading screen.
+- Runtime graphics presets: 5 Low, 6 Medium, 7 High, 8 Ultra; presets adjust view distance and facade detail density.
+- Distance culling for buildings and facade details to reduce unnecessary draw work.
+- Release build compiler optimization enabled for MSVC and GCC/Clang.
 - First-person 3D camera controls.
 - Procedurally placed blockout buildings with repeated facade windows and varied window lighting.
 - Street surface, lane markings, street lights, simple trees and distant skyline silhouettes.
@@ -36,6 +39,6 @@ This folder is the beginning of a native Windows 3D prototype. It uses C++20 and
 
 ## Honest status
 
-This is an early playable 3D blockout prototype, not a finished photorealistic open-world game. The 24 x 24 km region remains a world-design target; this prototype currently renders a small procedural central slice. Buildings are generated blockout geometry, not surveyed Frankfurt buildings. Pedestrians and traffic are lightweight visual proxies, not full AI or rigged character systems. Vehicle damage is a gameplay/visual approximation, not soft-body deformation; glass breakage is represented by simple visual effects. The shadow and hair HLSL files are not wired into this raylib prototype. There is no live weather API, production renderer, detailed character animation, full traffic AI, mission campaign, enterable interiors or final licensed asset set yet.
+This is an early playable 3D blockout prototype, not a finished photorealistic open-world game. The 24 x 24 km region remains a world-design target; this prototype currently renders a small procedural central slice. Buildings are generated blockout geometry, not surveyed Frankfurt buildings. Pedestrians and traffic are lightweight visual proxies, not full AI or rigged character systems. Vehicle damage is a gameplay/visual approximation, not soft-body deformation; glass breakage is represented by simple visual effects. The shadow and hair HLSL files are not wired into this raylib prototype. The new graphics presets are performance/detail presets, not a photorealistic PBR renderer; real-time cascaded shadows, HDR, temporal anti-aliasing, screen-space reflections and physically based materials are still future work. There is no live weather API, production renderer, detailed character animation, full traffic AI, mission campaign, enterable interiors or final licensed asset set yet.
 
 For real photorealism, the next engineering work is a production renderer with cascaded shadow maps, PBR materials, HDR, temporal anti-aliasing, high-quality licensed assets, character rigs/grooms, animation, world streaming and profiling. Do not treat the current prototype as those systems already being implemented.
