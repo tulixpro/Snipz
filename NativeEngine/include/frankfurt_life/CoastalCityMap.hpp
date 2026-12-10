@@ -70,6 +70,36 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
             DrawCubeV({-455.0f,0.06f,(float)z},{0.35f,0.06f,8.0f},Color{213,188,115,255});
         }
     }
+    // Street-life dressing: benches, litter bins, hydrants, bike racks, planters and kiosks.
+    for(int i=0;i<24;++i) {
+        const float z=-1450.0f+i*128.0f;
+        const float x=-315.0f+(i%2)*62.0f;
+        DrawCubeV({x,0.42f,z},{4.4f,0.18f,1.25f},Color{105,75,53,255});
+        DrawCubeV({x,0.72f,z-0.48f},{4.4f,0.75f,0.14f},Color{91,68,51,255});
+        DrawCubeV({x+8.0f,0.55f,z+1.5f},{1.0f,1.1f,1.0f},Color{58,68,68,255});
+        DrawCubeV({x-8.0f,0.48f,z+1.0f},{2.4f,0.8f,1.4f},Color{116,91,67,255});
+        for(int p=0;p<3;++p) {
+            DrawCylinder({x-8.5f+p*0.55f,1.05f,z+1.0f},0.12f,0.12f,0.65f,6,Color{55,119,67,255});
+            DrawSphere({x-8.5f+p*0.55f,1.45f,z+1.0f},0.32f,Color{54,132,72,255});
+        }
+        DrawCylinder({x+13.0f,0.65f,z-2.0f},0.34f,0.34f,1.3f,10,Color{185,54,44,255});
+        DrawCubeV({x+17.0f,1.0f,z-1.0f},{0.28f,2.0f,0.28f},Color{56,63,68,255});
+        DrawCubeV({x+17.0f,2.05f,z-1.0f},{2.1f,0.12f,0.12f},Color{56,63,68,255});
+    }
+    // Bike lane and protected curb separators along the waterfront avenue.
+    DrawCubeV({-250.0f,0.07f,100.0f},{5.0f,0.08f,3000.0f},Color{56,117,99,255});
+    for(int z=-1450;z<1550;z+=180) {
+        DrawLine3D({-250.0f,0.13f,(float)z},{-250.0f,0.13f,(float)z+38.0f},Color{231,235,219,255});
+        DrawCubeV({-236.0f,0.4f,(float)z},{0.65f,0.8f,0.65f},Color{188,190,181,255});
+    }
+    // Bus shelter and street-food kiosk near the promenade entrance.
+    DrawCubeV({-420.0f,1.55f,35.0f},{12.0f,0.18f,3.2f},Color{61,69,75,255});
+    DrawCubeV({-420.0f,3.0f,36.4f},{11.5f,2.7f,0.12f},Color{112,165,180,165});
+    DrawCubeV({-425.5f,3.0f,34.8f},{0.12f,2.7f,3.0f},Color{60,69,76,255});
+    DrawCubeV({-414.5f,3.0f,34.8f},{0.12f,2.7f,3.0f},Color{60,69,76,255});
+    DrawCubeV({-360.0f,1.5f,48.0f},{8.0f,3.0f,6.0f},Color{207,145,82,255});
+    DrawCubeV({-360.0f,3.1f,48.0f},{9.0f,0.35f,6.8f},Color{66,83,91,255});
+    DrawText("JUICE", -378, 38, 13, Color{255,240,205,255});
     // Animated speedboat in the bay, purely decorative in this map slice.
     const float boatZ=-520.0f+std::fmod(time*19.0f,1900.0f);
     const float boatX=-1430.0f+std::sin(time*0.22f)*35.0f;
