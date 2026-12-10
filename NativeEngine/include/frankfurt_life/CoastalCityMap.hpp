@@ -440,6 +440,76 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         DrawSphere({x-0.22f,1.35f,z-0.18f},0.4f,Color{62,128,86,255});
     }
 
+
+    // Natural-detail pass: varied coastal planting and small beach vegetation.
+    for (int patch=0; patch<34; ++patch) {
+        const float z=-1450.0f+patch*91.0f;
+        const float x=-1065.0f+std::sin(patch*1.91f)*54.0f;
+        if (!visible(x,z,24.0f)) continue;
+        const float phase=time*1.1f+patch*0.73f;
+        const float height=0.65f+(patch%4)*0.19f;
+        const Color leaf=(patch%3==0)?Color{76,119,67,255}:((patch%3==1)?Color{93,132,72,255}:Color{61,105,73,255});
+        DrawSphere({x,0.28f,z},0.55f,Color{119,105,82,255});
+        for(int blade=0;blade<5;++blade) {
+            const float a=blade*1.256637f+patch*0.31f;
+            const float bend=std::sin(phase+blade*0.6f)*0.16f;
+            DrawCylinderEx({x,0.42f,z},{x+std::cos(a)*(0.65f+bend),height,z+std::sin(a)*(0.65f+bend)},0.105f,0.018f,6,leaf);
+        }
+        if(patch%4==0) DrawSphere({x+1.1f,0.12f,z+0.7f},0.24f,Color{222,197,151,255});
+    }
+    // Irregular shoreline rock clusters with varied sizes and tones.
+    for(int group=0;group<26;++group) {
+        const float z=-1490.0f+group*112.0f;
+        const float x=-1215.0f+std::sin(group*2.37f)*72.0f;
+        if(!visible(x,z,18.0f)) continue;
+        for(int rock=0;rock<4;++rock) {
+            const float a=group*0.8f+rock*1.7f;
+            const float rx=x+std::cos(a)*(1.2f+rock*0.55f);
+            const float rz=z+std::sin(a)*(1.0f+rock*0.48f);
+            const float s=0.42f+((group+rock)%4)*0.19f;
+            const Color stone=(rock%2)?Color{130,126,116,255}:Color{151,143,127,255};
+            DrawSphere({rx,0.16f*s,rz},{s*1.35f,s*0.55f,s},stone);
+            DrawSphere({rx-s*0.22f,0.34f*s,rz-s*0.18f},{s*0.55f,s*0.22f,s*0.52f},Color{169,159,139,255});
+        }
+    }
+    // Facade realism: recessed window frames, balcony rails, AC units and roof equipment.
+    for(int block=0;block<10;++block) {
+        const float x=-735.0f+block*104.0f;
+        const float z=-354.0f+(block%3)*31.0f;
+        if(!visible(x,z,45.0f)) continue;
+        for(int floor=0;floor<3;++floor) {
+            const float y=2.0f+floor*2.0f;
+            for(int bay=0;bay<3;++bay) {
+                const float wx=x-4.0f+bay*4.0f;
+                DrawCubeV({wx,y,z-0.18f},{2.35f,1.35f,0.12f},Color{57,104,121,255});
+                DrawCubeV({wx,y,z-0.27f},{2.58f,0.12f,0.12f},Color{225,216,195,255});
+                DrawCubeV({wx-1.23f,y,z-0.27f},{0.12f,1.48f,0.12f},Color{225,216,195,255});
+                DrawCubeV({wx+1.23f,y,z-0.27f},{0.12f,1.48f,0.12f},Color{225,216,195,255});
+                DrawLine3D({wx,y-0.6f,z-0.36f},{wx,y+0.6f,z-0.36f},Color{194,205,202,255});
+            }
+            if(block%2==0) {
+                DrawCubeV({x,y-0.82f,z-1.1f},{9.2f,0.12f,1.6f},Color{158,151,133,255});
+                DrawCubeV({x,y-0.45f,z-1.82f},{9.2f,0.08f,0.08f},Color{69,78,79,255});
+                for(int rail=0;rail<5;++rail)
+                    DrawLine3D({x-4.4f+rail*2.2f,y-0.8f,z-1.82f},{x-4.4f+rail*2.2f,y-0.45f,z-1.82f},Color{69,78,79,255});
+            }
+        }
+        if(block%3==0) DrawCubeV({x+5.4f,5.3f,z-0.42f},{1.0f,0.72f,0.55f},Color{174,180,174,255});
+        DrawCubeV({x-4.6f,6.1f,z},{2.2f,0.38f,1.8f},Color{119,126,122,255});
+        DrawCylinder({x-4.6f,6.45f,z},0.16f,0.16f,0.38f,8,Color{77,83,82,255});
+    }
+    // Marina ladders, fenders and reflective navigation buoys.
+    for(int slip=0;slip<5;++slip) {
+        const float z=-900.0f+slip*440.0f;
+        if(!visible(-1510.0f,z,42.0f)) continue;
+        for(int rung=0;rung<4;++rung)
+            DrawLine3D({-1538.0f,0.18f+rung*0.28f,z-0.7f},{-1538.0f,0.18f+rung*0.28f,z+0.7f},Color{192,196,185,255});
+        DrawLine3D({-1538.0f,0.1f,z-0.7f},{-1538.0f,1.1f,z-0.7f},Color{192,196,185,255});
+        DrawLine3D({-1538.0f,0.1f,z+0.7f},{-1538.0f,1.1f,z+0.7f},Color{192,196,185,255});
+        DrawSphere({-1555.0f,0.48f,z+17.0f},0.48f,Color{228,91,69,255});
+        DrawCylinderEx({-1555.0f,0.05f,z+17.0f},{-1555.0f,0.38f,z+17.0f},0.045f,0.045f,6,Color{239,230,206,255});
+    }
+
 }
 
 
