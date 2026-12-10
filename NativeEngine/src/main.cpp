@@ -28,7 +28,9 @@ static Color MixColor(Color a, Color b, float t) {
 
 struct Building { Vector3 p; Vector3 size; Color color; };
 struct SandFootprint { Vector3 p; float heading; };
-static void DrawBeachKids(float time) {
+static void DrawBeachKids(float time, float viewX, float viewZ) {
+    const float dx=-1050.0f-viewX, dz=280.0f-viewZ;
+    if(dx*dx+dz*dz>950.0f*950.0f) return;
     const Vector3 kids[2] = {{-1090.0f,0.0f,270.0f},{-1018.0f,0.0f,292.0f}};
     const Color shirts[2] = {{74,151,204,255},{224,133,91,255}};
     for (int i=0;i<2;++i) {
@@ -647,10 +649,10 @@ int main() {
                     else DrawLine3D({x,y,z},{x-1.0f,y-5.0f,z},Color{190,210,230,180});
                 }
             }
-            DrawGrid(100,20.0f);
+            // The explicit road network below replaces the debug grid to avoid a wireframe-like ground.
             DrawCoastalCitySlice(worldTime, daylight, camera.position.x, camera.position.z, renderDistance);
             DrawWorldExpansion(worldTime,camera.position.x,camera.position.z,renderDistance,env.snow_intensity>0.08);
-            DrawBeachKids(worldTime);
+            DrawBeachKids(worldTime,camera.position.x,camera.position.z);
             for (std::size_t i=0;i<sandFootprints.size();++i) {
                 const auto& fp=sandFootprints[i];
                 const float side=(i%2==0)?-0.16f:0.16f;
