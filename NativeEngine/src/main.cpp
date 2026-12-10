@@ -234,7 +234,7 @@ int main() {
                 DrawCylinder({-28.0f,5.0f,z},0.22f,0.22f,10.0f,8,Color{55,57,58,255});
                 DrawCube({-28.0f,10.0f,z},{1.4f,0.35f,0.7f},Color{190,184,145,255});
                 DrawSphere({-28.0f,10.2f,z},0.45f,Color{255,224,155,255});
-                const float sway=std::sin(worldTime*1.7f+i)*0.35f*(float)wind.sample().foliage_sway;
+                const float sway=std::sin(worldTime*1.7f+i)*0.35f*(float)wind.sample(28.0, 8.0).vegetation_sway;
                 DrawCylinder({28.0f,3.0f,z},0.55f,0.38f,6.0f,7,Color{91,72,55,255});
                 DrawSphere({28.0f+sway,8.0f,z},3.0f,Color{55,105,68,255});
                 DrawSphere({29.0f+sway,9.3f,z+1.0f},2.1f,Color{65,119,73,255});
