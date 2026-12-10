@@ -37,7 +37,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         for(int f=0;f<7;++f) {
             const float a=f*0.8976f;
             Vector3 end={x+sway+std::cos(a)*5.5f,9.0f+std::sin(a*2.0f)*1.6f,z+std::sin(a)*5.5f};
-            DrawCylinderEx({x+sway,10.0f,z},end,0.20f,0.035f,6,Color{52,112+(f%3)*8,65,255});
+            DrawCylinderEx({x+sway,10.0f,z},end,0.20f,0.035f,6,Color{52,(unsigned char)(112+(f%3)*8),65,255});
         }
     }
     // Beach amenities, umbrellas, loungers, bins and volleyball nets.
