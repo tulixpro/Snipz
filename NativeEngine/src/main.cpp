@@ -2,6 +2,7 @@
 #include "raymath.h"
 #include "frankfurt_life/WorldEnvironment.hpp"
 #include "frankfurt_life/WindSystem.hpp"
+#include "frankfurt_life/VehicleDamage.hpp"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -86,12 +87,56 @@ int main() {
     wind.set_gust_strength(0.25);
 
     float worldTime = 0.0f;
+    // Playable prototype vehicle. This is a first gameplay integration, not a finished car simulator.
+    Vector3 carPosition{0.0f, 1.0f, -35.0f};
+    float carSpeed = 0.0f;
+    float carHeading = 0.0f;
+    bool driving = false;
+    float collisionCooldown = 0.0f;
+    VehicleDamage carDamage;
     while (!WindowShouldClose()) {
         const float dt = GetFrameTime();
         worldTime += dt;
         if (IsKeyPressed(KEY_ESCAPE)) EnableCursor();
-        if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) DisableCursor();
-        UpdateCamera(&camera, CAMERA_FIRST_PERSON);
+        if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving) DisableCursor();
+        if (IsKeyPressed(KEY_F)) {
+            driving = !driving;
+            if (driving) EnableCursor();
+            else DisableCursor();
+        }
+        collisionCooldown = std::max(0.0f, collisionCooldown - dt);
+        if (driving) {
+            const float throttle = IsKeyDown(KEY_W) ? 1.0f : 0.0f;
+            const float brake = IsKeyDown(KEY_S) ? 1.0f : 0.0f;
+            const float steer = (IsKeyDown(KEY_D) ? 1.0f : 0.0f) - (IsKeyDown(KEY_A) ? 1.0f : 0.0f);
+            const float engineFactor = static_cast<float>(carDamage.engine_output());
+            carSpeed += (throttle * 26.0f * engineFactor - brake * 38.0f - (throttle == 0.0f && brake == 0.0f ? 5.0f : 0.0f)) * dt;
+            carSpeed = std::clamp(carSpeed, -12.0f, 42.0f);
+            carHeading += steer * (0.75f + std::abs(carSpeed) * 0.025f) * static_cast<float>(carDamage.steering_response()) * dt;
+            const Vector3 oldPosition = carPosition;
+            carPosition.x += std::sin(carHeading) * carSpeed * dt;
+            carPosition.z += std::cos(carHeading) * carSpeed * dt;
+            // Broad-phase building collision for the prototype. Impact values are game abstractions.
+            for (const auto& b : buildings) {
+                const float dx = std::abs(carPosition.x - b.p.x);
+                const float dz = std::abs(carPosition.z - b.p.z);
+                if (dx < b.size.x * 0.5f + 2.2f && dz < b.size.z * 0.5f + 4.0f && b.p.y > 2.0f) {
+                    const float impact = std::clamp(std::abs(carSpeed) / 42.0f, 0.08f, 0.85f);
+                    if (collisionCooldown <= 0.0f) {
+                        carDamage.apply_impact(VehicleZone::Front, impact, static_cast<std::uint32_t>(worldTime * 1000.0f));
+                        collisionCooldown = 0.9f;
+                    }
+                    carPosition = oldPosition;
+                    carSpeed *= -0.18f;
+                    break;
+                }
+            }
+            camera.target = {carPosition.x, carPosition.y + 1.0f, carPosition.z};
+            camera.position = {carPosition.x - std::sin(carHeading) * 16.0f, carPosition.y + 8.0f, carPosition.z - std::cos(carHeading) * 16.0f};
+            camera.up = {0,1,0};
+        } else {
+            UpdateCamera(&camera, CAMERA_FIRST_PERSON);
+        }
         environment.update(dt);
         wind.update(dt);
         const auto env = environment.sample();
@@ -127,6 +172,18 @@ int main() {
                 if (b.size.y > 55) for (float y=-b.size.y*0.35f; y<b.size.y*0.4f; y+=12.0f)
                     DrawCube({b.p.x,b.p.y+y,b.p.z+b.size.z*0.501f},{b.size.x*0.72f,1.1f,0.25f},{91,151,177,255});
             }
+            // Simple drivable sedan blockout; glass disappears when the corresponding pane breaks.
+            DrawCube({carPosition.x, carPosition.y, carPosition.z}, {4.2f,1.35f,7.2f}, Color{42,54,69,255});
+            DrawCube({carPosition.x, carPosition.y+0.92f, carPosition.z-0.15f}, {3.35f,1.05f,3.55f}, Color{54,68,82,255});
+            if (!carDamage.state().glass[0].broken)
+                DrawCube({carPosition.x, carPosition.y+1.0f, carPosition.z+1.72f}, {2.75f,0.78f,0.08f}, Color{105,155,177,190});
+            if (!carDamage.state().glass[2].broken)
+                DrawCube({carPosition.x-1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
+            if (!carDamage.state().glass[3].broken)
+                DrawCube({carPosition.x+1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
+            // Damage becomes visible as darkened body panels after repeated impacts.
+            if (carDamage.state().zones[static_cast<std::size_t>(VehicleZone::Front)].deformation > 0.02)
+                DrawCube({carPosition.x, carPosition.y-0.05f, carPosition.z+3.62f}, {3.5f,0.35f,0.22f}, Color{35,35,39,255});
             // Landmark tower cluster.
             for (int i=0;i<9;++i) {
                 float x=-180.0f+i*45.0f;
@@ -151,7 +208,13 @@ int main() {
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
         DrawText(TextFormat("Zeit: %02d:%02d | Tag %d", (int)env.local_hour,(int)((env.local_hour-(int)env.local_hour)*60),env.day_of_year),32,60,17,LIGHTGRAY);
         DrawText(TextFormat("Wind: %.1f m/s | Wolken: %.0f%%",env.wind_mps,env.cloud_cover*100),32,84,17,LIGHTGRAY);
-        DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | ESC Maus",32,112,14,SKYBLUE);
+        if (driving) {
+            DrawText(TextFormat("FAHRZEUG | Tempo: %.0f km/h", std::abs(carSpeed) * 3.6f), 32, 112, 15, SKYBLUE);
+            DrawText(TextFormat("Motor %.0f%% | Frontschaden %.0f%% | Scheibe: %s", carDamage.state().engine_health*100.0, carDamage.state().zones[0].deformation*100.0, carDamage.state().glass[0].broken ? "beschaedigt" : "intakt"), 32, 134, 14, LIGHTGRAY);
+            DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
+        } else {
+            DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
+        }
         DrawFPS(GetScreenWidth()-90,20);
         EndDrawing();
     }
