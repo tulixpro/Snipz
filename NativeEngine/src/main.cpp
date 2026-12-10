@@ -107,6 +107,14 @@ int main() {
     };
     float renderDistance = 1800.0f;
     int facadeStep = 1;
+    bool settingsOpen = false;
+    bool phoneRequested = false;
+    float phoneAnim = 0.0f;
+    int phoneApp = 0;
+    bool cinematicBars = true;
+    bool showFps = true;
+    bool cameraShake = true;
+    float colorIntensity = 1.0f;
     // Playable prototype vehicle. This is a first gameplay integration, not a finished car simulator.
     Vector3 carPosition{0.0f, 1.0f, -35.0f};
     float carSpeed = 0.0f;
@@ -122,13 +130,33 @@ int main() {
     float alarmTimer = 0.0f;
     std::string vehicleMessage = "Nahe am geparkten Auto: E druecken";
     while (!WindowShouldClose()) {
-        if (IsKeyPressed(KEY_FIVE)) { graphicsPreset = GraphicsPreset::Low; applyGraphicsPreset(); renderDistance = 850.0f; facadeStep = 3; }
-        if (IsKeyPressed(KEY_SIX)) { graphicsPreset = GraphicsPreset::Medium; applyGraphicsPreset(); renderDistance = 1250.0f; facadeStep = 2; }
-        if (IsKeyPressed(KEY_SEVEN)) { graphicsPreset = GraphicsPreset::High; applyGraphicsPreset(); renderDistance = 1800.0f; facadeStep = 1; }
-        if (IsKeyPressed(KEY_EIGHT)) { graphicsPreset = GraphicsPreset::Ultra; applyGraphicsPreset(); renderDistance = 2600.0f; facadeStep = 1; }
+        if (!phoneRequested && !settingsOpen) {
+            if (IsKeyPressed(KEY_FIVE)) { graphicsPreset = GraphicsPreset::Low; applyGraphicsPreset(); renderDistance = 850.0f; facadeStep = 3; }
+            if (IsKeyPressed(KEY_SIX)) { graphicsPreset = GraphicsPreset::Medium; applyGraphicsPreset(); renderDistance = 1250.0f; facadeStep = 2; }
+            if (IsKeyPressed(KEY_SEVEN)) { graphicsPreset = GraphicsPreset::High; applyGraphicsPreset(); renderDistance = 1800.0f; facadeStep = 1; }
+            if (IsKeyPressed(KEY_EIGHT)) { graphicsPreset = GraphicsPreset::Ultra; applyGraphicsPreset(); renderDistance = 2600.0f; facadeStep = 1; }
+        }
         const float dt = GetFrameTime();
         worldTime += dt;
-        if (IsKeyPressed(KEY_ESCAPE)) EnableCursor();
+        if (IsKeyPressed(KEY_F1)) { settingsOpen = !settingsOpen; if (settingsOpen) EnableCursor(); else if (!driving && !phoneRequested) DisableCursor(); }
+        if (IsKeyPressed(KEY_P)) { phoneRequested = !phoneRequested; if (phoneRequested) EnableCursor(); else if (!driving && !settingsOpen) DisableCursor(); }
+        if (IsKeyPressed(KEY_ESCAPE)) { if (phoneRequested) phoneRequested = false; else if (settingsOpen) settingsOpen = false; EnableCursor(); }
+        phoneAnim += ((phoneRequested ? 1.0f : 0.0f) - phoneAnim) * std::min(1.0f, dt * 10.5f);
+        if (phoneRequested) {
+            if (IsKeyPressed(KEY_ONE)) phoneApp=0; if (IsKeyPressed(KEY_TWO)) phoneApp=1;
+            if (IsKeyPressed(KEY_THREE)) phoneApp=2; if (IsKeyPressed(KEY_FOUR)) phoneApp=3;
+            if (IsKeyPressed(KEY_FIVE)) phoneApp=4; if (IsKeyPressed(KEY_SIX)) phoneApp=5;
+            if (IsKeyPressed(KEY_SEVEN)) phoneApp=6;
+        }
+        if (settingsOpen) {
+            if (IsKeyPressed(KEY_LEFT)) renderDistance = std::max(500.0f, renderDistance-250.0f);
+            if (IsKeyPressed(KEY_RIGHT)) renderDistance = std::min(4000.0f, renderDistance+250.0f);
+            if (IsKeyPressed(KEY_UP)) camera.fovy = std::max(55.0f, camera.fovy-2.0f);
+            if (IsKeyPressed(KEY_DOWN)) camera.fovy = std::min(90.0f, camera.fovy+2.0f);
+            if (IsKeyPressed(KEY_C)) cinematicBars = !cinematicBars;
+            if (IsKeyPressed(KEY_V)) showFps = !showFps;
+            if (IsKeyPressed(KEY_B)) cameraShake = !cameraShake;
+        }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving) DisableCursor();
         if (IsKeyPressed(KEY_F)) {
             driving = !driving;
@@ -471,7 +499,52 @@ int main() {
         }
         DrawRectangle(18, GetScreenHeight()-34, 250, 18, Color{0,0,0,115});
         DrawText("EARLY VISUAL PASS - PROTOTYP", 28, GetScreenHeight()-32, 12, LIGHTGRAY);
-        DrawFPS(GetScreenWidth()-90,20);
+        if (cinematicBars) { DrawRectangle(0,0,GetScreenWidth(),22,Color{0,0,0,150}); DrawRectangle(0,GetScreenHeight()-22,GetScreenWidth(),22,Color{0,0,0,150}); }
+        if (showFps) DrawFPS(GetScreenWidth()-90,20);
+        // Settings panel: live controls for the currently implemented prototype options.
+        if (settingsOpen) {
+            const int pw=510, ph=440, px=(GetScreenWidth()-pw)/2, py=(GetScreenHeight()-ph)/2;
+            DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{0,0,0,105});
+            DrawRectangleRounded({(float)px,(float)py,(float)pw,(float)ph},0.055f,12,Color{13,22,34,245});
+            DrawRectangle(px,py,pw,5,Color{65,174,225,255});
+            DrawText("EINSTELLUNGEN",px+28,py+24,28,RAYWHITE);
+            DrawText("GRAFIK & ANZEIGE",px+28,py+72,16,SKYBLUE);
+            DrawText(TextFormat("Qualitaet: %s   (5-8 zum Wechseln)",qualityName),px+28,py+108,17,LIGHTGRAY);
+            DrawText(TextFormat("Sichtweite: %.0f m   (Pfeil links/rechts)",renderDistance),px+28,py+144,17,LIGHTGRAY);
+            DrawText(TextFormat("Kamerawinkel: %.0f Grad   (Pfeil hoch/runter)",camera.fovy),px+28,py+180,17,LIGHTGRAY);
+            DrawText(TextFormat("Kinobalken: %s   (C)",cinematicBars?"AN":"AUS"),px+28,py+216,17,LIGHTGRAY);
+            DrawText(TextFormat("FPS-Anzeige: %s   (V)",showFps?"AN":"AUS"),px+28,py+252,17,LIGHTGRAY);
+            DrawText(TextFormat("Kamerawackeln: %s   (B)",cameraShake?"AN":"AUS"),px+28,py+288,17,LIGHTGRAY);
+            DrawText("ESC: Schliessen",px+28,py+ph-48,16,SKYBLUE);
+            DrawText("Hinweis: echte HDR-/Bloom-/Raytracing-Effekte sind noch nicht integriert.",px+28,py+ph-78,12,GRAY);
+        }
+        // Animated in-world smartphone: eased slide, scale-up and app launcher.
+        if (phoneAnim > 0.01f) {
+            const float w=300.0f, h=560.0f, slide=1.0f-phoneAnim;
+            const float x=GetScreenWidth()-w-36.0f+slide*360.0f;
+            const float y=(GetScreenHeight()-h)*0.5f+(1.0f-phoneAnim)*65.0f;
+            DrawRectangleRounded({x-5,y-5,w+10,h+10},0.085f,18,Color{3,5,8,255});
+            DrawRectangleRounded({x,y,w,h},0.075f,18,Color{19,24,32,255});
+            DrawRectangleRounded({x+8,y+8,w-16,h-16},0.06f,16,Color{12,19,29,255});
+            DrawRectangleRounded({x+111,y+12,78,7},0.5f,8,Color{70,78,88,255});
+            DrawText("09:41", (int)x+22,(int)y+28,17,RAYWHITE);
+            DrawText("5G  100%",(int)x+218,(int)y+29,13,LIGHTGRAY);
+            DrawText("FRANKFURT", (int)x+22,(int)y+72,23,RAYWHITE);
+            DrawText("Donnerstag  |  Dein Alltag", (int)x+22,(int)y+101,12,SKYBLUE);
+            const char* apps[7]={"KARTE","VERKEHR","TICKETS","BANK","NEWS","MUSIK","EINST."};
+            const Color appColors[7]={{52,130,191,255},{40,155,126,255},{194,133,48,255},{63,100,170,255},{154,83,83,255},{117,83,164,255},{85,96,108,255}};
+            for(int a=0;a<7;++a) {
+                const int col=a%3, row=a/3;
+                const float ax=x+22+col*88.0f, ay=y+145+row*94.0f;
+                DrawRectangleRounded({ax,ay,70,65},0.18f,8,appColors[a]);
+                DrawText(TextFormat("%d",a+1),(int)ax+27,(int)ay+10,23,RAYWHITE);
+                DrawText(apps[a],(int)ax+2,(int)ay+70,10,LIGHTGRAY);
+            }
+            DrawLine((int)x+20,(int)y+445,(int)x+280,(int)y+445,Color{65,78,91,255});
+            const char* appDetails[7]={"Stadtkarte | Zeil | Main | Sachsenhausen","U-Bahn | S-Bahn | Bus | Abfahrten","RMV-Verbindungen | Fahrkarten | Favoriten","Kontostand | Umsaetze | Karten","Lokale Meldungen | Wetter | Stadtleben","Playlist | Radio | Lautstaerke","Grafik | Audio | Steuerung"};
+            DrawText(appDetails[phoneApp],(int)x+18,(int)y+462,10,LIGHTGRAY);
+            DrawText("P oder ESC: Handy schliessen",(int)x+20,(int)y+520,10,SKYBLUE);
+        }
         EndDrawing();
     }
     CloseWindow();
