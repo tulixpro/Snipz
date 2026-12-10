@@ -241,6 +241,30 @@ int main() {
                 DrawSphere({28.0f+sway,8.0f,z},3.0f,Color{55,105,68,255});
                 DrawSphere({29.0f+sway,9.3f,z+1.0f},2.1f,Color{65,119,73,255});
             }
+            // Lightweight animated pedestrian silhouettes on the sidewalks.
+            for(int person=0;person<8;++person) {
+                const float phase=worldTime*(0.55f+(person%3)*0.12f)+person*1.7f;
+                const float px=-42.0f+(person%2)*84.0f;
+                const float pz=std::fmod(person*83.0f+phase*5.0f+2200.0f,440.0f)-220.0f;
+                const float stride=std::sin(phase*3.0f)*0.34f;
+                const Color outfit=(person%3==0)?Color{57,75,105,255}:((person%3==1)?Color{105,73,55,255}:Color{65,83,72,255});
+                DrawCube({px,2.25f,pz},{0.72f,1.05f,0.42f},outfit);
+                DrawSphere({px,3.05f,pz},0.25f,Color{190,155,128,255});
+                DrawCylinderEx({px-0.18f,1.95f,pz},{px-0.18f+stride,1.05f,pz},0.12f,0.085f,7,Color{35,39,47,255});
+                DrawCylinderEx({px+0.18f,1.95f,pz},{px+0.18f-stride,1.05f,pz},0.12f,0.085f,7,Color{35,39,47,255});
+                DrawCylinderEx({px-0.42f,2.65f,pz},{px-0.48f+stride*0.45f,1.95f,pz},0.09f,0.07f,7,outfit);
+                DrawCylinderEx({px+0.42f,2.65f,pz},{px+0.48f-stride*0.45f,1.95f,pz},0.09f,0.07f,7,outfit);
+            }
+            // Simple ambient traffic loop on the avenue. Vehicles are visual traffic proxies.
+            for(int traffic=0;traffic<5;++traffic) {
+                const float tz=std::fmod(worldTime*18.0f+traffic*155.0f+2200.0f,4400.0f)-2200.0f;
+                const float tx=(traffic%2==0)?-155.0f:155.0f;
+                const Color paint=(traffic%3==0)?Color{125,48,42,255}:((traffic%3==1)?Color{185,185,178,255}:Color{48,68,88,255});
+                DrawCube({tx,0.82f,tz},{3.5f,1.15f,6.2f},paint);
+                DrawCube({tx,1.55f,tz-0.2f},{2.8f,0.65f,2.8f},Color{68,103,124,220});
+                for(int side : {-1,1}) for(int axle : {-1,1})
+                    DrawCylinderEx({tx+side*1.78f,0.48f,tz+axle*1.9f},{tx+side*2.02f,0.48f,tz+axle*1.9f},0.38f,0.38f,10,Color{24,25,27,255});
+            }
             // Simple drivable sedan blockout; glass disappears when the corresponding pane breaks.
             const float suspensionBob = driving ? std::abs(std::sin(worldTime*14.0f))*0.07f*std::min(1.0f,std::abs(carSpeed)/12.0f) : 0.0f;
             const float carY=carPosition.y+suspensionBob;
