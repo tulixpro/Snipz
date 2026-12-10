@@ -79,3 +79,12 @@ Das ist keine FPS-Garantie. Für eine große Stadt sind Instanced Static Meshes/
 - [Tutorial, Missionen, Wasser und NPC-System](FRANKFURT_LIFE_TUTORIAL_MISSIONS_WATER_NPCS_DE.md) – Planung, noch keine implementierten Spielfunktionen.
 - [Story und Smartphone](FRANKFURT_LIFE_STORY_AND_PHONE.md)
 - [Roadmap für die realistische Welt](FRANKFURT_LIFE_REALWORLD_ROADMAP_DE.md)
+
+
+## Neue technische Grundlagen
+
+- [Tastatur-/Gamepad-Belegungen](Config/DefaultInput.ini) – legt Eingabenamen für Bewegung, Interaktion, Karte, Smartphone und Kamera an. Ein spielbarer Pawn/Controller muss diese Eingaben noch binden.
+- [Starter-Lichtsystem](Content/Python/BuildFrankfurtLifeLighting.py) – Editor-Skript für Sonne, Sky Light, Sky Atmosphere, Nebel und Post-Process. Nur in einer gesicherten Testkarte ausführen; noch nicht in UE 5.8.4 getestet.
+- [3D-Asset-Pipeline und Lizenzcheck](FRANKFURT_LIFE_3D_ASSET_PIPELINE_DE.md).
+
+Diese Grundlagen sind noch keine fertigen Gameplay-Funktionen. Insbesondere gibt es noch keinen getesteten Spieler-Controller, keine fertigen NPC-Blueprints und kein fahrbares Fahrzeug.
