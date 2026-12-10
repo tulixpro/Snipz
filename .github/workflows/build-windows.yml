@@ -1,4 +1,4 @@
-name: Build FRANKFURT LIFE (Windows) - Dev
+name: Build FRANKFURT LIFE (Windows) - Dev (Cockpit)
 
 on:
   workflow_dispatch:
