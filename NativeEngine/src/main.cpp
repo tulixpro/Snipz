@@ -190,7 +190,7 @@ int main() {
     float trafficEventClock = 0.0f;
     const Vector3 trafficEventPosition{155.0f,0.0f,95.0f};
     while (!WindowShouldClose()) {
-        if (!phoneRequested && !settingsOpen) {
+        if (!phoneRequested && !settingsOpen && !jobFormOpen) {
             if (IsKeyPressed(KEY_FIVE)) { graphicsPreset = GraphicsPreset::Low; applyGraphicsPreset(); renderDistance = 850.0f; facadeStep = 3; }
             if (IsKeyPressed(KEY_SIX)) { graphicsPreset = GraphicsPreset::Medium; applyGraphicsPreset(); renderDistance = 1250.0f; facadeStep = 2; }
             if (IsKeyPressed(KEY_SEVEN)) { graphicsPreset = GraphicsPreset::High; applyGraphicsPreset(); renderDistance = 1800.0f; facadeStep = 1; }
@@ -230,9 +230,9 @@ int main() {
             const float ez=camera.position.z-trafficEventPosition.z;
             if (ex*ex+ez*ez < 260.0f) { trafficEventActive=false; trafficEventComplete=true; }
         }
-        if (IsKeyPressed(KEY_F1)) { settingsOpen = !settingsOpen; if (settingsOpen) EnableCursor(); else if (!driving && !phoneRequested && !cutsceneActive) DisableCursor(); }
-        if (IsKeyPressed(KEY_F2)) { cutsceneActive = !cutsceneActive; cutsceneTime = 0.0f; if (cutsceneActive) { settingsOpen=false; phoneRequested=false; EnableCursor(); } else if (!driving) DisableCursor(); }
-        if (IsKeyPressed(KEY_P)) { phoneRequested = !phoneRequested; if (phoneRequested) EnableCursor(); else if (!driving && !settingsOpen) DisableCursor(); }
+        if (!jobFormOpen && IsKeyPressed(KEY_F1)) { settingsOpen = !settingsOpen; if (settingsOpen) EnableCursor(); else if (!driving && !phoneRequested && !cutsceneActive) DisableCursor(); }
+        if (!jobFormOpen && IsKeyPressed(KEY_F2)) { cutsceneActive = !cutsceneActive; cutsceneTime = 0.0f; if (cutsceneActive) { settingsOpen=false; phoneRequested=false; EnableCursor(); } else if (!driving) DisableCursor(); }
+        if (!jobFormOpen && IsKeyPressed(KEY_P)) { phoneRequested = !phoneRequested; if (phoneRequested) EnableCursor(); else if (!driving && !settingsOpen) DisableCursor(); }
         if (IsKeyPressed(KEY_ESCAPE)) { if (phoneRequested) phoneRequested = false; else if (settingsOpen) settingsOpen = false; EnableCursor(); }
         phoneAnim += ((phoneRequested ? 1.0f : 0.0f) - phoneAnim) * std::min(1.0f, dt * 10.5f);
         if (phoneRequested) {
@@ -253,7 +253,7 @@ int main() {
             if (IsKeyPressed(KEY_MINUS)) exposure = std::max(-0.5f, exposure-0.05f);
             if (IsKeyPressed(KEY_EQUAL)) exposure = std::min(0.5f, exposure+0.05f);
         }
-        if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving) DisableCursor();
+        if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving && !jobFormOpen) DisableCursor();
         if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
             const bool insideBay = camera.position.x > -1880.0f && camera.position.x < -1360.0f &&
                                    camera.position.z > -1580.0f && camera.position.z < 1780.0f;
