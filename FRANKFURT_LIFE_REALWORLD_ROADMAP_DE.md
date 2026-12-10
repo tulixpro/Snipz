@@ -223,3 +223,14 @@ Ereignisse wie medizinischer Notfall, kleiner Brand und Verkehrsstörung müssen
 ## 22. Implementierungsstatus und Reihenfolge
 
 Alle obigen Punkte sind Entwicklungsziele. Die Gameplay-JSON ist nur Datenentwurf und wird nicht automatisch als Unreal-System ausgeführt. Priorität: (1) Himmel/Tageszyklus, (2) Smartphone-Rahmen und Personalisierung, (3) Spielgeld + Autokauf mit wenigen Testfahrzeugen, (4) Wetter/Nässe, (5) ein vollständiger Rettungsdienst-Testfall. Erst danach Inhalte und Fahrzeugzahl erhöhen. Jede Funktion benötigt PIE-Test, Save/Load-Test und Performance-Profiling in UE 5.8.4.
+
+
+## 23. Mikromobilität: Fahrräder, E-Bikes und E-Scooter
+
+Zusätzlich zur Pkw-Flotte kommen City-/Trekkingräder, Rennräder, Mountainbikes, BMX, Falträder, Lastenräder, E-Bikes, E-Lastenräder und E-Scooter. Die 100 unterschiedlichen Pkw-Modelle bleiben ein separates Ziel; Fahrräder und Roller zählen nicht dazu.
+
+- Eigene Fahrradwege, Fahrradständer, Roller-Abstellflächen, Verleihstationen, Ladepunkte und Reparaturständer.
+- Persönliche Fahrräder/Roller können in Garage bzw. Inventar gespeichert werden. Leih-E-Scooter erhalten fiktive Abhol-/Rückgabe-Interaktionen und Spielgeld-Abrechnung.
+- Fahrbare Modelle benötigen eigene Pawn-/Vehicle-Blueprints, Lenkung, Radrotation, Physik, Kamera, Audio, Beleuchtung und SaveGame-Integration. Ein Static Mesh oder ein Anbieter-Blueprint ist nicht automatisch ein getestetes Fahrzeugsystem.
+- NPC-Radfahrer benötigen Spurführung, Kreuzungs-/Fußgängerlogik und LOD-/Distanzverhalten.
+- Asset-Kandidaten, Lizenzhinweise und Import-Checkliste stehen in FRANKFURT_LIFE_ASSET_MANIFEST_DE.md. Kein externes Mesh ist damit bereits importiert.
