@@ -38,3 +38,8 @@ Dann http://localhost:8000 öffnen.
 Siehe [cloudflare/README.md](cloudflare/README.md). Die dort beschriebene Worker-Datei ist aktuell nur ein Health-Check-Grundgerüst. Sie bietet noch keine fertige Anmeldung, Uploads, Feed-API oder Admin-Funktionen.
 
 Vor dem öffentlichen Start sind unter anderem Authentifizierung, Autorisierung, Upload-Schutz, Moderation, Backups, Monitoring, Datenschutz und Wiederherstellungstests erforderlich.
+
+
+## FRANKFURT LIFE
+
+Die Projekt- und Download-Übersichtsseite liegt unter [frankfurt-life/](./frankfurt-life/) und ist als statische Website-Seite angelegt. Sie verlinkt auf das Projekt-ZIP und den Windows-Build-Status. Das ZIP enthält aktuell den Quellcode; eine fertige, geprüfte Windows-EXE ist noch nicht bestätigt.
