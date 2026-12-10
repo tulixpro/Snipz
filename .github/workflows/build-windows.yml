@@ -1,4 +1,4 @@
-name: Build FRANKFURT LIFE (Windows) - Coastal Details
+name: Build FRANKFURT LIFE (Windows) - Pedestrian Zone
 
 on:
   workflow_dispatch:
