@@ -390,8 +390,6 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawCubeV({boatX,1.0f+bob,boatZ+13.5f},{1.0f,0.08f,13.0f},Fade(WHITE,0.28f));
     DrawLine3D({boatX,0.2f,boatZ+15.0f},{boatX,0.12f,boatZ+45.0f},Fade(WHITE,0.25f));
     }
-}
-
     // Additional coastal-city detail pass (keeps the original non-Portuguese style).
     // Street furniture, layered facade accents, utility details, landscaping and marina props.
     for (int i=0;i<18;++i) {
@@ -433,5 +431,8 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         DrawSphere({x+0.28f,1.38f,z+0.18f},0.42f,Color{69,139,92,255});
         DrawSphere({x-0.22f,1.35f,z-0.18f},0.4f,Color{62,128,86,255});
     }
+
+}
+
 
 }
