@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d18">
+<meta name="description" content="FRANKFURT LIFE – ein natives 3D-PC-Spielprojekt in Entwicklung. Projektdateien und Windows-Build-Status.">
+<title>FRANKFURT LIFE – Snipz Games</title>
+<style>
+:root{color-scheme:dark;--bg:#070d18;--panel:#101d2e;--line:#29425e;--blue:#278cff;--cyan:#7dd3fc;--muted:#a9bbce}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f4f8ff;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}
+a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:0 22px}
+header{height:70px;border-bottom:1px solid #ffffff18;background:#081321ed;display:flex;align-items:center;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+nav{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.brand{font-weight:950;letter-spacing:-1px;font-size:25px;text-decoration:none}.brand span{color:var(--cyan)}.navlinks{display:flex;gap:20px;align-items:center}.navlinks a{text-decoration:none;color:#bfd0e3;font-size:14px}.navlinks a:hover{color:white}
+.hero{min-height:570px;display:grid;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 30%,#174b7a99,transparent 42%),linear-gradient(180deg,#0b1c31,#070d18)}
+.hero:before{content:"";position:absolute;inset:auto 0 0;height:65%;opacity:.55;background:linear-gradient(transparent,#070d18),repeating-linear-gradient(90deg,transparent 0 42px,#284968 43px 45px,transparent 46px 94px);clip-path:polygon(0 42%,5% 42%,5% 15%,13% 15%,13% 34%,20% 34%,20% 0,29% 0,29% 42%,35% 42%,35% 19%,42% 19%,42% 39%,49% 39%,49% 9%,59% 9%,59% 37%,65% 37%,65% 3%,73% 3%,73% 35%,82% 35%,82% 17%,89% 17%,89% 40%,100% 40%,100% 100%,0 100%)}
+.hero-content{position:relative;padding:80px 0 105px;max-width:760px}.kicker{color:#7dcfff;font-size:12px;letter-spacing:3px;font-weight:900}.hero h1{font-size:clamp(46px,8vw,88px);line-height:.98;letter-spacing:-3px;margin:17px 0}.hero h1 em{font-style:normal;color:var(--cyan)}.hero p{color:#c0d0e0;font-size:18px;max-width:620px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;padding:13px 19px;font-weight:850;border:1px solid #6ebcff66;background:#122944}.btn.primary{background:linear-gradient(100deg,#1679e8,#2ba5f4);border:0;box-shadow:0 10px 28px #1679e844}.btn:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #8ab9dd55;border-radius:30px;background:#102840;color:#d4eaff;font-size:12px;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#ffbf59;box-shadow:0 0 12px #ffbf59}
+section{padding:42px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.section-head h2{font-size:27px;margin:0}.section-head p{margin:0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:linear-gradient(145deg,#12243a,#0d1828);border:1px solid var(--line);border-radius:18px;padding:21px}.card .ico{font-size:26px}.card h3{margin:9px 0 5px}.card p{margin:0;color:var(--muted);font-size:14px}
+.download{display:grid;grid-template-columns:1fr 1fr;gap:18px}.download-card{border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(150deg,#142c46,#0d1929)}.download-card h3{font-size:22px;margin:0 0 8px}.download-card p{color:var(--muted);font-size:14px}.download-card .btn{margin-top:12px}.disabled{opacity:.55;cursor:not-allowed;pointer-events:none}
+.warning{border:1px solid #876b3c;background:#342914;color:#ffebc5;border-radius:14px;padding:15px 17px;font-size:14px;margin-top:18px}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.spec{padding:15px;border:1px solid #ffffff18;border-radius:14px;background:#0d1928}.spec b{display:block;font-size:19px}.spec span{color:var(--muted);font-size:12px}
+footer{border-top:1px solid #ffffff18;padding:24px 0 38px;color:#90a4ba;font-size:13px}
+@media(max-width:760px){.navlinks{gap:10px}.navlinks a{font-size:12px}.grid{grid-template-columns:1fr}.download{grid-template-columns:1fr}.specs{grid-template-columns:repeat(2,1fr)}.hero{min-height:520px}.hero h1{letter-spacing:-2px}.section-head{display:block}.section-head p{margin-top:5px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="../">snipz<span>.</span></a><div class="navlinks"><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/tulixpro/Snipz/tree/frankfurt-life-dev">GitHub</a></div></nav></div></header>
+<div class="hero"><div class="wrap"><div class="hero-content"><div class="kicker">SNIPZ GAMES PRESENTS</div><div class="status"><span class="dot"></span> IN ENTWICKLUNG · 3D-PC-PROTOTYP</div><h1>FRANKFURT<br><em>LIFE</em></h1><p>Eine offene 3D-Spielwelt, inspiriert von Frankfurt am Main. Erkunde Straßen, fahre Fahrzeuge und erlebe den ersten technischen Prototyp – die Entwicklung läuft.</p><div class="actions"><a class="btn primary" href="#download">↓ Download & Projekt</a><a class="btn" href="https://github.com/tulixpro/Snipz/tree/frankfurt-life-dev">Projekt auf GitHub ansehen ↗</a></div></div></div></div>
+<main class="wrap">
+<section id="features"><div class="section-head"><h2>Was bereits im Prototyp steckt</h2><p>Früher Entwicklungsstand – nicht das fertige Spiel</p></div><div class="grid">
+<article class="card"><div class="ico">🏙️</div><h3>Prozedurale 3D-Stadt</h3><p>Gebäude-Blockouts, Straßen, Fahrbahnmarkierungen, einfache Fassaden, Bäume und Skyline-Silhouetten.</p></article>
+<article class="card"><div class="ico">🚗</div><h3>Fahrzeug-Prototyp</h3><p>Ein einfaches fahrbares Fahrzeug mit Kamera-Verfolgung, Rädern, Federungsbewegung und Platzhalter-Schadenseffekten.</p></article>
+<article class="card"><div class="ico">🚶</div><h3>Stadtleben als Platzhalter</h3><p>Einfache animierte Passanten-Silhouetten und kreisender Ambient-Verkehr – noch keine vollständige KI.</p></article>
+<article class="card"><div class="ico">🌦️</div><h3>Wetter & Tageszeit</h3><p>Uhrzeit, ungefährer Sonnenlauf sowie einfache Regen-, Schnee- und Nebelmodi.</p></article>
+<article class="card"><div class="ico">🛠️</div><h3>Schadenssystem</h3><p>Ein erster Zustands-Prototyp für Fahrzeugzonen, Lack, Scheiben und Fahrzeugtechnik. Darstellung stark vereinfacht.</p></article>
+<article class="card"><div class="ico">🖥️</div><h3>Native Windows-App</h3><p>C++-Anwendung statt Browser-Spiel. Das Ziel ist eine eigenständige Windows-Version ohne Unreal-Installation.</p></article>
+</div></section>
+<section id="download"><div class="section-head"><h2>Download</h2><p>Projektdateien sind verfügbar – die fertige EXE noch nicht bestätigt</p></div><div class="download">
+<div class="download-card"><div class="ico">📦</div><h3>Projektdateien herunterladen</h3><p>ZIP mit dem aktuellen Entwicklungsstand des Branches <b>frankfurt-life-dev</b>. Enthält Quellcode und Projektdateien, nicht die fertige Windows-Spielversion.</p><a class="btn primary" href="https://github.com/tulixpro/Snipz/archive/refs/heads/frankfurt-life-dev.zip">↓ Projekt-ZIP herunterladen</a></div>
+<div class="download-card"><div class="ico">🪟</div><h3>Windows-Version (.exe)</h3><p>Eine Windows-Build-Pipeline ist vorbereitet. Ein erfolgreicher Build und ein startfähiger Download sind derzeit aber noch nicht bestätigt.</p><a class="btn" href="https://github.com/tulixpro/Snipz/actions/workflows/build-windows.yml">Windows-Build-Status ansehen ↗</a></div>
+</div><div class="warning"><b>Hinweis:</b> Das Projekt-ZIP ist kein Installer und startet nicht per Doppelklick als fertiges Spiel. Für den lokalen Quellcode-Build werden derzeit CMake und C++ Build Tools benötigt. Bitte lade keine Datei von inoffiziellen Drittseiten herunter.</div></section>
+<section><div class="section-head"><h2>Technische Eckdaten</h2><p>Aktueller Entwicklungsstand</p></div><div class="specs"><div class="spec"><b>C++20</b><span>Native Codebasis</span></div><div class="spec"><b>raylib</b><span>Grafik-/Fenster-Grundlage</span></div><div class="spec"><b>Windows x64</b><span>Zielplattform</span></div><div class="spec"><b>Früher Prototyp</b><span>Kein fertiges Open World Game</span></div></div></section>
+</main>
+<footer><div class="wrap">FRANKFURT LIFE ist ein unabhängiges Spielprojekt in Entwicklung. Noch kein fertiges Spiel, kein bestätigter Installer und keine offizielle Verbindung zu Grand Theft Auto oder Rockstar Games.</div></footer>
+</body></html>
