@@ -6,6 +6,11 @@
 namespace frankfurt_life {
 inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float viewZ, float radius) {
     // Fictional subtropical waterfront district: sand, turquoise lagoon, promenade and marina.
+    const auto visible = [&](float x, float z, float extra=0.0f) {
+        const float dx=x-viewX, dz=z-viewZ;
+        const float limit=radius+extra;
+        return dx*dx+dz*dz<=limit*limit;
+    };
     DrawCubeV({-1050.0f,-1.2f,120.0f},{1250.0f,1.0f,3100.0f},Color{205,183,137,255});
     DrawCubeV({-1620.0f,-1.4f,120.0f},{520.0f,1.0f,3400.0f},Color{30,133,164,255});
     DrawCubeV({-880.0f,-0.5f,120.0f},{16.0f,0.3f,3100.0f},Color{226,208,163,255});
