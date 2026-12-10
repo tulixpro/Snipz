@@ -1,67 +1,550 @@
 {
   "project": "FRANKFURT LIFE",
-  "schema_version": 1,
+  "schema_version": 2,
   "status": "prototype_design_data_not_runtime_implemented",
   "currency": {
     "name": "Euro",
     "symbol": "€",
     "starting_balance": 250,
-    "transactions": ["job_income", "ticket_purchase", "parking_fee", "shop_purchase", "mission_reward"]
+    "transactions": [
+      "job_income",
+      "ticket_purchase",
+      "parking_fee",
+      "shop_purchase",
+      "mission_reward",
+      "vehicle_purchase",
+      "vehicle_sale",
+      "vehicle_service",
+      "phone_customization"
+    ]
   },
-  "smartphone_apps": [
-    {"id":"map","title":"Karte","features":["player_marker","mission_markers","stations","bus_stops","parking"]},
-    {"id":"transit","title":"ÖPNV","features":["bus_routes","train_routes","timetables","delays","missed_connections"]},
-    {"id":"tickets","title":"Tickets","features":["single_ticket","day_ticket","purchase_with_game_currency","validity_state"]},
-    {"id":"bank","title":"Bank","features":["balance","transaction_history","income","expenses"]},
-    {"id":"jobs","title":"Jobs","features":["job_board","shift_schedule","task_tracking","payout"]},
-    {"id":"messages","title":"Nachrichten","features":["story_messages","npc_dialogue","mission_updates"]},
-    {"id":"vehicle","title":"Fahrzeug","features":["owned_vehicle","condition","parking_location","service_reminders"]},
-    {"id":"settings","title":"Einstellungen","features":["audio","subtitles","graphics","controls"]}
-  ],
+  "world_environment": {
+    "day_night_cycle": {
+      "enabled_target": true,
+      "clock": "24_hour",
+      "time_scale_minutes_per_game_day": 48,
+      "phases": [
+        "blue_hour",
+        "sunrise",
+        "morning",
+        "midday",
+        "golden_hour",
+        "sunset",
+        "blue_hour",
+        "night"
+      ],
+      "sun_position_driven_by_time": true,
+      "moon_cycle": "visual_phase_target",
+      "stars": "night_sky_procedural_or_cubemap_target",
+      "star_visibility": "fade_with_sky_brightness",
+      "cloud_layers": true,
+      "night_city_lighting": true,
+      "street_lights_auto_switch": true,
+      "vehicle_lights_auto_switch": true,
+      "building_window_lights": "randomized_per_building"
+    },
+    "weather": {
+      "states": [
+        "clear",
+        "partly_cloudy",
+        "overcast",
+        "light_rain",
+        "heavy_rain",
+        "fog"
+      ],
+      "transitions": "gradual_and_time_based",
+      "wet_roads": "material_wetness_and_puddle_reflections",
+      "rain_audio": true,
+      "wind_and_cloud_motion": true,
+      "weather_affects_npc_and_traffic": true
+    },
+    "rendering_targets": [
+      "Lumen_global_illumination_and_reflections",
+      "Nanite_for_suitable_static_geometry",
+      "Virtual_Shadow_Maps",
+      "exposure_and_color_grading",
+      "volumetric_clouds_or_optimized_sky_atmosphere"
+    ],
+    "performance_rules": [
+      "scalable_quality_presets",
+      "profile_on_target_hardware",
+      "avoid_unbounded_dynamic_lights",
+      "test_day_night_and_weather_combinations"
+    ]
+  },
+  "smartphone": {
+    "customization": {
+      "wallpapers": [
+        "default_city",
+        "sunset_skyline",
+        "night_skyline",
+        "main_river",
+        "harbour"
+      ],
+      "case_colors": [
+        "black",
+        "silver",
+        "blue",
+        "red",
+        "green",
+        "custom_palette"
+      ],
+      "lock_screen_clock_styles": [
+        "digital",
+        "minimal",
+        "large"
+      ],
+      "notification_sounds": [
+        "default",
+        "soft",
+        "silent"
+      ],
+      "home_screen_layout": [
+        "compact",
+        "standard",
+        "large_icons"
+      ],
+      "app_icon_themes": [
+        "default",
+        "monochrome",
+        "bright"
+      ],
+      "unlockable_cosmetics": "game_currency_or_missions",
+      "save_per_profile": true
+    },
+    "apps": [
+      {
+        "id": "map",
+        "title": "Karte",
+        "features": [
+          "player_marker",
+          "mission_markers",
+          "stations",
+          "bus_stops",
+          "parking",
+          "shops",
+          "dealerships",
+          "emergency_event_markers",
+          "route_planning",
+          "map_zoom_and_filters"
+        ]
+      },
+      {
+        "id": "transit",
+        "title": "ÖPNV",
+        "features": [
+          "bus_routes",
+          "train_routes",
+          "timetables",
+          "delays",
+          "missed_connections",
+          "live_departure_board",
+          "alternative_routes"
+        ]
+      },
+      {
+        "id": "tickets",
+        "title": "Tickets",
+        "features": [
+          "single_ticket",
+          "day_ticket",
+          "purchase_with_game_currency",
+          "validity_state",
+          "ticket_history"
+        ]
+      },
+      {
+        "id": "bank",
+        "title": "Bank",
+        "features": [
+          "balance",
+          "transaction_history",
+          "income",
+          "expenses",
+          "vehicle_purchase_records",
+          "service_costs"
+        ]
+      },
+      {
+        "id": "jobs",
+        "title": "Jobs",
+        "features": [
+          "job_board",
+          "shift_schedule",
+          "task_tracking",
+          "payout",
+          "job_history"
+        ]
+      },
+      {
+        "id": "messages",
+        "title": "Nachrichten",
+        "features": [
+          "story_messages",
+          "npc_dialogue",
+          "mission_updates",
+          "service_notifications"
+        ]
+      },
+      {
+        "id": "vehicle",
+        "title": "Fahrzeug",
+        "features": [
+          "owned_vehicle",
+          "vehicle_collection",
+          "condition",
+          "parking_location",
+          "service_reminders",
+          "active_vehicle_selection",
+          "vehicle_documents_fictional"
+        ]
+      },
+      {
+        "id": "dealership",
+        "title": "Autohaus",
+        "features": [
+          "browse_vehicle_catalog",
+          "vehicle_categories",
+          "vehicle_specs",
+          "price_and_affordability",
+          "purchase_with_game_currency",
+          "owned_vehicle_delivery",
+          "test_drive_in_design_only"
+        ]
+      },
+      {
+        "id": "customize",
+        "title": "Personalisieren",
+        "features": [
+          "wallpaper",
+          "case_color",
+          "lock_screen",
+          "notification_sound",
+          "home_screen_layout",
+          "app_icon_theme",
+          "preview_before_apply"
+        ]
+      },
+      {
+        "id": "emergency",
+        "title": "Stadtmeldung",
+        "features": [
+          "road_closures",
+          "traffic_incidents",
+          "fire_service_updates",
+          "ambulance_dispatch_status",
+          "public_safety_notices"
+        ]
+      },
+      {
+        "id": "settings",
+        "title": "Einstellungen",
+        "features": [
+          "audio",
+          "subtitles",
+          "graphics",
+          "controls",
+          "accessibility",
+          "phone_notification_controls"
+        ]
+      }
+    ]
+  },
+  "vehicle_ownership": {
+    "purchase_currency": "in_game_euros",
+    "dealerships": [
+      "Innenstadt Autohaus",
+      "Gebrauchtwagenzentrum",
+      "Nutzfahrzeughof"
+    ],
+    "requirements": [
+      "available_balance",
+      "vehicle_stock",
+      "purchase_confirmation"
+    ],
+    "ownership_states": [
+      "not_owned",
+      "available",
+      "owned",
+      "active",
+      "stored",
+      "in_service"
+    ],
+    "purchase_effects": [
+      "deduct_currency",
+      "add_to_garage",
+      "update_phone_vehicle_app",
+      "write_transaction"
+    ],
+    "catalog_goal_distinct_models": 100
+  },
   "transit": {
-    "stations": ["Hauptbahnhof", "Innenstadt", "Messe", "Sachsenhausen", "Osthafen"],
-    "npc_states": ["waiting", "boarding", "riding", "missed_bus", "missed_connection", "walking_to_alternative"],
-    "vehicle_types": ["bus", "tram", "regional_train", "commuter_train"]
+    "stations": [
+      "Hauptbahnhof",
+      "Innenstadt",
+      "Messe",
+      "Sachsenhausen",
+      "Osthafen"
+    ],
+    "npc_states": [
+      "waiting",
+      "boarding",
+      "riding",
+      "missed_bus",
+      "missed_connection",
+      "walking_to_alternative"
+    ],
+    "vehicle_types": [
+      "bus",
+      "tram",
+      "regional_train",
+      "commuter_train"
+    ]
   },
   "npc_archetypes": [
-    {"id":"commuter","schedule":"weekday_peak","reactions":["delay","missed_connection","rain"]},
-    {"id":"student","schedule":"school_day","reactions":["late_bus","crowding","weather"]},
-    {"id":"shop_worker","schedule":"shift","reactions":["shop_open","shop_close","emergency_event"]},
-    {"id":"resident","schedule":"daily_routine","reactions":["noise","road_closure","emergency_event"]},
-    {"id":"visitor","schedule":"variable","reactions":["navigation_help","event_crowds","transit_delay"]}
+    {
+      "id": "commuter",
+      "schedule": "weekday_peak",
+      "reactions": [
+        "delay",
+        "missed_connection",
+        "rain",
+        "emergency_vehicle"
+      ]
+    },
+    {
+      "id": "student",
+      "schedule": "school_day",
+      "reactions": [
+        "late_bus",
+        "crowding",
+        "weather"
+      ]
+    },
+    {
+      "id": "shop_worker",
+      "schedule": "shift",
+      "reactions": [
+        "shop_open",
+        "shop_close",
+        "emergency_event"
+      ]
+    },
+    {
+      "id": "resident",
+      "schedule": "daily_routine",
+      "reactions": [
+        "noise",
+        "road_closure",
+        "emergency_event"
+      ]
+    },
+    {
+      "id": "visitor",
+      "schedule": "variable",
+      "reactions": [
+        "navigation_help",
+        "event_crowds",
+        "transit_delay"
+      ]
+    }
   ],
   "ambient_events": [
-    {"id":"minor_traffic_collision","response":["traffic_slowdown","police_dispatch","medical_dispatch_if_needed"]},
-    {"id":"small_building_fire","response":["fire_service_dispatch","area_closure","npc_evacuate_to_safe_area"]},
-    {"id":"transit_disruption","response":["service_delay","passenger_replan","station_announcements"]},
-    {"id":"street_event","response":["temporary_road_closure","crowd_routing","bus_detour"]}
+    {
+      "id": "minor_traffic_collision",
+      "response": [
+        "traffic_slowdown",
+        "police_dispatch",
+        "ambulance_dispatch_if_needed",
+        "safe_area_management"
+      ]
+    },
+    {
+      "id": "small_building_fire",
+      "response": [
+        "fire_service_dispatch",
+        "area_closure",
+        "npc_evacuate_to_safe_area",
+        "ambulance_standby_if_needed"
+      ]
+    },
+    {
+      "id": "medical_emergency",
+      "response": [
+        "ambulance_dispatch",
+        "npc_crowd_gives_space",
+        "first_aid_scene_non_graphic",
+        "incident_resolved_state"
+      ]
+    },
+    {
+      "id": "transit_disruption",
+      "response": [
+        "service_delay",
+        "passenger_replan",
+        "station_announcements"
+      ]
+    },
+    {
+      "id": "street_event",
+      "response": [
+        "temporary_road_closure",
+        "crowd_routing",
+        "bus_detour"
+      ]
+    }
   ],
+  "emergency_services": {
+    "units": [
+      "police",
+      "fire_service",
+      "ambulance"
+    ],
+    "dispatch_states": [
+      "reported",
+      "queued",
+      "unit_assigned",
+      "en_route",
+      "on_scene",
+      "incident_secured",
+      "resolved",
+      "returned_to_base"
+    ],
+    "features": [
+      "separate_vehicle_types",
+      "priority_route_request",
+      "lights_and_siren_effects",
+      "traffic_yield_behavior",
+      "safe_scene_perimeter",
+      "non_graphic_npc_assistance",
+      "event_cooldown",
+      "dispatch_log"
+    ],
+    "constraints": [
+      "fictional_events_only",
+      "no_graphic_injuries",
+      "bounded_active_incidents",
+      "deterministic_test_scenarios"
+    ]
+  },
   "story_missions": [
-    {"id":"M01","title":"Ein neuer Morgen","chapter":1,"reward":25},
-    {"id":"M02","title":"Das richtige Ticket","chapter":1,"reward":20},
-    {"id":"M03","title":"Zu spät","chapter":1,"reward":30},
-    {"id":"M04","title":"Der erste Arbeitstag","chapter":1,"reward":60},
-    {"id":"M05","title":"Kleine Wege","chapter":2,"reward":40},
-    {"id":"M06","title":"Parkplatz gesucht","chapter":2,"reward":25},
-    {"id":"M07","title":"Offene Türen","chapter":2,"reward":20},
-    {"id":"M08","title":"Nachbarschaftsabend","chapter":2,"reward":75},
-    {"id":"M09","title":"Neue Pläne","chapter":3,"reward":45},
-    {"id":"M10","title":"Der verpasste Anschluss","chapter":3,"reward":35},
-    {"id":"M11","title":"Stromausfall","chapter":3,"reward":50},
-    {"id":"M12","title":"Eine Entscheidung","chapter":3,"reward":100},
-    {"id":"M13","title":"Der große Tag","chapter":4,"reward":80},
-    {"id":"M14","title":"Letzte Verbindung","chapter":4,"reward":45},
-    {"id":"M15","title":"Frankfurt lebt","chapter":4,"reward":150}
+    {
+      "id": "M01",
+      "title": "Ein neuer Morgen",
+      "chapter": 1,
+      "reward": 25
+    },
+    {
+      "id": "M02",
+      "title": "Das richtige Ticket",
+      "chapter": 1,
+      "reward": 20
+    },
+    {
+      "id": "M03",
+      "title": "Zu spät",
+      "chapter": 1,
+      "reward": 30
+    },
+    {
+      "id": "M04",
+      "title": "Der erste Arbeitstag",
+      "chapter": 1,
+      "reward": 60
+    },
+    {
+      "id": "M05",
+      "title": "Kleine Wege",
+      "chapter": 2,
+      "reward": 40
+    },
+    {
+      "id": "M06",
+      "title": "Parkplatz gesucht",
+      "chapter": 2,
+      "reward": 25
+    },
+    {
+      "id": "M07",
+      "title": "Offene Türen",
+      "chapter": 2,
+      "reward": 20
+    },
+    {
+      "id": "M08",
+      "title": "Nachbarschaftsabend",
+      "chapter": 2,
+      "reward": 75
+    },
+    {
+      "id": "M09",
+      "title": "Neue Pläne",
+      "chapter": 3,
+      "reward": 45
+    },
+    {
+      "id": "M10",
+      "title": "Der verpasste Anschluss",
+      "chapter": 3,
+      "reward": 35
+    },
+    {
+      "id": "M11",
+      "title": "Stromausfall",
+      "chapter": 3,
+      "reward": 50
+    },
+    {
+      "id": "M12",
+      "title": "Eine Entscheidung",
+      "chapter": 3,
+      "reward": 100
+    },
+    {
+      "id": "M13",
+      "title": "Der große Tag",
+      "chapter": 4,
+      "reward": 80
+    },
+    {
+      "id": "M14",
+      "title": "Letzte Verbindung",
+      "chapter": 4,
+      "reward": 45
+    },
+    {
+      "id": "M15",
+      "title": "Frankfurt lebt",
+      "chapter": 4,
+      "reward": 150
+    }
   ],
   "vehicle_catalog_targets": {
     "distinct_models_goal": 100,
-    "categories": ["compact","sedan","estate","suv","sports","van","delivery_van","truck","bus","motorcycle","bicycle","electric_bicycle"],
+    "categories": [
+      "compact",
+      "sedan",
+      "estate",
+      "suv",
+      "sports",
+      "van",
+      "delivery_van",
+      "truck",
+      "bus",
+      "motorcycle",
+      "bicycle",
+      "electric_bicycle"
+    ],
     "note": "Targets only. No licensed or imported vehicle meshes are included in this data file."
   },
   "safety_and_scope": {
     "crime_content": "fictional_non_graphic_story_events_only",
     "weapons_shop": false,
-    "emergency_services": ["police","fire_service","ambulance"],
+    "emergency_services": [
+      "police",
+      "fire_service",
+      "ambulance"
+    ],
     "note": "This JSON is structured design data, not a connected runtime system."
   }
 }
