@@ -192,31 +192,31 @@ int main() {
         ClearBackground(sky);
         BeginMode3D(camera);
             // Main river and banks.
-            DrawCube({0,-1,0},{2400,2,170},{37,103,145,255});
-            DrawCube({0,-2,100},{2400,2,35},{104,112,98,255});
-            DrawCube({0,-2,-100},{2400,2,35},{104,112,98,255});
+            DrawCubeV({0,-1,0},{2400,2,170},{37,103,145,255});
+            DrawCubeV({0,-2,100},{2400,2,35},{104,112,98,255});
+            DrawCubeV({0,-2,-100},{2400,2,35},{104,112,98,255});
             // Asphalt base gives streets a continuous surface between intersections.
-            DrawCube({0,-0.28f,0},{3900,0.35f,3900},Color{70,73,75,255});
+            DrawCubeV({0,-0.28f,0},{3900,0.35f,3900},Color{70,73,75,255});
             // Roads, avenues and blocks. Local prototype streams a dense central slice.
             for (int i=-1800;i<=1800;i+=300) {
-                DrawCube({(float)i,0,0},{30,0.25f,2300},{48,51,55,255});
-                DrawCube({0,0,(float)i},{2300,0.25f,30},{48,51,55,255});
+                DrawCubeV({(float)i,0,0},{30,0.25f,2300},{48,51,55,255});
+                DrawCubeV({0,0,(float)i},{2300,0.25f,30},{48,51,55,255});
                 for (int lane=-1;lane<=1;++lane) {
                     DrawLine3D({(float)i+lane*4,0.2f,-1100},{(float)i+lane*4,0.2f,1100},{180,175,145,255});
                     DrawLine3D({-1100,0.2f,(float)i+lane*4},{1100,0.2f,(float)i+lane*4},{180,175,145,255});
                 }
                 // Dashed lane separators and crosswalks add readable street detail.
                 for (int p=-1050;p<1050;p+=42) {
-                    DrawCube({(float)i,0.12f,(float)p},{0.45f,0.035f,18.0f},Color{215,211,190,255});
-                    DrawCube({(float)p,0.12f,(float)i},{18.0f,0.035f,0.45f},Color{215,211,190,255});
+                    DrawCubeV({(float)i,0.12f,(float)p},{0.45f,0.035f,18.0f},Color{215,211,190,255});
+                    DrawCubeV({(float)p,0.12f,(float)i},{18.0f,0.035f,0.45f},Color{215,211,190,255});
                 }
                 for (int side : {-1,1}) {
-                    DrawCube({(float)i+side*22.0f,0.12f,0},{0.8f,0.06f,2200.0f},Color{110,113,111,255});
+                    DrawCubeV({(float)i+side*22.0f,0.12f,0},{0.8f,0.06f,2200.0f},Color{110,113,111,255});
                 }
             }
             for (const auto& b: buildings) {
-                DrawCube(b.p,b.size,b.color);
-                DrawCubeWires(b.p,b.size,Color{45,48,54,255});
+                DrawCubeV(b.p,b.size,b.color);
+                DrawCubeWiresV(b.p,b.size,Color{45,48,54,255});
                 // Repeated facade windows: varied lit interiors make the skyline less uniform.
                 const int floors = std::max(1, (int)(b.size.y / 10.0f));
                 const int bays = std::max(2, (int)(b.size.x / 7.0f));
@@ -226,8 +226,8 @@ int main() {
                         const float wx = b.p.x - b.size.x*0.5f + 4.0f + bay*6.0f;
                         const bool lit = ((floor*13 + bay*7 + (int)b.p.x) % 9) == 0;
                         const Color glass = lit ? Color{220,190,128,255} : Color{61,105,129,255};
-                        DrawCube({wx,wy,b.p.z+b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
-                        DrawCube({wx,wy,b.p.z-b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
+                        DrawCubeV({wx,wy,b.p.z+b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
+                        DrawCubeV({wx,wy,b.p.z-b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
                     }
                 }
                 for (int floor=0; floor<floors; ++floor) {
@@ -235,8 +235,8 @@ int main() {
                     const int sideBays = std::max(2,(int)(b.size.z/7.0f));
                     for (int bay=0; bay<sideBays; ++bay) {
                         const float wz=b.p.z-b.size.z*0.5f+4.0f+bay*6.0f;
-                        DrawCube({b.p.x+b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
-                        DrawCube({b.p.x-b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
+                        DrawCubeV({b.p.x+b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
+                        DrawCubeV({b.p.x-b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
                     }
                 }
             }
@@ -244,45 +244,45 @@ int main() {
             for (const auto& b: buildings) {
                 const float top=b.p.y+b.size.y*0.5f;
                 const std::uint32_t hash=CityHash((int)b.p.x,(int)b.p.z,11);
-                DrawCube({b.p.x,top+0.65f,b.p.z},{b.size.x+0.7f,1.3f,b.size.z+0.7f},Color{75,79,84,255});
+                DrawCubeV({b.p.x,top+0.65f,b.p.z},{b.size.x+0.7f,1.3f,b.size.z+0.7f},Color{75,79,84,255});
                 if (b.size.y>48.0f && (hash%3u)!=0u) {
                     const float roofH=2.0f+static_cast<float>((hash>>5)%5u);
-                    DrawCube({b.p.x,top+1.3f+roofH*0.5f,b.p.z},{b.size.x*0.28f,roofH,b.size.z*0.32f},Color{91,96,101,255});
-                    DrawCube({b.p.x+b.size.x*0.23f,top+1.8f,b.p.z-b.size.z*0.18f},{2.0f,2.4f,2.0f},Color{65,71,77,255});
+                    DrawCubeV({b.p.x,top+1.3f+roofH*0.5f,b.p.z},{b.size.x*0.28f,roofH,b.size.z*0.32f},Color{91,96,101,255});
+                    DrawCubeV({b.p.x+b.size.x*0.23f,top+1.8f,b.p.z-b.size.z*0.18f},{2.0f,2.4f,2.0f},Color{65,71,77,255});
                 }
                 // Shop-like street frontage on low-rise blocks, with recessed door and canopy.
                 if (b.size.y<75.0f) {
                     const float frontZ=b.p.z+b.size.z*0.5f+0.12f;
-                    DrawCube({b.p.x,b.p.y-b.size.y*0.5f+3.1f,frontZ},{b.size.x*0.72f,4.4f,0.12f},Color{38,75,91,255});
-                    DrawCube({b.p.x,b.p.y-b.size.y*0.5f+5.7f,frontZ+0.32f},{b.size.x*0.82f,0.24f,0.8f},Color{74,81,87,255});
-                    DrawCube({b.p.x-b.size.x*0.29f,b.p.y-b.size.y*0.5f+2.4f,frontZ+0.2f},{0.75f,4.8f,0.35f},Color{82,66,52,255});
+                    DrawCubeV({b.p.x,b.p.y-b.size.y*0.5f+3.1f,frontZ},{b.size.x*0.72f,4.4f,0.12f},Color{38,75,91,255});
+                    DrawCubeV({b.p.x,b.p.y-b.size.y*0.5f+5.7f,frontZ+0.32f},{b.size.x*0.82f,0.24f,0.8f},Color{74,81,87,255});
+                    DrawCubeV({b.p.x-b.size.x*0.29f,b.p.y-b.size.y*0.5f+2.4f,frontZ+0.2f},{0.75f,4.8f,0.35f},Color{82,66,52,255});
                 }
                 // Occasional balcony slabs on residential-looking facades.
                 if (b.size.y>35.0f && (hash%4u)==0u) {
                     const int floors=std::min(8,std::max(2,(int)(b.size.y/16.0f)));
                     for(int floor=1;floor<floors;++floor) {
                         const float y=b.p.y-b.size.y*0.5f+floor*15.0f;
-                        DrawCube({b.p.x,y,b.p.z+b.size.z*0.5f+0.85f},{b.size.x*0.68f,0.22f,1.5f},Color{105,108,109,255});
-                        DrawCube({b.p.x,y+0.55f,b.p.z+b.size.z*0.5f+1.48f},{b.size.x*0.68f,0.85f,0.10f},Color{66,75,81,255});
+                        DrawCubeV({b.p.x,y,b.p.z+b.size.z*0.5f+0.85f},{b.size.x*0.68f,0.22f,1.5f},Color{105,108,109,255});
+                        DrawCubeV({b.p.x,y+0.55f,b.p.z+b.size.z*0.5f+1.48f},{b.size.x*0.68f,0.85f,0.10f},Color{66,75,81,255});
                     }
                 }
             }
 
             // Public transport stop, timetable panel and street furniture landmark.
-            DrawCube({-62.0f,1.65f,45.0f},{9.0f,0.18f,2.8f},Color{65,72,78,255});
-            DrawCube({-62.0f,3.15f,46.2f},{9.0f,2.8f,0.12f},Color{94,139,157,150});
-            DrawCube({-66.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
-            DrawCube({-58.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
-            DrawCube({-68.0f,2.4f,43.2f},{0.18f,4.8f,0.18f},Color{55,60,64,255});
-            DrawCube({-68.0f,4.9f,43.2f},{1.25f,0.8f,0.18f},Color{35,101,139,255});
-            DrawCube({-62.0f,0.95f,48.4f},{7.8f,0.25f,0.35f},Color{44,48,53,255});
+            DrawCubeV({-62.0f,1.65f,45.0f},{9.0f,0.18f,2.8f},Color{65,72,78,255});
+            DrawCubeV({-62.0f,3.15f,46.2f},{9.0f,2.8f,0.12f},Color{94,139,157,150});
+            DrawCubeV({-66.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
+            DrawCubeV({-58.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
+            DrawCubeV({-68.0f,2.4f,43.2f},{0.18f,4.8f,0.18f},Color{55,60,64,255});
+            DrawCubeV({-68.0f,4.9f,43.2f},{1.25f,0.8f,0.18f},Color{35,101,139,255});
+            DrawCubeV({-62.0f,0.95f,48.4f},{7.8f,0.25f,0.35f},Color{44,48,53,255});
 
             // Traffic-light heads at the main junction. Signals cycle slowly for visual life.
             const int signalPhase=static_cast<int>(worldTime/7.0f)%3;
             for (int side : {-1,1}) {
                 const float sx=side*18.0f;
                 DrawCylinder({sx,3.6f,-18.0f},0.12f,0.12f,7.2f,8,Color{47,51,55,255});
-                DrawCube({sx,7.0f,-18.0f},{0.55f,1.55f,0.48f},Color{31,34,37,255});
+                DrawCubeV({sx,7.0f,-18.0f},{0.55f,1.55f,0.48f},Color{31,34,37,255});
                 DrawSphere({sx,7.48f,-18.0f},0.16f,(signalPhase==0)?Color{235,65,52,255}:Color{75,35,32,255});
                 DrawSphere({sx,7.0f,-18.0f},0.16f,(signalPhase==1)?Color{240,177,49,255}:Color{75,62,34,255});
                 DrawSphere({sx,6.52f,-18.0f},0.16f,(signalPhase==2)?Color{65,207,112,255}:Color{32,68,46,255});
@@ -292,7 +292,7 @@ int main() {
             for (int i=-8;i<=8;++i) {
                 const float z=(float)i*145.0f;
                 DrawCylinder({-28.0f,5.0f,z},0.22f,0.22f,10.0f,8,Color{55,57,58,255});
-                DrawCube({-28.0f,10.0f,z},{1.4f,0.35f,0.7f},Color{190,184,145,255});
+                DrawCubeV({-28.0f,10.0f,z},{1.4f,0.35f,0.7f},Color{190,184,145,255});
                 DrawSphere({-28.0f,10.2f,z},0.45f,Color{255,224,155,255});
                 const float sway=std::sin(worldTime*1.7f+i)*0.35f*(float)wind.sample(28.0, 8.0).vegetation_sway;
                 DrawCylinder({28.0f,3.0f,z},0.55f,0.38f,6.0f,7,Color{91,72,55,255});
@@ -306,7 +306,7 @@ int main() {
                 const float pz=std::fmod(person*83.0f+phase*5.0f+2200.0f,440.0f)-220.0f;
                 const float stride=std::sin(phase*3.0f)*0.34f;
                 const Color outfit=(person%3==0)?Color{57,75,105,255}:((person%3==1)?Color{105,73,55,255}:Color{65,83,72,255});
-                DrawCube({px,2.25f,pz},{0.72f,1.05f,0.42f},outfit);
+                DrawCubeV({px,2.25f,pz},{0.72f,1.05f,0.42f},outfit);
                 DrawSphere({px,3.05f,pz},0.25f,Color{190,155,128,255});
                 DrawCylinderEx({px-0.18f,1.95f,pz},{px-0.18f+stride,1.05f,pz},0.12f,0.085f,7,Color{35,39,47,255});
                 DrawCylinderEx({px+0.18f,1.95f,pz},{px+0.18f-stride,1.05f,pz},0.12f,0.085f,7,Color{35,39,47,255});
@@ -318,19 +318,19 @@ int main() {
                 const float tz=std::fmod(worldTime*18.0f+traffic*155.0f+2200.0f,4400.0f)-2200.0f;
                 const float tx=(traffic%2==0)?-155.0f:155.0f;
                 const Color paint=(traffic%3==0)?Color{125,48,42,255}:((traffic%3==1)?Color{185,185,178,255}:Color{48,68,88,255});
-                DrawCube({tx,0.82f,tz},{3.5f,1.15f,6.2f},paint);
-                DrawCube({tx,1.55f,tz-0.2f},{2.8f,0.65f,2.8f},Color{68,103,124,220});
+                DrawCubeV({tx,0.82f,tz},{3.5f,1.15f,6.2f},paint);
+                DrawCubeV({tx,1.55f,tz-0.2f},{2.8f,0.65f,2.8f},Color{68,103,124,220});
                 for(int side : {-1,1}) for(int axle : {-1,1})
                     DrawCylinderEx({tx+side*1.78f,0.48f,tz+axle*1.9f},{tx+side*2.02f,0.48f,tz+axle*1.9f},0.38f,0.38f,10,Color{24,25,27,255});
             }
             // Simple drivable sedan blockout; glass disappears when the corresponding pane breaks.
             const float suspensionBob = driving ? std::abs(std::sin(worldTime*14.0f))*0.07f*std::min(1.0f,std::abs(carSpeed)/12.0f) : 0.0f;
             const float carY=carPosition.y+suspensionBob;
-            DrawCube({carPosition.x, carY, carPosition.z}, {4.2f,1.35f,7.2f}, Color{42,54,69,255});
+            DrawCubeV({carPosition.x, carY, carPosition.z}, {4.2f,1.35f,7.2f}, Color{42,54,69,255});
             // Bumpers, grille, mirrors, wheel arches and animated wheel hubs.
-            DrawCube({carPosition.x,carY-0.18f,carPosition.z+3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
-            DrawCube({carPosition.x,carY-0.18f,carPosition.z-3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
-            DrawCube({carPosition.x,carY+0.12f,carPosition.z+3.66f},{1.45f,0.35f,0.08f},Color{28,31,34,255});
+            DrawCubeV({carPosition.x,carY-0.18f,carPosition.z+3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
+            DrawCubeV({carPosition.x,carY-0.18f,carPosition.z-3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
+            DrawCubeV({carPosition.x,carY+0.12f,carPosition.z+3.66f},{1.45f,0.35f,0.08f},Color{28,31,34,255});
             for (int side : {-1,1}) {
                 for (int axle : {-1,1}) {
                     const Vector3 wheel={carPosition.x+side*2.05f,carY-0.38f,carPosition.z+axle*2.35f};
@@ -340,18 +340,18 @@ int main() {
                     DrawCylinderEx({wheel.x+side*0.25f,wheel.y,wheel.z},{wheel.x+side*0.31f,wheel.y,wheel.z},0.36f,0.36f,16,Color{145,151,157,255});
                     DrawSphere({wheel.x+side*0.34f,wheel.y,wheel.z},0.10f,Color{195,198,200,255});
                 }
-                DrawCube({carPosition.x+side*2.0f,carY+0.58f,carPosition.z+0.2f},{0.42f,0.22f,0.48f},Color{38,43,48,255});
+                DrawCubeV({carPosition.x+side*2.0f,carY+0.58f,carPosition.z+0.2f},{0.42f,0.22f,0.48f},Color{38,43,48,255});
             }
             const float lampPulse=0.82f+0.18f*std::sin(worldTime*2.0f);
-            DrawCube({carPosition.x-1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
-            DrawCube({carPosition.x+1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
-            DrawCube({carPosition.x, carY+0.92f, carPosition.z-0.15f}, {3.35f,1.05f,3.55f}, Color{54,68,82,255});
+            DrawCubeV({carPosition.x-1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
+            DrawCubeV({carPosition.x+1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
+            DrawCubeV({carPosition.x, carY+0.92f, carPosition.z-0.15f}, {3.35f,1.05f,3.55f}, Color{54,68,82,255});
             if (!carDamage.state().glass[0].broken)
-                DrawCube({carPosition.x, carY+1.0f, carPosition.z+1.72f}, {2.75f,0.78f,0.08f}, Color{105,155,177,190});
+                DrawCubeV({carPosition.x, carY+1.0f, carPosition.z+1.72f}, {2.75f,0.78f,0.08f}, Color{105,155,177,190});
             if (!carDamage.state().glass[2].broken)
-                DrawCube({carPosition.x-1.72f, carY+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
+                DrawCubeV({carPosition.x-1.72f, carY+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
             if (!carDamage.state().glass[3].broken)
-                DrawCube({carPosition.x+1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
+                DrawCubeV({carPosition.x+1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
             // Damage visualization: dented bumpers/panels, paint scrapes, cracked glass and engine smoke.
             const auto& damage=carDamage.state();
             const float frontDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::Front)].deformation;
@@ -359,15 +359,15 @@ int main() {
             const float leftDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::LeftSide)].deformation;
             const float rightDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::RightSide)].deformation;
             if(frontDent>0.015f) {
-                DrawCube({carPosition.x,carY-0.30f,carPosition.z+3.42f},{3.5f,0.42f+frontDent*0.22f,0.24f+frontDent*0.35f},Color{39,42,46,255});
-                DrawCube({carPosition.x-1.0f,carY+0.12f,carPosition.z+3.67f},{0.72f,0.25f,0.09f},Color{75,78,81,255});
+                DrawCubeV({carPosition.x,carY-0.30f,carPosition.z+3.42f},{3.5f,0.42f+frontDent*0.22f,0.24f+frontDent*0.35f},Color{39,42,46,255});
+                DrawCubeV({carPosition.x-1.0f,carY+0.12f,carPosition.z+3.67f},{0.72f,0.25f,0.09f},Color{75,78,81,255});
             }
             if(rearDent>0.015f)
-                DrawCube({carPosition.x,carY-0.28f,carPosition.z-3.48f},{3.45f,0.38f+rearDent*0.25f,0.25f+rearDent*0.28f},Color{43,45,48,255});
+                DrawCubeV({carPosition.x,carY-0.28f,carPosition.z-3.48f},{3.45f,0.38f+rearDent*0.25f,0.25f+rearDent*0.28f},Color{43,45,48,255});
             if(leftDent>0.015f)
-                DrawCube({carPosition.x-2.04f+leftDent*0.20f,carY+0.05f,carPosition.z},{0.22f+leftDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
+                DrawCubeV({carPosition.x-2.04f+leftDent*0.20f,carY+0.05f,carPosition.z},{0.22f+leftDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
             if(rightDent>0.015f)
-                DrawCube({carPosition.x+2.04f-rightDent*0.20f,carY+0.05f,carPosition.z},{0.22f+rightDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
+                DrawCubeV({carPosition.x+2.04f-rightDent*0.20f,carY+0.05f,carPosition.z},{0.22f+rightDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
             const float scratches=(float)damage.zones[0].paint_damage;
             for(int mark=0;mark<(int)(scratches*12.0f);++mark) {
                 const float offset=(mark%4)*0.38f-0.57f;
@@ -391,22 +391,22 @@ int main() {
             }
             // Dirt accumulates as a translucent-looking dark lower trim band.
             if(damage.dirt_amount>0.02)
-                DrawCube({carPosition.x,carY-0.48f,carPosition.z},{4.18f,0.18f,6.9f},Color{72,65,54,255});
+                DrawCubeV({carPosition.x,carY-0.48f,carPosition.z},{4.18f,0.18f,6.9f},Color{72,65,54,255});
             // Subtle atmospheric horizon haze as layered distant skyline silhouettes.
             for (int layer=0;layer<3;++layer) {
                 const float z=680.0f+layer*115.0f;
                 for (int i=0;i<32;++i) {
                     const float x=-1450.0f+i*92.0f;
                     const float h=35.0f+((i*37+layer*19)%95);
-                    DrawCube({x,h*0.5f,z},{55.0f,h,48.0f},MixColor(Color{71,83,98,255},sky,0.45f+layer*0.12f));
+                    DrawCubeV({x,h*0.5f,z},{55.0f,h,48.0f},MixColor(Color{71,83,98,255},sky,0.45f+layer*0.12f));
                 }
             }
             // Landmark tower cluster.
             for (int i=0;i<9;++i) {
                 float x=-180.0f+i*45.0f;
                 float h=180.0f+float((i*47)%130);
-                DrawCube({x,h*0.5f,220},{28,h,28},{91,105,126,255});
-                DrawCubeWires({x,h*0.5f,220},{28,h,28},{48,55,66,255});
+                DrawCubeV({x,h*0.5f,220},{28,h,28},{91,105,126,255});
+                DrawCubeWiresV({x,h*0.5f,220},{28,h,28},{48,55,66,255});
             }
             // Simple rain/snow particles as an initial visible weather pass.
             if (env.rain_intensity>0.02 || env.snow_intensity>0.02) {
