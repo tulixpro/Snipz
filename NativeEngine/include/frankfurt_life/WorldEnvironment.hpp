@@ -77,6 +77,9 @@ public:
     // Advance the simulated world. Call with frame delta in seconds.
     void update(double delta_seconds) {
         const double dt = std::clamp(delta_seconds, 0.0, 1.0);
+        // Advance the simulated local clock automatically. time_scale_ is game-seconds per real second.
+        hour_ += dt * time_scale_ / 3600.0;
+        while (hour_ >= 24.0) { hour_ -= 24.0; day_ = (day_ % 365) + 1; }
         const double blend = 1.0 - std::exp(-dt / transition_seconds_);
         current_.cloud_cover += (target_.cloud_cover - current_.cloud_cover) * blend;
         current_.precipitation += (target_.precipitation - current_.precipitation) * blend;
