@@ -1,23 +1,44 @@
 {
   "project": "FRANKFURT LIFE",
-  "schema_version": 1,
+  "schema_version": 2,
   "world": {
-    "display_name": "Frankfurt und Umgebung",
-    "world_size_meters": { "x": 12000, "y": 12000 },
+    "display_name": "Frankfurt und Rhein-Main-Gebiet",
+    "world_size_meters": {
+      "x": 24000,
+      "y": 24000
+    },
     "playable_bounds_meters": {
-      "min_x": -6000,
-      "max_x": 6000,
-      "min_y": -6000,
-      "max_y": 6000
+      "min_x": -12000,
+      "max_x": 12000,
+      "min_y": -12000,
+      "max_y": 12000
     },
     "coordinate_system": "local_cartesian_meters",
     "streaming": {
       "enabled": true,
       "cell_size_meters": 500,
-      "load_radius_cells": 2,
-      "unload_radius_cells": 3,
-      "priority": "player_distance",
-      "keep_landmarks_loaded": true
+      "load_radius_cells": 3,
+      "unload_radius_cells": 5,
+      "priority": "player_distance_and_content_importance",
+      "keep_landmarks_loaded": true,
+      "preload_road_corridors": true,
+      "asynchronous_asset_loading": true,
+      "regions": [
+        "Frankfurt core",
+        "Frankfurt north and south suburbs",
+        "Frankfurt west and east suburbs",
+        "Offenbach",
+        "Neu-Isenburg",
+        "Eschborn",
+        "Bad Vilbel",
+        "Maintal",
+        "Kelsterbach",
+        "Raunheim",
+        "Dreieich",
+        "Mörfelden-Walldorf",
+        "Taunus foothills",
+        "Rhein-Main countryside"
+      ]
     },
     "performance_policy": {
       "use_lod": true,
@@ -26,91 +47,319 @@
       "use_instancing_for_repeated_props": true,
       "npc_density_scaling": true,
       "traffic_density_scaling": true,
-      "quality_presets": ["Niedrig", "Mittel", "Hoch", "Ultra"]
+      "quality_presets": [
+        "Niedrig",
+        "Mittel",
+        "Hoch",
+        "Ultra"
+      ],
+      "dynamic_resolution": true,
+      "scalable_shadow_quality": true,
+      "scalable_reflections": true,
+      "temporal_anti_aliasing": true,
+      "volumetric_fog_quality_scaling": true,
+      "vegetation_lod": true,
+      "crowd_simulation_distance_scaling": true
+    },
+    "visual_targets": {
+      "rendering_style": "physically_based_realistic",
+      "materials": "PBR",
+      "lighting": [
+        "dynamic_sun_and_sky",
+        "time_of_day",
+        "soft_contact_shadows",
+        "cascaded_sun_shadows",
+        "ambient_occlusion",
+        "screen_space_or_higher_quality_reflections",
+        "volumetric_clouds",
+        "volumetric_fog"
+      ],
+      "surface_effects": [
+        "rain_splashes",
+        "wet_surface_response",
+        "puddles",
+        "road_reflections",
+        "snow_accumulation",
+        "snow_tracks",
+        "wind_affected_vegetation"
+      ],
+      "post_processing": [
+        "exposure_adaptation",
+        "color_grading",
+        "motion_blur_optional",
+        "depth_of_field_cinematics_only"
+      ],
+      "scalability_note": "Visual targets require a real renderer, authored assets, profiling and implementation; this config does not enable them by itself."
+    },
+    "weather": {
+      "mode": "hybrid_live_and_simulated",
+      "live_weather": {
+        "enabled": true,
+        "location": "Frankfurt am Main, Germany",
+        "source": "pluggable_weather_provider",
+        "refresh_interval_minutes": 30,
+        "map_observed_conditions_to_game": true,
+        "map_temperature_wind_precipitation_cloud_cover": true,
+        "fallback": "local_simulation",
+        "requires_network": true,
+        "requires_provider_integration_and_any_required_credentials": true,
+        "note": "Live weather is optional and must respect provider licensing, availability and rate limits."
+      },
+      "simulation": {
+        "enabled": true,
+        "precipitation": [
+          "clear",
+          "cloudy",
+          "drizzle",
+          "rain",
+          "heavy_rain",
+          "snow",
+          "sleet",
+          "fog"
+        ],
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "transitions": "gradual",
+        "wind": true,
+        "lightning_and_thunder": true,
+        "fog_density_control": true,
+        "snow_accumulation": true,
+        "snow_melting": true,
+        "wetness_persistence": true,
+        "puddle_formation": true,
+        "road_spray": true,
+        "windshield_wipers": true,
+        "ambient_audio": true
+      },
+      "clock": {
+        "mode": "in_game_clock",
+        "optional_sync_to_real_local_time": true,
+        "time_zone": "Europe/Berlin",
+        "daylight_and_sun_position": true
+      }
     }
   },
   "districts": [
     {
       "id": "hauptbahnhof",
       "name": "Hauptbahnhof und Bahnhofsviertel",
-      "center_meters": [0, 0],
+      "center_meters": [
+        0,
+        0
+      ],
       "radius_meters": 900,
-      "features": ["Hauptbahnhof", "Vorplatz", "Gleise", "Busbahnhof", "Läden", "Hotelblocks"]
+      "features": [
+        "Hauptbahnhof",
+        "Vorplatz",
+        "Gleise",
+        "Busbahnhof",
+        "Läden",
+        "Hotelblocks"
+      ]
     },
     {
       "id": "innenstadt",
       "name": "Innenstadt und Zeil",
-      "center_meters": [900, 1100],
+      "center_meters": [
+        900,
+        1100
+      ],
       "radius_meters": 1200,
-      "features": ["Einkaufsstraßen", "Altstadt", "Römer-ähnlicher Platz ohne 1:1-Kopie", "Fußgängerzonen", "Geschäfte"]
+      "features": [
+        "Einkaufsstraßen",
+        "Altstadt",
+        "Römer-ähnlicher Platz ohne 1:1-Kopie",
+        "Fußgängerzonen",
+        "Geschäfte"
+      ]
     },
     {
       "id": "bankenviertel",
       "name": "Bankenviertel",
-      "center_meters": [400, 900],
+      "center_meters": [
+        400,
+        900
+      ],
       "radius_meters": 850,
-      "features": ["Hochhäuser", "Büros", "Plazas", "Tiefgaragen", "Skyline-Aussichtspunkte"]
+      "features": [
+        "Hochhäuser",
+        "Büros",
+        "Plazas",
+        "Tiefgaragen",
+        "Skyline-Aussichtspunkte"
+      ]
     },
     {
       "id": "sachsenhausen",
       "name": "Sachsenhausen",
-      "center_meters": [600, -1400],
+      "center_meters": [
+        600,
+        -1400
+      ],
       "radius_meters": 1400,
-      "features": ["Wohnstraßen", "Altbauviertel", "Restaurants", "Museumsufer", "Parks"]
+      "features": [
+        "Wohnstraßen",
+        "Altbauviertel",
+        "Restaurants",
+        "Museumsufer",
+        "Parks"
+      ]
     },
     {
       "id": "mainufer",
       "name": "Mainufer und Promenaden",
-      "center_meters": [0, -350],
+      "center_meters": [
+        0,
+        -350
+      ],
       "radius_meters": 2600,
-      "features": ["Main", "Uferwege", "Brücken", "Bootsanleger", "Radwege"]
+      "features": [
+        "Main",
+        "Uferwege",
+        "Brücken",
+        "Bootsanleger",
+        "Radwege"
+      ]
     },
     {
       "id": "ostend",
       "name": "Ostend und Osthafen",
-      "center_meters": [2800, 100],
+      "center_meters": [
+        2800,
+        100
+      ],
       "radius_meters": 1700,
-      "features": ["Hafenbecken", "Lagerhallen", "Industrieflächen", "Gewerbe", "Containerareale"]
+      "features": [
+        "Hafenbecken",
+        "Lagerhallen",
+        "Industrieflächen",
+        "Gewerbe",
+        "Containerareale"
+      ]
     },
     {
       "id": "messe",
       "name": "Messe und Europaviertel",
-      "center_meters": [-2300, 1100],
+      "center_meters": [
+        -2300,
+        1100
+      ],
       "radius_meters": 1600,
-      "features": ["Messehallen", "Hotels", "Wohnhochhäuser", "Plätze", "Straßenbahn"]
+      "features": [
+        "Messehallen",
+        "Hotels",
+        "Wohnhochhäuser",
+        "Plätze",
+        "Straßenbahn"
+      ]
     },
     {
       "id": "westend",
       "name": "Westend und Wohnviertel",
-      "center_meters": [-1500, 2500],
+      "center_meters": [
+        -1500,
+        2500
+      ],
       "radius_meters": 1400,
-      "features": ["Villenstraßen", "Altbauten", "Parks", "Universitätsumfeld"]
+      "features": [
+        "Villenstraßen",
+        "Altbauten",
+        "Parks",
+        "Universitätsumfeld"
+      ]
     },
     {
       "id": "flughafen",
       "name": "Flughafenregion",
-      "center_meters": [-800, -4700],
+      "center_meters": [
+        -800,
+        -4700
+      ],
       "radius_meters": 1100,
-      "features": ["Terminalbereich als Fernziel", "Zubringerstraßen", "Bahnanschluss", "Logistikflächen"]
+      "features": [
+        "Terminalbereich als Fernziel",
+        "Zubringerstraßen",
+        "Bahnanschluss",
+        "Logistikflächen"
+      ]
     },
     {
       "id": "stadtrand",
       "name": "Stadtrand und Umland",
-      "center_meters": [3900, 3900],
+      "center_meters": [
+        3900,
+        3900
+      ],
       "radius_meters": 2100,
-      "features": ["Vororte", "Einfamilienhäuser", "Waldstücke", "Landstraßen", "Gewerbeparks"]
+      "features": [
+        "Vororte",
+        "Einfamilienhäuser",
+        "Waldstücke",
+        "Landstraßen",
+        "Gewerbeparks"
+      ]
     }
   ],
   "landmarks": [
-    { "id": "main_tower_view", "name": "Skyline-Aussichtspunkt", "position_meters": [250, 950] },
-    { "id": "river_bridge_west", "name": "Westliche Mainbrücke", "position_meters": [-900, -450] },
-    { "id": "river_bridge_east", "name": "Östliche Mainbrücke", "position_meters": [1600, -450] },
-    { "id": "harbor_docks", "name": "Osthafen-Becken", "position_meters": [3300, 150] },
-    { "id": "fairgrounds", "name": "Messegelände", "position_meters": [-2500, 1250] }
+    {
+      "id": "main_tower_view",
+      "name": "Skyline-Aussichtspunkt",
+      "position_meters": [
+        250,
+        950
+      ]
+    },
+    {
+      "id": "river_bridge_west",
+      "name": "Westliche Mainbrücke",
+      "position_meters": [
+        -900,
+        -450
+      ]
+    },
+    {
+      "id": "river_bridge_east",
+      "name": "Östliche Mainbrücke",
+      "position_meters": [
+        1600,
+        -450
+      ]
+    },
+    {
+      "id": "harbor_docks",
+      "name": "Osthafen-Becken",
+      "position_meters": [
+        3300,
+        150
+      ]
+    },
+    {
+      "id": "fairgrounds",
+      "name": "Messegelände",
+      "position_meters": [
+        -2500,
+        1250
+      ]
+    }
   ],
   "transport_network": {
-    "road_classes": ["autobahn", "hauptstrasse", "nebenstrasse", "wohnstrasse", "fussgaengerzone"],
-    "rail_modes": ["s_bahn", "u_bahn", "strassenbahn", "regionalzug"],
+    "road_classes": [
+      "autobahn",
+      "hauptstrasse",
+      "nebenstrasse",
+      "wohnstrasse",
+      "fussgaengerzone"
+    ],
+    "rail_modes": [
+      "s_bahn",
+      "u_bahn",
+      "strassenbahn",
+      "regionalzug"
+    ],
     "bus_network": true,
     "bike_lanes": true,
     "walkable_waterfront": true
@@ -118,12 +367,42 @@
   "content_targets": {
     "enterable_buildings_first_slice": 8,
     "npc_archetypes_first_slice": 12,
-    "drivable_vehicle_types_first_slice": ["kompaktwagen", "limousine", "lieferwagen"],
-    "story_missions_first_slice": 3
+    "drivable_vehicle_types_first_slice": [
+      "kompaktwagen",
+      "limousine",
+      "lieferwagen"
+    ],
+    "story_missions_first_slice": 3,
+    "long_term_enterable_buildings": 100,
+    "long_term_npc_archetypes": 40,
+    "long_term_vehicle_types": 25,
+    "long_term_story_missions": 20,
+    "note": "Long-term targets only; not implemented content."
   },
   "notes": [
-    "This file is a design/configuration target; it does not itself generate terrain, buildings, roads, or gameplay.",
+    "This is a design/configuration target only. It does not generate terrain, buildings, roads, weather effects, lighting, or gameplay.",
+    "The 24 km x 24 km bounds describe a 576 km2 target region; no playable world of this size currently exists.",
+    "Photorealism requires a functioning renderer, high-quality licensed assets, lighting, materials, animation, audio, optimization and extensive testing.",
+    "Live weather and real-time clock synchronization require implementation, a network connection and a suitable data provider; simulated weather must remain available offline.",
     "Use fictionalized layouts and original assets; do not copy proprietary game maps or protected 3D assets.",
     "Exact real-world road and building geometry requires separately licensed or appropriately attributed geodata and manual art direction."
-  ]
+  ],
+  "regional_world_design": {
+    "coverage_goal": "24 km x 24 km contiguous playable region",
+    "density_profile": {
+      "downtown": "highest authored detail and enterable interiors",
+      "inner_districts": "high detail",
+      "suburbs": "medium detail with selected interiors",
+      "countryside": "large natural vistas, roads, forests and lower object density"
+    },
+    "procedural_support": [
+      "terrain_scattering",
+      "vegetation_distribution",
+      "building_variation",
+      "roadside_props"
+    ],
+    "authored_landmarks_required": true,
+    "geodata_and_asset_licenses_required": true,
+    "note": "The expanded bounds are a target region, not a generated or verified 576 km2 world."
+  }
 }
