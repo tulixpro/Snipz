@@ -1,0 +1,129 @@
+{
+  "project": "FRANKFURT LIFE",
+  "schema_version": 1,
+  "world": {
+    "display_name": "Frankfurt und Umgebung",
+    "world_size_meters": { "x": 12000, "y": 12000 },
+    "playable_bounds_meters": {
+      "min_x": -6000,
+      "max_x": 6000,
+      "min_y": -6000,
+      "max_y": 6000
+    },
+    "coordinate_system": "local_cartesian_meters",
+    "streaming": {
+      "enabled": true,
+      "cell_size_meters": 500,
+      "load_radius_cells": 2,
+      "unload_radius_cells": 3,
+      "priority": "player_distance",
+      "keep_landmarks_loaded": true
+    },
+    "performance_policy": {
+      "use_lod": true,
+      "use_hlod": true,
+      "use_occlusion_culling": true,
+      "use_instancing_for_repeated_props": true,
+      "npc_density_scaling": true,
+      "traffic_density_scaling": true,
+      "quality_presets": ["Niedrig", "Mittel", "Hoch", "Ultra"]
+    }
+  },
+  "districts": [
+    {
+      "id": "hauptbahnhof",
+      "name": "Hauptbahnhof und Bahnhofsviertel",
+      "center_meters": [0, 0],
+      "radius_meters": 900,
+      "features": ["Hauptbahnhof", "Vorplatz", "Gleise", "Busbahnhof", "Läden", "Hotelblocks"]
+    },
+    {
+      "id": "innenstadt",
+      "name": "Innenstadt und Zeil",
+      "center_meters": [900, 1100],
+      "radius_meters": 1200,
+      "features": ["Einkaufsstraßen", "Altstadt", "Römer-ähnlicher Platz ohne 1:1-Kopie", "Fußgängerzonen", "Geschäfte"]
+    },
+    {
+      "id": "bankenviertel",
+      "name": "Bankenviertel",
+      "center_meters": [400, 900],
+      "radius_meters": 850,
+      "features": ["Hochhäuser", "Büros", "Plazas", "Tiefgaragen", "Skyline-Aussichtspunkte"]
+    },
+    {
+      "id": "sachsenhausen",
+      "name": "Sachsenhausen",
+      "center_meters": [600, -1400],
+      "radius_meters": 1400,
+      "features": ["Wohnstraßen", "Altbauviertel", "Restaurants", "Museumsufer", "Parks"]
+    },
+    {
+      "id": "mainufer",
+      "name": "Mainufer und Promenaden",
+      "center_meters": [0, -350],
+      "radius_meters": 2600,
+      "features": ["Main", "Uferwege", "Brücken", "Bootsanleger", "Radwege"]
+    },
+    {
+      "id": "ostend",
+      "name": "Ostend und Osthafen",
+      "center_meters": [2800, 100],
+      "radius_meters": 1700,
+      "features": ["Hafenbecken", "Lagerhallen", "Industrieflächen", "Gewerbe", "Containerareale"]
+    },
+    {
+      "id": "messe",
+      "name": "Messe und Europaviertel",
+      "center_meters": [-2300, 1100],
+      "radius_meters": 1600,
+      "features": ["Messehallen", "Hotels", "Wohnhochhäuser", "Plätze", "Straßenbahn"]
+    },
+    {
+      "id": "westend",
+      "name": "Westend und Wohnviertel",
+      "center_meters": [-1500, 2500],
+      "radius_meters": 1400,
+      "features": ["Villenstraßen", "Altbauten", "Parks", "Universitätsumfeld"]
+    },
+    {
+      "id": "flughafen",
+      "name": "Flughafenregion",
+      "center_meters": [-800, -4700],
+      "radius_meters": 1100,
+      "features": ["Terminalbereich als Fernziel", "Zubringerstraßen", "Bahnanschluss", "Logistikflächen"]
+    },
+    {
+      "id": "stadtrand",
+      "name": "Stadtrand und Umland",
+      "center_meters": [3900, 3900],
+      "radius_meters": 2100,
+      "features": ["Vororte", "Einfamilienhäuser", "Waldstücke", "Landstraßen", "Gewerbeparks"]
+    }
+  ],
+  "landmarks": [
+    { "id": "main_tower_view", "name": "Skyline-Aussichtspunkt", "position_meters": [250, 950] },
+    { "id": "river_bridge_west", "name": "Westliche Mainbrücke", "position_meters": [-900, -450] },
+    { "id": "river_bridge_east", "name": "Östliche Mainbrücke", "position_meters": [1600, -450] },
+    { "id": "harbor_docks", "name": "Osthafen-Becken", "position_meters": [3300, 150] },
+    { "id": "fairgrounds", "name": "Messegelände", "position_meters": [-2500, 1250] }
+  ],
+  "transport_network": {
+    "road_classes": ["autobahn", "hauptstrasse", "nebenstrasse", "wohnstrasse", "fussgaengerzone"],
+    "rail_modes": ["s_bahn", "u_bahn", "strassenbahn", "regionalzug"],
+    "bus_network": true,
+    "bike_lanes": true,
+    "walkable_waterfront": true
+  },
+  "content_targets": {
+    "enterable_buildings_first_slice": 8,
+    "npc_archetypes_first_slice": 12,
+    "drivable_vehicle_types_first_slice": ["kompaktwagen", "limousine", "lieferwagen"],
+    "story_missions_first_slice": 3
+  },
+  "notes": [
+    "This file is a design/configuration target; it does not itself generate terrain, buildings, roads, or gameplay.",
+    "Use fictionalized layouts and original assets; do not copy proprietary game maps or protected 3D assets.",
+    "Exact real-world road and building geometry requires separately licensed or appropriately attributed geodata and manual art direction."
+  ]
+}
