@@ -88,3 +88,8 @@ Der Greybox-Generator wurde zusätzlich abgesichert:
 - Ein fehlerhaftes Zeilenumbruch-Escaping im Generator wurde korrigiert.
 
 Das ist eine Stabilitätsverbesserung für das Editor-Werkzeug, keine Garantie für eine bestimmte Bildrate. Der Generator erstellt weiterhin viele einzelne Editor-Actors. Für die spätere große Stadt sollten wiederholte Objekte (z. B. Bäume, Laternen, Straßendetails) auf Instanced Static Meshes/HISM oder PCG umgestellt werden. Gebäude und Stadtteile sollten mit World Partition, HLODs und sinnvollen Streaming-Zellen aufgebaut werden. Erst nach einem UE-Test mit Unreal Insights und Stat-Befehlen lassen sich echte Performance-Engpässe sicher priorisieren.
+
+
+## Neue Design-Spezifikation: Tutorial, Missionen, Wasser und NPCs
+
+Die detaillierte Planung liegt in [FRANKFURT_LIFE_TUTORIAL_MISSIONS_WATER_NPCS_DE.md](FRANKFURT_LIFE_TUTORIAL_MISSIONS_WATER_NPCS_DE.md). Sie enthält ein sechsteiliges Tutorial, 15 Missionen, eine Wasser-/Wetterdarstellung für Main und Hafen, NPC-Tagesabläufe und Reaktionszustände sowie Abnahmekriterien für einen spielbaren Vertical Slice. Diese Inhalte sind Planung und noch keine implementierten Spielfunktionen.
