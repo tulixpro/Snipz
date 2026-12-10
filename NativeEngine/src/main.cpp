@@ -11,6 +11,8 @@
 
 using namespace frankfurt_life;
 
+static float Smooth01(float t) { t = std::clamp(t, 0.0f, 1.0f); return t*t*(3.0f-2.0f*t); }
+
 static Color MixColor(Color a, Color b, float t) {
     t = std::clamp(t, 0.0f, 1.0f);
     return {
@@ -114,6 +116,9 @@ int main() {
     bool cinematicBars = true;
     bool showFps = true;
     bool cameraShake = true;
+    float exposure = 0.0f;
+    bool cutsceneActive = false;
+    float cutsceneTime = 0.0f;
     float colorIntensity = 1.0f;
     // Playable prototype vehicle. This is a first gameplay integration, not a finished car simulator.
     Vector3 carPosition{0.0f, 1.0f, -35.0f};
@@ -138,7 +143,8 @@ int main() {
         }
         const float dt = GetFrameTime();
         worldTime += dt;
-        if (IsKeyPressed(KEY_F1)) { settingsOpen = !settingsOpen; if (settingsOpen) EnableCursor(); else if (!driving && !phoneRequested) DisableCursor(); }
+        if (IsKeyPressed(KEY_F1)) { settingsOpen = !settingsOpen; if (settingsOpen) EnableCursor(); else if (!driving && !phoneRequested && !cutsceneActive) DisableCursor(); }
+        if (IsKeyPressed(KEY_F2)) { cutsceneActive = !cutsceneActive; cutsceneTime = 0.0f; if (cutsceneActive) { settingsOpen=false; phoneRequested=false; EnableCursor(); } else if (!driving) DisableCursor(); }
         if (IsKeyPressed(KEY_P)) { phoneRequested = !phoneRequested; if (phoneRequested) EnableCursor(); else if (!driving && !settingsOpen) DisableCursor(); }
         if (IsKeyPressed(KEY_ESCAPE)) { if (phoneRequested) phoneRequested = false; else if (settingsOpen) settingsOpen = false; EnableCursor(); }
         phoneAnim += ((phoneRequested ? 1.0f : 0.0f) - phoneAnim) * std::min(1.0f, dt * 10.5f);
@@ -156,6 +162,8 @@ int main() {
             if (IsKeyPressed(KEY_C)) cinematicBars = !cinematicBars;
             if (IsKeyPressed(KEY_V)) showFps = !showFps;
             if (IsKeyPressed(KEY_B)) cameraShake = !cameraShake;
+            if (IsKeyPressed(KEY_MINUS)) exposure = std::max(-0.5f, exposure-0.05f);
+            if (IsKeyPressed(KEY_EQUAL)) exposure = std::min(0.5f, exposure+0.05f);
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving) DisableCursor();
         if (IsKeyPressed(KEY_F)) {
@@ -183,7 +191,7 @@ int main() {
                 EnableCursor();
             }
         }
-        if (driving && !settingsOpen && !phoneRequested) {
+        if (!cutsceneActive && driving && !settingsOpen && !phoneRequested) {
             const float throttle = IsKeyDown(KEY_W) ? 1.0f : 0.0f;
             const float brake = IsKeyDown(KEY_S) ? 1.0f : 0.0f;
             const float steer = (IsKeyDown(KEY_D) ? 1.0f : 0.0f) - (IsKeyDown(KEY_A) ? 1.0f : 0.0f);
@@ -216,8 +224,22 @@ int main() {
             camera.position = {carPosition.x - std::sin(carHeading) * 16.0f, carPosition.y + 8.0f, carPosition.z - std::cos(carHeading) * 16.0f};
             if (cameraShake) camera.position.y += std::abs(std::sin(worldTime*13.0f))*0.10f*std::min(1.0f,std::abs(carSpeed)/20.0f);
             camera.up = {0,1,0};
-        } else if (!driving && !settingsOpen && !phoneRequested) {
+        } else if (!cutsceneActive && !driving && !settingsOpen && !phoneRequested) {
             UpdateCamera(&camera, CAMERA_FIRST_PERSON);
+        }
+        if (cutsceneActive) {
+            cutsceneTime += dt;
+            const Vector3 cameraPath[4] = {{-420.0f,95.0f,-520.0f},{-180.0f,72.0f,-300.0f},{180.0f,58.0f,-40.0f},{420.0f,82.0f,260.0f}};
+            const Vector3 targetPath[4] = {{-70.0f,95.0f,180.0f},{-20.0f,110.0f,210.0f},{80.0f,125.0f,220.0f},{160.0f,105.0f,250.0f}};
+            const float progress = std::clamp(cutsceneTime/24.0f,0.0f,1.0f);
+            const float scaled = progress*3.0f;
+            const int segment = std::min(2,(int)scaled);
+            const float local = Smooth01(scaled-(float)segment);
+            camera.position = Vector3Lerp(cameraPath[segment],cameraPath[segment+1],local);
+            camera.target = Vector3Lerp(targetPath[segment],targetPath[segment+1],local);
+            camera.up = {0,1,0};
+            camera.fovy = 58.0f;
+            if (cutsceneTime >= 24.0f) { cutsceneActive=false; camera.fovy=68.0f; if (!driving) DisableCursor(); }
         }
         environment.update(dt);
         wind.update(dt);
@@ -232,6 +254,7 @@ int main() {
         Color sky = MixColor(Color{8,12,30,255}, Color{105,170,220,255}, daylight);
         const float sunWarmth = std::clamp(1.0f - std::abs((float)env.local_hour - 17.5f) / 3.0f, 0.0f, 1.0f);
         sky = MixColor(sky, Color{226,151,105,255}, sunWarmth * (float)daylight * 0.28f);
+        sky = ColorBrightness(sky, exposure);
         if (env.cloud_cover > 0.6) sky = MixColor(sky, Color{90,99,112,255}, (float)env.cloud_cover*0.55f);
         BeginDrawing();
         ClearBackground(sky);
@@ -501,7 +524,17 @@ int main() {
         DrawRectangle(18, GetScreenHeight()-34, 250, 18, Color{0,0,0,115});
         DrawText("EARLY VISUAL PASS - PROTOTYP", 28, GetScreenHeight()-32, 12, LIGHTGRAY);
         if (cinematicBars) { DrawRectangle(0,0,GetScreenWidth(),22,Color{0,0,0,150}); DrawRectangle(0,GetScreenHeight()-22,GetScreenWidth(),22,Color{0,0,0,150}); }
-        if (showFps) DrawFPS(GetScreenWidth()-90,20);
+        if (showFps && !cutsceneActive) DrawFPS(GetScreenWidth()-90,20);
+        if (cutsceneActive) {
+            const float fadeIn = Smooth01(cutsceneTime/1.2f);
+            const float fadeOut = Smooth01((24.0f-cutsceneTime)/1.4f);
+            const float alpha = std::min(fadeIn,fadeOut);
+            DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Fade(BLACK,0.10f*alpha));
+            DrawRectangle(0,GetScreenHeight()-150,GetScreenWidth(),150,Fade(BLACK,0.38f*alpha));
+            DrawText("FRANKFURT",54,GetScreenHeight()-112,34,Fade(RAYWHITE,alpha));
+            DrawText("Eine Stadt. Tausend Geschichten.",58,GetScreenHeight()-66,18,Fade(SKYBLUE,alpha));
+            DrawText("F2  CUTSCENE BEENDEN",GetScreenWidth()-245,GetScreenHeight()-52,12,Fade(LIGHTGRAY,alpha));
+        }
         // Settings panel: live controls for the currently implemented prototype options.
         if (settingsOpen) {
             const int pw=510, ph=440, px=(GetScreenWidth()-pw)/2, py=(GetScreenHeight()-ph)/2;
@@ -516,8 +549,10 @@ int main() {
             DrawText(TextFormat("Kinobalken: %s   (C)",cinematicBars?"AN":"AUS"),px+28,py+216,17,LIGHTGRAY);
             DrawText(TextFormat("FPS-Anzeige: %s   (V)",showFps?"AN":"AUS"),px+28,py+252,17,LIGHTGRAY);
             DrawText(TextFormat("Kamerawackeln: %s   (B)",cameraShake?"AN":"AUS"),px+28,py+288,17,LIGHTGRAY);
+            DrawText(TextFormat("Belichtung: %+.2f   (- / +)",exposure),px+28,py+324,17,LIGHTGRAY);
+            DrawText("F2: Filmische Frankfurt-Cutscene starten",px+28,py+360,15,SKYBLUE);
             DrawText("ESC: Schliessen",px+28,py+ph-48,16,SKYBLUE);
-            DrawText("Hinweis: echte HDR-/Bloom-/Raytracing-Effekte sind noch nicht integriert.",px+28,py+ph-78,12,GRAY);
+            DrawText("Hinweis: HDR, Bloom und Raytracing sind noch nicht aktiv.",px+28,py+ph-78,12,GRAY);
         }
         // Animated in-world smartphone: eased slide, scale-up and app launcher.
         if (phoneAnim > 0.01f) {
