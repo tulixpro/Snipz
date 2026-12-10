@@ -218,6 +218,98 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
             DrawCubeV({-190.8f+grate*0.4f,0.064f,(float)z},{0.045f,0.012f,0.58f},Color{126,132,132,255});
         DrawCubeV({-181.0f,0.10f,(float)z+24.0f},{0.18f,0.12f,0.42f},Color{210,194,139,255});
     }
+    // Pedestrian-only shopping street with paving, raised planters, cafe seating and storefront details.
+    if(visible(80.0f,260.0f,220.0f)) {
+        DrawCubeV({80.0f,0.045f,260.0f},{190.0f,0.09f,430.0f},Color{177,169,151,255});
+        // Alternating stone pavers and tactile crossing strips.
+        for(int row=0;row<22;++row) for(int col=0;col<10;++col) {
+            const float x=-5.0f+col*19.0f, z=65.0f+row*18.0f;
+            if(visible(x,z,8.0f))
+                DrawCubeV({x,0.105f,z},{17.8f,0.035f,16.8f},((row+col)%2)?Color{194,185,164,255}:Color{166,160,146,255});
+        }
+        // Low bollards keep vehicles out while leaving wide pedestrian access.
+        for(int z=75;z<=445;z+=46) {
+            DrawCylinder({-18.0f,0.65f,(float)z},0.22f,0.22f,1.3f,10,Color{63,70,72,255});
+            DrawSphere({-18.0f,1.32f,(float)z},0.13f,Color{219,190,115,255});
+            DrawCylinder({178.0f,0.65f,(float)z},0.22f,0.22f,1.3f,10,Color{63,70,72,255});
+            DrawSphere({178.0f,1.32f,(float)z},0.13f,Color{219,190,115,255});
+        }
+        // Raised green planters, small shade trees and benches.
+        for(int planter=0;planter<7;++planter) {
+            const float z=95.0f+planter*54.0f;
+            const float x=(planter%2)?145.0f:12.0f;
+            DrawCubeV({x,0.45f,z},{15.0f,0.9f,15.0f},Color{119,105,82,255});
+            DrawCubeV({x,0.96f,z},{13.8f,0.18f,13.8f},Color{89,111,72,255});
+            DrawCylinder({x,2.1f,z},0.28f,0.2f,2.3f,8,Color{111,83,56,255});
+            DrawSphere({x,3.8f,z},2.1f,Color{69,119,76,255});
+            if(planter%2==0) {
+                DrawCubeV({x+13.0f,0.75f,z+10.0f},{5.5f,0.35f,1.5f},Color{113,83,59,255});
+                DrawCubeV({x+13.0f,0.48f,z+10.0f},{0.18f,0.55f,1.25f},Color{62,64,62,255});
+            }
+        }
+        // Cafe tables, chairs, parasols and street furniture.
+        for(int cafe=0;cafe<5;++cafe) {
+            const float x=42.0f+cafe*27.0f, z=115.0f+(cafe%2)*245.0f;
+            DrawCylinder({x,1.0f,z},1.7f,1.7f,0.16f,16,Color{232,224,204,255});
+            DrawCylinder({x,0.48f,z},0.16f,0.16f,1.0f,8,Color{65,69,69,255});
+            for(int chair=0;chair<3;++chair) {
+                const float a=chair*2.0944f;
+                DrawCubeV({x+3.0f*std::cos(a),0.55f,z+3.0f*std::sin(a)},{1.35f,0.16f,1.35f},Color{63,91,99,255});
+                DrawCubeV({x+3.55f*std::cos(a),1.25f,z+3.55f*std::sin(a)},{0.16f,1.3f,1.25f},Color{63,91,99,255});
+            }
+        }
+        // Shopfront rhythm: awnings, display windows, doors and upper-floor balconies.
+        for(int shop=0;shop<6;++shop) {
+            const float x=-2.0f+shop*32.0f;
+            DrawCubeV({x,2.4f,38.0f},{27.0f,4.8f,10.0f},Color{218,205,180,255});
+            DrawCubeV({x,2.1f,32.75f},{8.5f,3.0f,0.12f},Color{88,147,160,190});
+            DrawCubeV({x-8.5f,2.1f,32.7f},{3.0f,3.2f,0.18f},Color{74,81,79,255});
+            DrawCubeV({x+8.5f,2.1f,32.7f},{3.0f,3.2f,0.18f},Color{74,81,79,255});
+            DrawCubeV({x,4.9f,32.3f},{25.0f,0.38f,2.4f},(shop%2)?Color{64,116,132,255}:Color{190,91,67,255});
+            DrawCubeV({x,5.3f,32.4f},{26.0f,0.16f,2.8f},Color{236,224,198,255});
+            DrawCubeV({x+10.0f,7.0f,38.0f},{5.0f,0.18f,5.5f},Color{104,91,76,255});
+            DrawCubeV({x+10.0f,7.65f,35.35f},{5.0f,1.1f,0.14f},Color{100,153,164,180});
+        }
+        // Pedestrian-zone signs at both entrances.
+        for(int side=-1;side<=1;side+=2) {
+            const float x=(side<0)?-26.0f:186.0f;
+            DrawCylinder({x,2.0f,52.0f},0.09f,0.09f,4.0f,8,Color{65,72,75,255});
+            DrawCubeV({x,3.7f,52.0f},{2.5f,1.4f,0.16f},Color{54,105,91,255});
+            DrawCubeV({x,3.7f,51.88f},{1.7f,0.08f,0.025f},Color{237,230,207,255});
+        }
+    }
+    // Peaceful civic demonstration in the plaza: a calm crowd, signs and a small speaking platform.
+    if(visible(255.0f,500.0f,150.0f)) {
+        DrawCubeV({255.0f,0.08f,500.0f},{115.0f,0.16f,76.0f},Color{164,158,145,255});
+        DrawCubeV({255.0f,0.42f,468.0f},{15.0f,0.65f,8.0f},Color{111,94,77,255});
+        DrawCubeV({255.0f,2.4f,463.5f},{12.0f,3.3f,0.22f},Color{65,91,101,255});
+        // Crowd arranged in loose rows, with gentle arm movement and varied clothing.
+        for(int person=0;person<18;++person) {
+            const int row=person/6, col=person%6;
+            const float x=213.0f+col*16.0f+(row%2)*5.0f;
+            const float z=520.0f+row*17.0f;
+            const float wave=std::sin(time*2.0f+person*1.7f)*0.28f;
+            const Color shirt=(person%4==0)?Color{75,119,151,255}:(person%4==1)?Color{190,123,83,255}:(person%4==2)?Color{92,132,100,255}:Color{157,143,169,255};
+            DrawCylinder({x,0.92f,z},0.42f,0.34f,1.45f,8,shirt);
+            DrawSphere({x,1.92f,z},0.34f,Color{202,169,139,255});
+            DrawCylinderEx({x-0.28f,1.42f,z},{x-0.68f,1.8f+wave,z},0.13f,0.09f,7,shirt);
+            DrawCylinderEx({x+0.28f,1.42f,z},{x+0.65f,1.65f-wave,z},0.13f,0.09f,7,shirt);
+            if(person%3==0) {
+                DrawCylinderEx({x+0.65f,1.65f-wave,z},{x+0.7f,3.15f+wave,z},0.055f,0.045f,6,Color{117,85,58,255});
+                DrawCubeV({x+0.7f,3.55f+wave,z},{2.2f,1.05f,0.12f},(person%2)?Color{224,213,181,255}:Color{215,224,215,255});
+                DrawCubeV({x+0.7f,3.55f+wave,z-0.075f},{1.2f,0.09f,0.025f},Color{74,105,117,255});
+            }
+        }
+        // Calm event steward points and public information board.
+        for(int steward=0;steward<3;++steward) {
+            const float x=175.0f+steward*80.0f;
+            DrawCylinder({x,0.9f,490.0f},0.4f,0.34f,1.4f,8,Color{219,194,91,255});
+            DrawSphere({x,1.9f,490.0f},0.32f,Color{196,163,132,255});
+        }
+        DrawCubeV({330.0f,1.5f,472.0f},{0.18f,3.0f,0.18f},Color{71,75,74,255});
+        DrawCubeV({330.0f,2.2f,472.0f},{4.0f,1.6f,0.14f},Color{59,102,115,255});
+        DrawCubeV({330.0f,2.2f,471.9f},{2.8f,0.12f,0.03f},Color{233,224,201,255});
+    }
     // Animated speedboat in the bay, purely decorative in this map slice.
     const float boatZ=-520.0f+std::fmod(time*19.0f,1900.0f);
     const float boatX=-1430.0f+std::sin(time*0.22f)*35.0f;
