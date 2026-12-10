@@ -186,6 +186,8 @@ int main() {
     float carSpeed = 0.0f;
     float carHeading = 0.0f;
     bool driving = false;
+    bool flyingCowMounted = false;
+    const Vector3 flyingCowSpawn{-1770.0f,2.4f,80.0f};
     float collisionCooldown = 0.0f;
     VehicleDamage carDamage;
     // Fictional vehicle-acquisition gameplay: abstract interaction only, no real-world instructions.
@@ -267,7 +269,26 @@ int main() {
             if (IsKeyPressed(KEY_EQUAL)) exposure = std::min(0.5f, exposure+0.05f);
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving && !jobFormOpen) DisableCursor();
-        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
+        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen && !flyingCowMounted) {
+            const float cowDx=camera.position.x-flyingCowSpawn.x, cowDz=camera.position.z-flyingCowSpawn.z;
+            if (cowDx*cowDx+cowDz*cowDz<100.0f && IsKeyPressed(KEY_E)) { flyingCowMounted=true; playerSwimming=false; camera.position.y=8.0f; }
+        }
+        if (flyingCowMounted && !driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
+            const Vector3 forward=Vector3Normalize(Vector3Subtract(camera.target,camera.position));
+            const Vector3 flatForward=Vector3Normalize(Vector3{forward.x,0.0f,forward.z});
+            const Vector3 right=Vector3Normalize(Vector3CrossProduct(flatForward,{0,1,0}));
+            const float speed=IsKeyDown(KEY_LEFT_SHIFT)?115.0f:62.0f;
+            const float move=(IsKeyDown(KEY_W)?1.0f:0.0f)-(IsKeyDown(KEY_S)?1.0f:0.0f);
+            const float side=(IsKeyDown(KEY_D)?1.0f:0.0f)-(IsKeyDown(KEY_A)?1.0f:0.0f);
+            camera.position=Vector3Add(camera.position,Vector3Scale(flatForward,move*speed*dt));
+            camera.position=Vector3Add(camera.position,Vector3Scale(right,side*speed*dt));
+            camera.position.y+=((IsKeyDown(KEY_SPACE)?1.0f:0.0f)-(IsKeyDown(KEY_LEFT_CONTROL)?1.0f:0.0f))*speed*0.55f*dt;
+            camera.position.y=std::clamp(camera.position.y,7.0f,180.0f);
+            camera.target=Vector3Add(camera.position,Vector3Scale(flatForward,24.0f));
+            camera.target.y=camera.position.y-1.0f;
+            if(camera.position.x>-820.0f && camera.position.y<16.0f) { flyingCowMounted=false; camera.position.y=2.0f; camera.target.y=2.0f; }
+        }
+        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen && !flyingCowMounted) {
             const bool insideBay = camera.position.x > -1880.0f && camera.position.x < -1360.0f &&
                                    camera.position.z > -1580.0f && camera.position.z < 1780.0f;
             playerSwimming = insideBay;
@@ -801,9 +822,31 @@ int main() {
                 DrawCubeV(cabinPoint(-0.78f,1.08f,0.80f),{0.52f,0.08f,0.34f},Color{12,18,23,255});
                 DrawCubeV(cabinPoint(0.78f,1.08f,0.80f),{0.52f,0.08f,0.34f},Color{12,18,23,255});
             }
+            // Comedic cow mount at the water's edge.
+            const Vector3 cowPos=flyingCowMounted?Vector3{camera.position.x,camera.position.y-2.0f,camera.position.z+2.0f}:flyingCowSpawn;
+            if(flyingCowMounted || (camera.position.x-flyingCowSpawn.x)*(camera.position.x-flyingCowSpawn.x)+(camera.position.z-flyingCowSpawn.z)*(camera.position.z-flyingCowSpawn.z)<renderDistance*renderDistance) {
+                DrawSphere({cowPos.x,cowPos.y+1.25f,cowPos.z},1.35f,Color{238,235,219,255});
+                DrawSphere({cowPos.x,cowPos.y+2.05f,cowPos.z+1.55f},0.72f,Color{238,235,219,255});
+                DrawSphere({cowPos.x-0.42f,cowPos.y+2.35f,cowPos.z+1.9f},0.28f,Color{70,67,61,255});
+                DrawSphere({cowPos.x+0.40f,cowPos.y+2.35f,cowPos.z+1.9f},0.28f,Color{70,67,61,255});
+                DrawCylinderEx({cowPos.x-0.35f,cowPos.y+2.55f,cowPos.z+1.65f},{cowPos.x-0.62f,cowPos.y+3.0f,cowPos.z+1.55f},0.12f,0.02f,7,Color{205,190,151,255});
+                DrawCylinderEx({cowPos.x+0.35f,cowPos.y+2.55f,cowPos.z+1.65f},{cowPos.x+0.62f,cowPos.y+3.0f,cowPos.z+1.55f},0.12f,0.02f,7,Color{205,190,151,255});
+                for(int leg=-1;leg<=1;leg+=2) for(int along=-1;along<=1;along+=2) {
+                    DrawCylinder({cowPos.x+leg*0.78f,cowPos.y+0.48f,cowPos.z+along*1.25f},0.17f,0.13f,0.95f,7,Color{235,232,218,255});
+                    DrawCubeV({cowPos.x+leg*0.78f,cowPos.y+0.08f,cowPos.z+along*1.25f},{0.36f,0.2f,0.42f},Color{68,61,56,255});
+                }
+                DrawSphere({cowPos.x-0.9f,cowPos.y+1.65f,cowPos.z-0.25f},0.48f,Color{64,57,54,255});
+                DrawSphere({cowPos.x+0.8f,cowPos.y+1.2f,cowPos.z+0.55f},0.36f,Color{67,61,57,255});
+                DrawCylinderEx({cowPos.x,cowPos.y+1.4f,cowPos.z-1.8f},{cowPos.x-0.15f,cowPos.y+2.0f,cowPos.z-2.25f},0.07f,0.035f,6,Color{72,65,58,255});
+            }
         EndMode3D();
         DrawRectangle(18,18,390,116,Color{0,0,0,155});
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
+        if(!flyingCowMounted && !driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
+            const float cx=camera.position.x-flyingCowSpawn.x, cz=camera.position.z-flyingCowSpawn.z;
+            if(cx*cx+cz*cz<10000.0f) DrawText("E: Auf die fliegende Kuh steigen",32,205,18,GOLD);
+        }
+        if(flyingCowMounted) DrawText("KUH-FLUG | WASD bewegen | Leertaste hoch | STRG runter | Shift schneller",32,205,18,GOLD);
         const char* qualityName = graphicsPreset==GraphicsPreset::Low ? "LOW" :
             (graphicsPreset==GraphicsPreset::Medium ? "MEDIUM" :
             (graphicsPreset==GraphicsPreset::High ? "HIGH" : "ULTRA"));
