@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FRANKFURT LIFE – PC-Prototyp</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#101722;color:#edf3f7;overflow:hidden}canvas{display:block;width:100vw;height:100vh;background:#17232a}#hud{position:fixed;inset:14px 14px auto;display:flex;justify-content:space-between;gap:12px;pointer-events:none;text-shadow:0 2px 6px #000} .panel{background:#101923d9;border:1px solid #ffffff24;border-radius:12px;padding:10px 13px;backdrop-filter:blur(8px);max-width:min(420px,46vw)}#mission{font-weight:700;font-size:14px}small{color:#b9c9d4}#prompt{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#101923e8;border:1px solid #ffffff33;padding:10px 16px;border-radius:10px;display:none}#phone{position:fixed;right:18px;bottom:18px;width:min(310px,calc(100vw - 36px));background:#0d1722f2;border:1px solid #9db5c755;border-radius:22px;padding:16px;box-shadow:0 18px 60px #0009;display:none}#phone h2{margin:0 0 8px;font-size:18px}#phone button,.menu button{background:#243b4b;color:#fff;border:1px solid #ffffff2a;border-radius:9px;padding:9px 12px;cursor:pointer;margin:4px}#phone button:hover,.menu button:hover{background:#35617a}.app{background:#1b2b39;border-radius:12px;padding:12px;margin:8px 0}.menu{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,#101923eF,#142a36eF);text-align:center}.menu section{max-width:560px;padding:30px}.menu h1{font-size:clamp(36px,7vw,66px);letter-spacing:2px;margin:0;color:#e9c28a}.menu p{color:#c3d0d8;line-height:1.55}.tag{color:#9fc6d7;font-size:12px;letter-spacing:2px}.hide{display:none!important}#toast{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#142431ed;border:1px solid #ffffff33;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(max-width:650px){#hud{inset:8px;flex-direction:column;align-items:flex-start}.panel{max-width:90vw}#phone{bottom:10px;right:10px}}
+</style></head>
+<body>
+<canvas id="game" aria-label="Spielwelt Frankfurt"></canvas>
+<div id="hud" class="hide"><div class="panel"><div id="mission">MISSION · Ein neuer Tag</div><small id="objective">Gehe zum markierten Treffpunkt.</small></div><div class="panel"><b id="money">120 €</b><br><small id="district">Hauptbahnhof · 17:40</small><br><small>WASD / Pfeile · E Interaktion · F Smartphone</small></div></div>
+<div id="prompt"></div><div id="toast"></div>
+<div id="phone"><h2>FRANKFURT PHONE</h2><small>Dein Stadtbegleiter</small><div class="app"><b>Stadtkarte</b><p id="maptext">Hbf → Innenstadt → Mainufer → Osthafen</p></div><div class="app"><b>Bankkonto</b><p id="banktext">Kontostand: 120 €</p></div><div class="app"><b>Mobilität</b><p>Tram und S-Bahn: Fahrpläne und Tickets sind im Prototyp als Infotext verfügbar.</p></div><button id="closephone">Schließen (F)</button></div>
+<div id="start" class="menu"><section><div class="tag">EIN OFFLINE-PC-PROTOTYP · BUILD 0.1</div><h1>FRANKFURT LIFE</h1><p>Ein neuer Tag in Frankfurt. Erkunde Straßen, Mainufer und Hafen, sprich mit Menschen und erledige deinen ersten Kurierjob im Abendlicht.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten bewegen · E interagieren · F Smartphone · Shift schneller gehen</p><button id="startbtn">SPIEL STARTEN</button><p><small>Eigenständige HTML-Datei · keine Engine · keine externen Downloads · speichert lokal im Browser</small></p></section></div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);let W=0,H=0,dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const world={w:2400,h:1700,riverY:900};
+const player={x:420,y:690,r:13,speed:190,dir:0};
+let money=Number(localStorage.getItem('fl_money')||120),step=Number(localStorage.getItem('fl_step')||0),phone=false,started=false,toastTimer=0,clock=17.65,last=0;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='f'&&started)togglePhone();if(e.key.toLowerCase()==='e'&&started&&!phone)interact()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const buildings=[];
+function block(x,y,w,h,color,label){buildings.push({x,y,w,h,color,label})}
+for(let y=170;y<820;y+=210)for(let x=150;x<2200;x+=250){if(x>900&&x<1450&&y>500)continue;block(x,y,150+(x%3)*16,105+(y%2)*20,['#59616a','#6c7278','#77736b','#53616a'][Math.floor(x/250+y/210)%4],'')}
+for(let i=0;i<9;i++)block(150+i*245,1040+(i%2)*135,155,100,['#6d655e','#59636a','#7a7064'][i%3],'');
+const places=[{x:420,y:650,name:'Hauptbahnhof',kind:'station'},{x:1120,y:430,name:'Innenstadt',kind:'city'},{x:1650,y:1080,name:'Mainufer',kind:'water'},{x:2020,y:1300,name:'Osthafen',kind:'harbor'},{x:850,y:1220,name:'Sachsenhausen',kind:'district'}];
+const npcs=Array.from({length:22},(_,i)=>({x:180+(i*97)%2040,y:260+(i*137)%1220,tx:0,ty:0,t:Math.random()*4,color:['#e8c19a','#d2dbe1','#9bb9c6','#c8a9a0'][i%4],phase:Math.random()*6}));
+const cars=Array.from({length:12},(_,i)=>({x:120+i*180,y:[360,570,790,1060][i%4],dir:i%2?1:-1,speed:45+(i%4)*12,color:['#d7dce0','#b5a27f','#3f6172','#a54c3f'][i%4]}));
+const roads=[{x:0,y:320,w:2400,h:78},{x:0,y:570,w:2400,h:72},{x:0,y:790,w:2400,h:82},{x:0,y:1080,w:2400,h:74},{x:260,y:0,w:70,h:1700},{x:760,y:0,w:76,h:1700},{x:1280,y:0,w:78,h:1700},{x:1800,y:0,w:76,h:1700},{x:2180,y:0,w:72,h:1700}];
+const missionPoints=[{x:420,y:650,label:'Starte am Hauptbahnhof',desc:'Gehe zum Informationspunkt am Hauptbahnhof.'},{x:1120,y:430,label:'Triff die Kurierkoordinatorin',desc:'Finde die Koordinatorin in der Innenstadt.'},{x:2020,y:1300,label:'Liefere das Paket am Osthafen ab',desc:'Bringe die Sendung zum Hafen.'},{x:1650,y:1080,label:'Freie Erkundung',desc:'Du hast deinen ersten Auftrag abgeschlossen. Erkunde Frankfurt!'}];
+function objective(){let p=missionPoints[Math.min(step,3)];$('mission').textContent=step<3?'MISSION · Ein neuer Tag':'FRANKFURT LIFE · Freie Erkundung';$('objective').textContent=p.desc;$('money').textContent=money+' €';$('banktext').textContent='Kontostand: '+money+' €';$('district').textContent=(step===0?'Hauptbahnhof':step===1?'Innenstadt':step===2?'Osthafen':'Mainufer')+' · '+timeText()}
+function timeText(){let h=Math.floor(clock)%24,m=Math.floor((clock%1)*60/100*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function notify(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2400)}
+function togglePhone(){phone=!phone;$('phone').style.display=phone?'block':'none'}
+$('closephone').onclick=togglePhone;
+$('startbtn').onclick=()=>{$('start').classList.add('hide');$('hud').classList.remove('hide');started=true;objective();notify('Willkommen in Frankfurt. Folge dem markierten Ziel.');requestAnimationFrame(loop)};
+function interact(){let target=missionPoints[Math.min(step,3)],d=Math.hypot(player.x-target.x,player.y-target.y);if(d<100){if(step===0){step=1;player.x=1120;player.y=430;notify('Du hast die Koordinatorin gefunden. Ein Kurierauftrag wartet!')}else if(step===1){step=2;notify('Paket aufgenommen. Ziel: Osthafen. Folge der Markierung.')}else if(step===2){step=3;money+=85;localStorage.setItem('fl_money',money);notify('Lieferung geschafft! +85 €. Dein erster Job ist erledigt.')}else{notify('Schön, dass du Frankfurt erkundest. Mehr Missionen kommen in späteren Builds.')}localStorage.setItem('fl_step',step);objective()}else{let near=npcs.find(n=>Math.hypot(n.x-player.x,n.y-player.y)<65);if(near)notify('Passantin: „Schönen Abend! Am Main ist es heute besonders ruhig.“');else notify('Hier gibt es gerade nichts zu tun.')}}}
+function camera(){return{x:Math.max(0,Math.min(world.w-W,player.x-W/2)),y:Math.max(0,Math.min(world.h-H,player.y-H/2))}}
+function drawWorld(cam){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#263542');g.addColorStop(.55,'#8e796c');g.addColorStop(1,'#d59b68');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.save();ctx.translate(-cam.x,-cam.y);
+// ground districts
+ctx.fillStyle='#777b70';ctx.fillRect(0,0,world.w,world.h);
+ctx.fillStyle='#647d80';ctx.fillRect(0,world.riverY,world.w,250);
+// water glints
+for(let i=0;i<130;i++){let x=(i*173+clock*35)%world.w,y=world.riverY+18+(i*47)%205;ctx.strokeStyle='rgba(220,231,222,'+(.08+(i%5)*.025)+')';ctx.lineWidth=1+(i%3);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+18+(i%4)*8,y+Math.sin(clock+i)*2);ctx.stroke()}
+ctx.fillStyle='#a18d77';ctx.fillRect(0,world.riverY-13,world.w,14);ctx.fillRect(0,world.riverY+250,world.w,14);
+// bridges
+for(let x of [560,1450,2080]){ctx.fillStyle='#555a5d';ctx.fillRect(x,world.riverY-30,95,310);ctx.fillStyle='#c2b9a7';ctx.fillRect(x+8,world.riverY-30,6,310);ctx.fillRect(x+80,world.riverY-30,6,310)}
+// roads
+for(const r of roads){ctx.fillStyle='#343b40';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle='#c5b88d';ctx.lineWidth=2;ctx.setLineDash([22,18]);ctx.beginPath();if(r.w>r.h){ctx.moveTo(r.x,r.y+r.h/2);ctx.lineTo(r.x+r.w,r.y+r.h/2)}else{ctx.moveTo(r.x+r.w/2,r.y);ctx.lineTo(r.x+r.w/2,r.y+r.h)}ctx.stroke();ctx.setLineDash([])}
+// buildings and shadows
+for(const b of buildings){ctx.fillStyle='#0005';ctx.fillRect(b.x+12,b.y+14,b.w,b.h);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#9da6a8';ctx.fillRect(b.x+8,b.y+8,b.w-16,7);ctx.fillStyle='#b9b1a0';for(let xx=b.x+15;xx<b.x+b.w-10;xx+=27){ctx.fillRect(xx,b.y+25,10,14);ctx.fillRect(xx,b.y+52,10,14)}}
+// labels
+ctx.font='bold 22px Segoe UI';ctx.fillStyle='#f6e8d2';ctx.fillText('FRANKFURT AM MAIN',820,130);ctx.font='16px Segoe UI';ctx.fillText('HAUPTBAHNHOF',330,620);ctx.fillText('INNENSTADT',1040,395);ctx.fillText('MAIN',1150,1015);ctx.fillText('OSTHAFEN',1940,1260);ctx.fillText('SACHSENHAUSEN',730,1190);
+// NPCs
+for(const n of npcs){ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(n.x+3,n.y+9,8,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=n.color;ctx.beginPath();ctx.arc(n.x,n.y-7,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263a49';ctx.fillRect(n.x-4,n.y-2,8,13)}
+// cars
+for(const c of cars){ctx.fillStyle='#101519';ctx.fillRect(c.x-19,c.y-8,39,18);ctx.fillStyle=c.color;ctx.fillRect(c.x-17,c.y-9,34,14);ctx.fillStyle='#a9c5cf';ctx.fillRect(c.x-8,c.y-7,14,8)}
+// mission marker
+const mp=missionPoints[Math.min(step,3)];ctx.strokeStyle='#ffe0a2';ctx.lineWidth=3;ctx.beginPath();ctx.arc(mp.x,mp.y-20,20+Math.sin(clock*5)*5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffe0a2';ctx.beginPath();ctx.moveTo(mp.x,mp.y-42);ctx.lineTo(mp.x-8,mp.y-58);ctx.lineTo(mp.x+8,mp.y-58);ctx.fill();ctx.font='bold 14px Segoe UI';ctx.fillText(mp.label,mp.x-75,mp.y-68);
+// player
+ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(player.x,player.y+9,11,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0c49b';ctx.beginPath();ctx.arc(player.x,player.y-8,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d2e7ec';ctx.fillRect(player.x-6,player.y-2,12,17);ctx.fillStyle='#26343b';ctx.fillRect(player.x-6,player.y+13,5,9);ctx.fillRect(player.x+2,player.y+13,5,9);
+ctx.restore()}
+function loop(ts){if(!started)return;let dt=Math.min((ts-last)/1000||0,.04);last=ts;if(!phone){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(dx,dy)||1;let speed=player.speed*(keys.shift?1.55:1);player.x=Math.max(30,Math.min(world.w-30,player.x+dx/len*speed*dt));player.y=Math.max(30,Math.min(world.h-30,player.y+dy/len*speed*dt));if(dx||dy)player.dir=Math.atan2(dy,dx)}
+clock+=dt*.018;for(let i=0;i<npcs.length;i++){let n=npcs[i];n.phase+=dt;if(!n.tx||n.phase>4){n.tx=n.x+(Math.random()-.5)*100;n.ty=n.y+(Math.random()-.5)*85;n.phase=0}let vx=n.tx-n.x,vy=n.ty-n.y,l=Math.hypot(vx,vy)||1;n.x+=vx/l*18*dt;n.y+=vy/l*18*dt}
+for(const c of cars){c.x+=c.dir*c.speed*dt;if(c.x>world.w+40)c.x=-40;if(c.x< -40)c.x=world.w+40}
+const cam=camera();drawWorld(cam);let target=missionPoints[Math.min(step,3)];let dist=Math.hypot(player.x-target.x,player.y-target.y);$('prompt').style.display=dist<100?'block':'none';$('prompt').textContent=dist<100?'E drücken · '+target.label:'';
+$('district').textContent=(player.y>1000?'Sachsenhausen / Osthafen':player.x<800?'Hauptbahnhof':player.x<1500?'Innenstadt':'Osthafen')+' · '+timeText();requestAnimationFrame(loop)}
+// safety: this game makes no network requests and loads no external files or executable content.
+})();
+</script></body></html>
