@@ -183,7 +183,7 @@ int main() {
                 EnableCursor();
             }
         }
-        if (driving) {
+        if (driving && !settingsOpen && !phoneRequested) {
             const float throttle = IsKeyDown(KEY_W) ? 1.0f : 0.0f;
             const float brake = IsKeyDown(KEY_S) ? 1.0f : 0.0f;
             const float steer = (IsKeyDown(KEY_D) ? 1.0f : 0.0f) - (IsKeyDown(KEY_A) ? 1.0f : 0.0f);
@@ -214,18 +214,19 @@ int main() {
             }
             camera.target = {carPosition.x, carPosition.y + 1.0f, carPosition.z};
             camera.position = {carPosition.x - std::sin(carHeading) * 16.0f, carPosition.y + 8.0f, carPosition.z - std::cos(carHeading) * 16.0f};
+            if (cameraShake) camera.position.y += std::abs(std::sin(worldTime*13.0f))*0.10f*std::min(1.0f,std::abs(carSpeed)/20.0f);
             camera.up = {0,1,0};
-        } else {
+        } else if (!driving && !settingsOpen && !phoneRequested) {
             UpdateCamera(&camera, CAMERA_FIRST_PERSON);
         }
         environment.update(dt);
         wind.update(dt);
         const auto env = environment.sample();
 
-        if (IsKeyPressed(KEY_ONE)) { weather.type=Weather::Clear; weather.cloud_cover=0.05; weather.precipitation=0; weather.fog=0; environment.set_weather_target(weather,8); }
-        if (IsKeyPressed(KEY_TWO)) { weather.type=Weather::Rain; weather.cloud_cover=0.9; weather.precipitation=0.75; weather.fog=0.12; environment.set_weather_target(weather,8); }
-        if (IsKeyPressed(KEY_THREE)) { weather.type=Weather::Snow; weather.cloud_cover=0.85; weather.precipitation=0.65; weather.fog=0.18; weather.temperature_c=-2; environment.set_weather_target(weather,8); }
-        if (IsKeyPressed(KEY_FOUR)) { weather.type=Weather::Fog; weather.cloud_cover=0.8; weather.precipitation=0; weather.fog=0.75; environment.set_weather_target(weather,8); }
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_ONE)) { weather.type=Weather::Clear; weather.cloud_cover=0.05; weather.precipitation=0; weather.fog=0; environment.set_weather_target(weather,8); }
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_TWO)) { weather.type=Weather::Rain; weather.cloud_cover=0.9; weather.precipitation=0.75; weather.fog=0.12; environment.set_weather_target(weather,8); }
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_THREE)) { weather.type=Weather::Snow; weather.cloud_cover=0.85; weather.precipitation=0.65; weather.fog=0.18; weather.temperature_c=-2; environment.set_weather_target(weather,8); }
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_FOUR)) { weather.type=Weather::Fog; weather.cloud_cover=0.8; weather.precipitation=0; weather.fog=0.75; environment.set_weather_target(weather,8); }
 
         const float daylight = (float)env.daylight;
         Color sky = MixColor(Color{8,12,30,255}, Color{105,170,220,255}, daylight);
