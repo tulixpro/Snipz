@@ -11,20 +11,28 @@ PREFIX = "FL_Map_"
 OLD_PREFIX = "FL_Blockout_"
 CUBE_PATH = "/Engine/BasicShapes/Cube.Cube"
 CUBE = unreal.load_asset(CUBE_PATH)
+SPAWNED_COUNT = 0
+FAILED_COUNT = 0
 
 def clear_previous_map():
+    removed = 0
     for actor in unreal.EditorLevelLibrary.get_all_level_actors():
         if actor:
             label = actor.get_actor_label()
             if label.startswith(PREFIX) or label.startswith(OLD_PREFIX):
-                unreal.EditorLevelLibrary.destroy_actor(actor)
+                if unreal.EditorLevelLibrary.destroy_actor(actor):
+                    removed += 1
+    unreal.log("FRANKFURT LIFE: removed %d previous generated actors." % removed)
 
 def cube(label, x, y, z, sx, sy, sz):
+    global SPAWNED_COUNT, FAILED_COUNT
     actor = unreal.EditorLevelLibrary.spawn_actor_from_class(
         unreal.StaticMeshActor, unreal.Vector(x, y, z), unreal.Rotator(0, 0, 0))
     if not actor:
+        FAILED_COUNT += 1
         unreal.log_error("FRANKFURT LIFE: could not create " + label)
         return None
+    SPAWNED_COUNT += 1
     actor.set_actor_label(PREFIX + label)
     comp = actor.get_editor_property("static_mesh_component")
     if CUBE:
@@ -127,6 +135,15 @@ def add_urban_detail_pass():
                                0 if i % 2 == 0 else 90)
 
 def make_map():
+    global SPAWNED_COUNT, FAILED_COUNT
+    SPAWNED_COUNT = 0
+    FAILED_COUNT = 0
+
+    # Validate required engine content BEFORE deleting any existing generated actors.
+    if not CUBE:
+        unreal.log_error("FRANKFURT LIFE: required engine cube is missing: " + CUBE_PATH)
+        return
+
     clear_previous_map()
 
     # Approximately 3.8 km square world base.
@@ -255,7 +272,10 @@ def make_map():
                  x-4200+(j%4)*2200, -45500+(j//4)*1700,
                  10, 18, 7, 0.06)
 
-    # Urban detail pass: sidewalks, crossings, lighting, trees and scale proxies.\n    add_urban_detail_pass()\n\n    # Named district markers make the greybox easier to navigate in the editor.
+    # Urban detail pass: sidewalks, crossings, lighting, trees and scale proxies.
+    add_urban_detail_pass()
+
+    # Named district markers make the greybox easier to navigate in the editor.
     district_markers = [
         ("Innenstadt", 0, 0), ("Bankenviertel", -18000, -18000),
         ("Hauptbahnhof", -92000, -25000), ("Sachsenhausen", 0, 70000),
@@ -281,7 +301,9 @@ def make_map():
     if start:
         start.set_actor_label(PREFIX + "PlayerStart")
 
-    unreal.log("FRANKFURT LIFE: expanded city blockout with sidewalks, crossings, lights, trees and static traffic proxies created. Save the level.")
+    unreal.log("FRANKFURT LIFE: generated %d actors; %d spawn failures." %
+               (SPAWNED_COUNT, FAILED_COUNT))
+    unreal.log("FRANKFURT LIFE: greybox generated. Review the level, then save it.")
     unreal.EditorLevelLibrary.save_current_level()
 
 make_map()
