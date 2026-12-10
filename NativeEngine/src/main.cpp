@@ -271,8 +271,8 @@ int main() {
         }
         if (IsKeyPressed(KEY_F)) {
             driving = !driving;
-            if (driving) EnableCursor();
-            else DisableCursor();
+            if (driving) DisableCursor();
+            else EnableCursor();
         }
         collisionCooldown = std::max(0.0f, collisionCooldown - dt);
         alarmTimer = std::max(0.0f, alarmTimer - dt);
@@ -291,7 +291,7 @@ int main() {
                 carHeading = 0.0f;
                 carSpeed = 0.0f;
                 driving = true;
-                EnableCursor();
+                DisableCursor();
             }
         }
         if (!cutsceneActive && driving && !settingsOpen && !phoneRequested) {
@@ -323,9 +323,14 @@ int main() {
                     break;
                 }
             }
-            camera.target = {carPosition.x, carPosition.y + 1.0f, carPosition.z};
-            camera.position = {carPosition.x - std::sin(carHeading) * 16.0f, carPosition.y + 8.0f, carPosition.z - std::cos(carHeading) * 16.0f};
-            if (cameraShake) camera.position.y += std::abs(std::sin(worldTime*13.0f))*0.10f*std::min(1.0f,std::abs(carSpeed)/20.0f);
+            // First-person driver camera: eye point inside the cabin, looking along the car heading.
+            camera.position = {carPosition.x, carPosition.y + 2.48f, carPosition.z - 0.18f};
+            camera.target = {carPosition.x + std::sin(carHeading) * 24.0f,
+                             carPosition.y + 2.38f,
+                             carPosition.z + std::cos(carHeading) * 24.0f};
+            camera.up = {0,1,0};
+            camera.fovy = 72.0f;
+            if (cameraShake) camera.position.y += std::abs(std::sin(worldTime*13.0f))*0.025f*std::min(1.0f,std::abs(carSpeed)/20.0f);
             camera.up = {0,1,0};
         } else if (!cutsceneActive && !driving && !settingsOpen && !phoneRequested) {
             UpdateCamera(&camera, CAMERA_FIRST_PERSON);
@@ -575,6 +580,19 @@ int main() {
             const float lampPulse=0.82f+0.18f*std::sin(worldTime*2.0f);
             DrawCubeV({carPosition.x-1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
             DrawCubeV({carPosition.x+1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
+            // Exterior finish: grille slats, registration plate, handles and rear lamps.
+            for(int slat=0;slat<5;++slat)
+                DrawCubeV({carPosition.x,carY-0.18f+slat*0.075f,carPosition.z+3.72f},{1.05f,0.025f,0.035f},Color{105,112,118,255});
+            DrawCubeV({carPosition.x,carY-0.43f,carPosition.z+3.735f},{1.05f,0.25f,0.035f},Color{225,228,222,255});
+            DrawCubeV({carPosition.x,carY-0.43f,carPosition.z+3.758f},{0.62f,0.035f,0.012f},Color{32,43,53,255});
+            for(int side : {-1,1}) {
+                DrawCubeV({carPosition.x+side*2.13f,carY+0.12f,carPosition.z-0.45f},{0.08f,0.13f,0.48f},Color{205,211,216,255});
+                DrawCubeV({carPosition.x+side*2.13f,carY+0.14f,carPosition.z-0.45f},{0.09f,0.035f,0.30f},Color{235,239,240,255});
+                DrawCubeV({carPosition.x+side*2.13f,carY+0.10f,carPosition.z-3.05f},{0.10f,0.12f,0.52f},Color{205,52,48,255});
+                DrawCubeV({carPosition.x+side*2.13f,carY+0.12f,carPosition.z-3.35f},{0.10f,0.12f,0.28f},Color{238,190,92,255});
+                DrawCubeV({carPosition.x+side*2.12f,carY+0.45f,carPosition.z+0.15f},{0.08f,0.07f,0.62f},Color{25,29,33,255});
+                DrawCubeV({carPosition.x+side*2.12f,carY+0.45f,carPosition.z-1.25f},{0.08f,0.07f,0.62f},Color{25,29,33,255});
+            }
             DrawCubeV({carPosition.x, carY+0.92f, carPosition.z-0.15f}, {3.35f,1.05f,3.55f}, Color{54,68,82,255});
             if (!carDamage.state().glass[0].broken)
                 DrawCubeV({carPosition.x, carY+1.0f, carPosition.z+1.72f}, {2.75f,0.78f,0.08f}, Color{105,155,177,190});
@@ -687,6 +705,31 @@ int main() {
                 DrawCubeV(trash,{0.32f,0.28f,0.24f},Color{198,190,166,255});
                 DrawCubeV({trash.x+0.12f,trash.y+0.05f,trash.z-0.08f},{0.12f,0.12f,0.28f},Color{74,125,155,255});
             }
+            if(driving) {
+                // Cabin pieces are placed in car-local coordinates and rotated with the vehicle.
+                const auto cabinPoint=[&](float x,float y,float z) {
+                    return Vector3{carPosition.x+x*std::cos(carHeading)+z*std::sin(carHeading),
+                                   carPosition.y+y,
+                                   carPosition.z-x*std::sin(carHeading)+z*std::cos(carHeading)};
+                };
+                DrawCubeV(cabinPoint(0.0f,0.92f,1.08f),{3.75f,0.22f,1.05f},Color{28,34,41,255});
+                DrawCubeV(cabinPoint(0.0f,1.05f,1.54f),{3.5f,0.10f,0.10f},Color{72,82,89,255});
+                DrawCubeV(cabinPoint(-1.48f,1.15f,0.78f),{0.12f,0.48f,0.18f},Color{39,48,56,255});
+                DrawCubeV(cabinPoint(1.48f,1.15f,0.78f),{0.12f,0.48f,0.18f},Color{39,48,56,255});
+                // Steering wheel: segmented padded rim, hub and three spokes.
+                for(int segment=0;segment<20;++segment) {
+                    const float a=segment*(2.0f*3.14159265f/20.0f);
+                    DrawSphere(cabinPoint(-0.02f+std::cos(a)*0.43f,1.32f+std::sin(a)*0.43f,0.58f),0.065f,Color{18,21,24,255});
+                }
+                DrawCylinderEx(cabinPoint(-0.02f,1.32f,0.58f),cabinPoint(-0.02f,1.32f,0.70f),0.16f,0.16f,12,Color{54,62,69,255});
+                for(int spoke=0;spoke<3;++spoke) {
+                    const float a=spoke*(2.0f*3.14159265f/3.0f)-1.5707963f;
+                    DrawLine3D(cabinPoint(-0.02f,1.32f,0.60f),
+                               cabinPoint(-0.02f+std::cos(a)*0.34f,1.32f+std::sin(a)*0.34f,0.60f),Color{155,160,163,255});
+                }
+                DrawCubeV(cabinPoint(-0.78f,1.08f,0.80f),{0.52f,0.08f,0.34f},Color{12,18,23,255});
+                DrawCubeV(cabinPoint(0.78f,1.08f,0.80f),{0.52f,0.08f,0.34f},Color{12,18,23,255});
+            }
         EndMode3D();
         DrawRectangle(18,18,390,116,Color{0,0,0,155});
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
@@ -697,7 +740,13 @@ int main() {
         DrawText(TextFormat("Zeit: %02d:%02d | Tag %d", (int)env.local_hour,(int)((env.local_hour-(int)env.local_hour)*60),env.day_of_year),32,60,17,LIGHTGRAY);
         DrawText(TextFormat("Wind: %.1f m/s | Wolken: %.0f%%",env.wind_mps,env.cloud_cover*100),32,84,17,LIGHTGRAY);
         if (driving) {
-            DrawText(TextFormat("FAHRZEUG | Tempo: %.0f km/h", std::abs(carSpeed) * 3.6f), 32, 112, 15, SKYBLUE);
+            const int speedKmh=(int)std::lround(std::abs(carSpeed)*3.6f);
+            DrawRectangle(GetScreenWidth()/2-142,GetScreenHeight()-126,284,102,Color{8,13,19,225});
+            DrawRectangleLines(GetScreenWidth()/2-142,GetScreenHeight()-126,284,102,Color{100,125,142,255});
+            DrawText("TACHO",GetScreenWidth()/2-112,GetScreenHeight()-111,13,SKYBLUE);
+            DrawText(TextFormat("%03d",speedKmh),GetScreenWidth()/2-106,GetScreenHeight()-86,39,RAYWHITE);
+            DrawText("km/h",GetScreenWidth()/2+12,GetScreenHeight()-72,17,SKYBLUE);
+            DrawText(TextFormat("FAHRZEUG | Tempo: %d km/h",speedKmh),32,112,15,SKYBLUE);
             DrawText(TextFormat("Motor %.0f%% | Reifen %.0f%% | Treffer %u", carDamage.state().engine_health*100.0, carDamage.state().tire_health*100.0, carDamage.state().collision_count), 32, 134, 14, LIGHTGRAY);
             DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
         } else {
