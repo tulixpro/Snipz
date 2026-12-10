@@ -187,3 +187,39 @@ Der Greybox-Generator ergänzt jetzt einen Hauptbahnhof-Blockout mit sechs Bahns
 `Content/Data/FrankfurtLife_GameplayConfig.json` enthält strukturierte Prototyp-Daten: Spielwährung und Transaktionsarten, Smartphone-App-Aufteilung, ÖPNV-Zustände, NPC-Rollen, fiktive Stadtereignisse, 15 Missions-IDs und Fahrzeug-Kategorien mit dem Ziel von 100 unterschiedlichen Modellen. Die JSON-Datei ist noch nicht mit einem Runtime-System verbunden.
 
 Nächste echte Implementierungsschritte: JSON als Unreal Data Asset/Data Table verfügbar machen, UI-Widgets für Smartphone/Ticketkauf, SaveGame für Geld/Missionen, NPC- und Transit-Blueprints, anschließend Play-in-Editor- und Performance-Tests. Der Generator erzeugt weiterhin nur eine editierbare Greybox.
+
+
+## 18. Himmel, Tageszeit und Wetter — Realismus-Ziel
+
+- Einen echten zeitgesteuerten Tageszyklus aufbauen: Morgendämmerung, Sonnenaufgang, Vormittag, Mittag, Golden Hour, Sonnenuntergang, blaue Stunde und Nacht.
+- Directional Light als Sonne mit zeitabhängigem Winkel, Intensität und Farbtemperatur; Sky Atmosphere und Sky Light dynamisch aktualisieren.
+- Mond und Sternenhimmel nachts einblenden; Sterne müssen bei Dämmerung und hellem Himmel weich ausblenden. Wolken bewegen sich abhängig von Wind und Wetter.
+- Volumetric Clouds, volumetrischer Nebel, Lumen und Virtual Shadow Maps nur mit skalierbaren Qualitätsstufen einsetzen. Nicht jede Option muss auf jeder Hardware maximal laufen.
+- Wetterzustände: klar, leicht bewölkt, bedeckt, leichter/starker Regen und Nebel. Übergänge graduell statt harter Sprünge.
+- Nasse Straßen benötigen Wetness-Parameter, Pfützen-Decals und abgestimmte Reflexionen. Regenpartikel allein reichen nicht.
+- Straßenlaternen, Schaufenster und Fahrzeuglichter reagieren auf Uhrzeit und Helligkeit. Innenräume dürfen beim Wechsel nicht plötzlich falsch belichtet sein.
+- Testmatrix: Mittag, Sonnenuntergang, Nacht, Regen bei Nacht, Nebel am Morgen und Übergänge dazwischen.
+
+## 19. Smartphone-Ausbau und Personalisierung
+
+Zusätzliche Apps: Autohaus, Personalisieren und Stadtmeldung. Die Karte erhält Filter für Geschäfte, Autohäuser, Parkplätze, ÖPNV und Einsatzmeldungen. Personalisierung umfasst Hintergrundbilder (Skyline, Mainufer, Hafen, Sonnenuntergang/Nacht), Hüllenfarben, App-Symbole, Rastergröße, Sperrbildschirm-Uhr und Benachrichtigungston. Vorschau vor Übernahme und Speicherung pro Spielstand.
+
+Alle Smartphone-Apps brauchen einen gemeinsamen Navigationsrahmen, einheitliche Zurück-/Schließen-Funktion, Controller-Unterstützung, skalierbare UI und klare Benachrichtigungsprioritäten. Keine echten Konten oder Zahlungen.
+
+## 20. Autohäuser und Fahrzeugbesitz
+
+- Fiktive Autohäuser und Gebrauchtwagenzentrum als Kartenorte.
+- Fahrzeugkatalog mit mindestens 100 eigenständigen Modellen als langfristiges Ziel; Kategorien und technische Spieldaten anzeigen.
+- Kaufablauf: Bestand/Preis anzeigen, Spielgeld prüfen, Kauf bestätigen, Geld genau einmal abbuchen, Fahrzeugbesitz eintragen, Garage aktualisieren und Transaktion protokollieren.
+- Fahrzeug-App zeigt Sammlung, aktives Fahrzeug, Zustand, Parkposition und Wartung.
+- Fehlerfälle ausdrücklich testen: zu wenig Geld, doppelter Klick, fehlender Lagerbestand, SaveGame-Unterbrechung und erneutes Laden.
+
+## 21. Rettungsdienst und Einsatzlogik
+
+Polizei, Feuerwehr und Rettungsdienst werden als getrennte Einsatzfraktionen mit eigenen Fahrzeugen und Zustandsautomaten geplant: Meldung → Warteschlange → Einheit zuweisen → Anfahrt → Einsatzort → Absicherung/Hilfe → Abschluss → Rückkehr. Verkehr kann auf Blaulicht/Sirene reagieren und Kreuzungen freigeben. Rettungsdienst-Szenen bleiben nicht-grafisch.
+
+Ereignisse wie medizinischer Notfall, kleiner Brand und Verkehrsstörung müssen eine begrenzte Anzahl aktiver Einsätze haben, Cooldowns besitzen und in reproduzierbaren Testfällen ablaufen. Einsatzfahrzeuge dürfen nicht spawnen, wenn Straßen blockiert sind, ohne einen sicheren Alternativpfad zu prüfen.
+
+## 22. Implementierungsstatus und Reihenfolge
+
+Alle obigen Punkte sind Entwicklungsziele. Die Gameplay-JSON ist nur Datenentwurf und wird nicht automatisch als Unreal-System ausgeführt. Priorität: (1) Himmel/Tageszyklus, (2) Smartphone-Rahmen und Personalisierung, (3) Spielgeld + Autokauf mit wenigen Testfahrzeugen, (4) Wetter/Nässe, (5) ein vollständiger Rettungsdienst-Testfall. Erst danach Inhalte und Fahrzeugzahl erhöhen. Jede Funktion benötigt PIE-Test, Save/Load-Test und Performance-Profiling in UE 5.8.4.
