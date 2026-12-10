@@ -69,3 +69,11 @@ The greybox generator replaces actors with labels beginning `FL_Map_` and `FL_Bl
 - Back up the project before running editor scripts.
 - Do not commit large marketplace asset packs or licensed source assets to this repository.
 - This is an original game concept; do not copy proprietary GTA assets, characters, maps, music or branding.
+
+## Wichtige technische Grenze der Python-Skripte
+
+Die Dateien unter `Content/Python` sind Editor-Werkzeuge für den Aufbau und Import von Inhalten. Sie sind keine Laufzeit-Gameplay-Systeme und laufen nicht als Python-Code im fertigen Spiel. Für spielbare Funktionen wie Fahrzeugsteuerung, Schadensmodell, Smartphone-Apps, Inventar, Musikplayer, NPC-Verhalten und Missionen müssen entsprechende Unreal-Blueprints und/oder C++-Klassen erstellt und im Editor getestet werden. Epic dokumentiert ausdrücklich, dass das Python-Plugin für Editor-Automatisierung gedacht ist und nicht während PIE, Standalone oder in einem gepackten Spiel ausgeführt wird: https://dev.epicgames.com/documentation/en-us/unreal-engine/scripting-the-unreal-editor-using-python
+
+## Aktueller visueller Stand der Map
+
+Der Map-Generator baut eine große, grobe Frankfurt-inspirierte Greybox aus Standardwürfeln. Straßen, Gebäude, Bahnhof, Busbahnhof, Hafen, Grünflächen, Beleuchtung und geparkte Fahrzeuge sind derzeit überwiegend Platzhalter-Geometrie. Es gibt noch keine fertigen fotorealistischen Gebäude- oder Fahrzeugmodelle, keine echten begehbaren Innenräume und keine funktionsfähige Verkehrssimulation. Die Map wurde nicht in einer lokalen UE-5.8.4-Installation ausgeführt oder visuell abgenommen. Bitte vor weiterem Ausbau in einer Kopie des Projekts testen.
