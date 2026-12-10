@@ -21,17 +21,27 @@ static Color MixColor(Color a, Color b, float t) {
 }
 
 struct Building { Vector3 p; Vector3 size; Color color; };
+static std::uint32_t CityHash(int x, int z, int seed) {
+    std::uint32_t h = static_cast<std::uint32_t>(x) * 0x8da6b343u;
+    h ^= static_cast<std::uint32_t>(z) * 0xd8163841u;
+    h ^= static_cast<std::uint32_t>(seed) * 0xcb1ab31fu;
+    h ^= h >> 13; h *= 0x85ebca6bu; h ^= h >> 16;
+    return h;
+}
+
 static std::vector<Building> MakeDistrict(int seed, int minX, int maxX, int minZ, int maxZ, float spacing, float heightScale) {
     std::vector<Building> out;
-    for (int z=minZ; z<=maxZ; z += (int)spacing) for (int x=minX; x<=maxX; x += (int)spacing) {
-        const int h = (x*17 + z*31 + seed*13);
-        if ((h % 7) == 0) continue;
-        const float w = 18.0f + float((h*h)%25);
-        const float d = 18.0f + float((h*3)%24);
-        const float height = (22.0f + float((h*h*3)%150)) * heightScale;
+    const int step = std::max(1, static_cast<int>(spacing));
+    for (int z=minZ; z<=maxZ; z += step) for (int x=minX; x<=maxX; x += step) {
+        const std::uint32_t h = CityHash(x,z,seed);
+        if ((h % 9u) == 0u) continue; // leave courtyards, pocket parks and small squares
+        const float w = 19.0f + static_cast<float>((h >> 3) % 23u);
+        const float d = 19.0f + static_cast<float>((h >> 9) % 22u);
+        const float height = (24.0f + static_cast<float>((h >> 15) % 155u)) * heightScale;
         Color c = (seed%2) ? Color{112,119,128,255} : Color{154,146,132,255};
         if (height > 110) c = {83,94,111,255};
-        out.push_back({{(float)x,height*0.5f,(float)z},{w,height,d},c});
+        if (((h >> 23) % 5u) == 0u) c = {177,166,146,255};
+        out.push_back({{static_cast<float>(x),height*0.5f,static_cast<float>(z)},{w,height,d},c});
     }
     return out;
 }
@@ -230,6 +240,54 @@ int main() {
                     }
                 }
             }
+            // Building details: parapets, rooftop plant rooms, shopfront glazing and balcony bands.
+            for (const auto& b: buildings) {
+                const float top=b.p.y+b.size.y*0.5f;
+                const std::uint32_t hash=CityHash((int)b.p.x,(int)b.p.z,11);
+                DrawCube({b.p.x,top+0.65f,b.p.z},{b.size.x+0.7f,1.3f,b.size.z+0.7f},Color{75,79,84,255});
+                if (b.size.y>48.0f && (hash%3u)!=0u) {
+                    const float roofH=2.0f+static_cast<float>((hash>>5)%5u);
+                    DrawCube({b.p.x,top+1.3f+roofH*0.5f,b.p.z},{b.size.x*0.28f,roofH,b.size.z*0.32f},Color{91,96,101,255});
+                    DrawCube({b.p.x+b.size.x*0.23f,top+1.8f,b.p.z-b.size.z*0.18f},{2.0f,2.4f,2.0f},Color{65,71,77,255});
+                }
+                // Shop-like street frontage on low-rise blocks, with recessed door and canopy.
+                if (b.size.y<75.0f) {
+                    const float frontZ=b.p.z+b.size.z*0.5f+0.12f;
+                    DrawCube({b.p.x,b.p.y-b.size.y*0.5f+3.1f,frontZ},{b.size.x*0.72f,4.4f,0.12f},Color{38,75,91,255});
+                    DrawCube({b.p.x,b.p.y-b.size.y*0.5f+5.7f,frontZ+0.32f},{b.size.x*0.82f,0.24f,0.8f},Color{74,81,87,255});
+                    DrawCube({b.p.x-b.size.x*0.29f,b.p.y-b.size.y*0.5f+2.4f,frontZ+0.2f},{0.75f,4.8f,0.35f},Color{82,66,52,255});
+                }
+                // Occasional balcony slabs on residential-looking facades.
+                if (b.size.y>35.0f && (hash%4u)==0u) {
+                    const int floors=std::min(8,std::max(2,(int)(b.size.y/16.0f)));
+                    for(int floor=1;floor<floors;++floor) {
+                        const float y=b.p.y-b.size.y*0.5f+floor*15.0f;
+                        DrawCube({b.p.x,y,b.p.z+b.size.z*0.5f+0.85f},{b.size.x*0.68f,0.22f,1.5f},Color{105,108,109,255});
+                        DrawCube({b.p.x,y+0.55f,b.p.z+b.size.z*0.5f+1.48f},{b.size.x*0.68f,0.85f,0.10f},Color{66,75,81,255});
+                    }
+                }
+            }
+
+            // Public transport stop, timetable panel and street furniture landmark.
+            DrawCube({-62.0f,1.65f,45.0f},{9.0f,0.18f,2.8f},Color{65,72,78,255});
+            DrawCube({-62.0f,3.15f,46.2f},{9.0f,2.8f,0.12f},Color{94,139,157,150});
+            DrawCube({-66.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
+            DrawCube({-58.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
+            DrawCube({-68.0f,2.4f,43.2f},{0.18f,4.8f,0.18f},Color{55,60,64,255});
+            DrawCube({-68.0f,4.9f,43.2f},{1.25f,0.8f,0.18f},Color{35,101,139,255});
+            DrawCube({-62.0f,0.95f,48.4f},{7.8f,0.25f,0.35f},Color{44,48,53,255});
+
+            // Traffic-light heads at the main junction. Signals cycle slowly for visual life.
+            const int signalPhase=static_cast<int>(worldTime/7.0f)%3;
+            for (int side : {-1,1}) {
+                const float sx=side*18.0f;
+                DrawCylinder({sx,3.6f,-18.0f},0.12f,0.12f,7.2f,8,Color{47,51,55,255});
+                DrawCube({sx,7.0f,-18.0f},{0.55f,1.55f,0.48f},Color{31,34,37,255});
+                DrawSphere({sx,7.48f,-18.0f},0.16f,(signalPhase==0)?Color{235,65,52,255}:Color{75,35,32,255});
+                DrawSphere({sx,7.0f,-18.0f},0.16f,(signalPhase==1)?Color{240,177,49,255}:Color{75,62,34,255});
+                DrawSphere({sx,6.52f,-18.0f},0.16f,(signalPhase==2)?Color{65,207,112,255}:Color{32,68,46,255});
+            }
+
             // Street furniture and trees: procedural props animate subtly with wind.
             for (int i=-8;i<=8;++i) {
                 const float z=(float)i*145.0f;
