@@ -1,0 +1,643 @@
+#include "raylib.h"
+#include "raymath.h"
+#include "frankfurt_life/WorldEnvironment.hpp"
+#include "frankfurt_life/WindSystem.hpp"
+#include "frankfurt_life/VehicleDamage.hpp"
+#include "frankfurt_life/RenderQuality.hpp"
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include <vector>
+
+using namespace frankfurt_life;
+
+static float Smooth01(float t) { t = std::clamp(t, 0.0f, 1.0f); return t*t*(3.0f-2.0f*t); }
+
+static Color MixColor(Color a, Color b, float t) {
+    t = std::clamp(t, 0.0f, 1.0f);
+    return {
+        (unsigned char)(a.r + (b.r - a.r) * t),
+        (unsigned char)(a.g + (b.g - a.g) * t),
+        (unsigned char)(a.b + (b.b - a.b) * t),
+        255
+    };
+}
+
+struct Building { Vector3 p; Vector3 size; Color color; };
+static std::uint32_t CityHash(int x, int z, int seed) {
+    std::uint32_t h = static_cast<std::uint32_t>(x) * 0x8da6b343u;
+    h ^= static_cast<std::uint32_t>(z) * 0xd8163841u;
+    h ^= static_cast<std::uint32_t>(seed) * 0xcb1ab31fu;
+    h ^= h >> 13; h *= 0x85ebca6bu; h ^= h >> 16;
+    return h;
+}
+
+static std::vector<Building> MakeDistrict(int seed, int minX, int maxX, int minZ, int maxZ, float spacing, float heightScale) {
+    std::vector<Building> out;
+    const int step = std::max(1, static_cast<int>(spacing));
+    for (int z=minZ; z<=maxZ; z += step) for (int x=minX; x<=maxX; x += step) {
+        const std::uint32_t h = CityHash(x,z,seed);
+        if ((h % 9u) == 0u) continue; // leave courtyards, pocket parks and small squares
+        const float w = 19.0f + static_cast<float>((h >> 3) % 23u);
+        const float d = 19.0f + static_cast<float>((h >> 9) % 22u);
+        const float height = (24.0f + static_cast<float>((h >> 15) % 155u)) * heightScale;
+        Color c = (seed%2) ? Color{112,119,128,255} : Color{154,146,132,255};
+        if (height > 110) c = {83,94,111,255};
+        if (((h >> 23) % 5u) == 0u) c = {177,166,146,255};
+        out.push_back({{static_cast<float>(x),height*0.5f,static_cast<float>(z)},{w,height,d},c});
+    }
+    return out;
+}
+
+int main() {
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
+    InitWindow(1440, 900, "FRANKFURT LIFE - PC Prototype");
+    SetTargetFPS(60);
+    SetWindowMinSize(960, 600);
+    SetExitKey(KEY_NULL);
+
+    // Loading screen: staged initialization of the first procedural city slice.
+    const char* stages[] = {"Initialisiere Grafik...", "Erzeuge Strassennetz...",
+        "Baue Skyline und Stadtviertel...", "Lade Umwelt und Tageszeit...", "Bereit."};
+    std::vector<Building> buildings;
+    for (int i=0; i<5; ++i) {
+        if (i==1) buildings = MakeDistrict(3,-900,900,-900,900,75.0f,1.0f);
+        if (i==2) {
+            auto west = MakeDistrict(8,-1600,-1000,-600,700,95.0f,0.65f);
+            buildings.insert(buildings.end(),west.begin(),west.end());
+            auto east = MakeDistrict(5,1000,1650,-500,800,95.0f,0.7f);
+            buildings.insert(buildings.end(),east.begin(),east.end());
+        }
+        BeginDrawing();
+        ClearBackground({9,14,24,255});
+        DrawText("FRANKFURT LIFE", 70, 90, 48, RAYWHITE);
+        DrawText("OPEN-WORLD PC PROTOTYPE", 74, 148, 18, SKYBLUE);
+        DrawText(stages[i], 74, 260, 22, LIGHTGRAY);
+        DrawRectangle(74, 310, 520, 14, DARKGRAY);
+        DrawRectangle(74, 310, 520*(i+1)/5, 14, SKYBLUE);
+        DrawText(TextFormat("%d%%", (i+1)*20), 74, 342, 18, RAYWHITE);
+        DrawText("Prozeduraler Stadt-Blockout | 24 x 24 km Weltziel", 74, 820, 18, GRAY);
+        EndDrawing();
+    }
+
+    Camera3D camera{};
+    camera.position = {0, 24, -85};
+    camera.target = {0, 12, 0};
+    camera.up = {0,1,0};
+    camera.fovy = 68;
+    camera.projection = CAMERA_PERSPECTIVE;
+    DisableCursor();
+
+    WorldEnvironment environment;
+    double simulatedHour = 20.0;
+    bool nightMode = true;
+    environment.set_clock(172, simulatedHour);
+    environment.set_time_scale(60.0);
+    WeatherState weather;
+    weather.type = Weather::Cloudy;
+    weather.cloud_cover = 0.35;
+    weather.temperature_c = 19.0;
+    environment.set_weather_target(weather, 4.0);
+    WindSystem wind;
+    wind.set_base_wind(235.0, 3.5);
+    wind.set_gust_strength(0.25);
+
+    float worldTime = 0.0f;
+    GraphicsPreset graphicsPreset = GraphicsPreset::High;
+    RenderQualitySettings graphics = make_render_settings(graphicsPreset);
+    const auto applyGraphicsPreset = [&]() {
+        graphics = make_render_settings(graphicsPreset);
+        SetTargetFPS(60);
+    };
+    float renderDistance = 1800.0f;
+    int facadeStep = 1;
+    bool settingsOpen = false;
+    bool phoneRequested = false;
+    float phoneAnim = 0.0f;
+    int phoneApp = 0;
+    bool cinematicBars = true;
+    bool showFps = true;
+    bool cameraShake = true;
+    float exposure = 0.0f;
+    bool cutsceneActive = false;
+    float cutsceneTime = 0.0f;
+    float colorIntensity = 1.0f;
+    // Playable prototype vehicle. This is a first gameplay integration, not a finished car simulator.
+    Vector3 carPosition{0.0f, 1.0f, -35.0f};
+    float carSpeed = 0.0f;
+    float carHeading = 0.0f;
+    bool driving = false;
+    float collisionCooldown = 0.0f;
+    VehicleDamage carDamage;
+    // Fictional vehicle-acquisition gameplay: abstract interaction only, no real-world instructions.
+    Vector3 parkedCarPosition{34.0f, 1.0f, -35.0f};
+    bool parkedCarAvailable = true;
+    bool vehicleAlarmActive = false;
+    bool vehicleAcquired = false;
+    float alarmTimer = 0.0f;
+    std::string vehicleMessage = "Nahe am geparkten Auto: E druecken";
+    // Small non-graphic ambient traffic-event mission.
+    bool trafficEventActive = false;
+    bool trafficEventComplete = false;
+    float trafficEventClock = 0.0f;
+    const Vector3 trafficEventPosition{155.0f,0.0f,95.0f};
+    while (!WindowShouldClose()) {
+        if (!phoneRequested && !settingsOpen) {
+            if (IsKeyPressed(KEY_FIVE)) { graphicsPreset = GraphicsPreset::Low; applyGraphicsPreset(); renderDistance = 850.0f; facadeStep = 3; }
+            if (IsKeyPressed(KEY_SIX)) { graphicsPreset = GraphicsPreset::Medium; applyGraphicsPreset(); renderDistance = 1250.0f; facadeStep = 2; }
+            if (IsKeyPressed(KEY_SEVEN)) { graphicsPreset = GraphicsPreset::High; applyGraphicsPreset(); renderDistance = 1800.0f; facadeStep = 1; }
+            if (IsKeyPressed(KEY_EIGHT)) { graphicsPreset = GraphicsPreset::Ultra; applyGraphicsPreset(); renderDistance = 2600.0f; facadeStep = 1; }
+        }
+        const float dt = GetFrameTime();
+        worldTime += dt;
+        if (IsKeyPressed(KEY_N) && !settingsOpen && !phoneRequested) { nightMode=!nightMode; simulatedHour=nightMode?22.0:12.0; }
+        simulatedHour=std::fmod(simulatedHour+dt/60.0,24.0);
+        environment.set_clock(172,simulatedHour);
+        if (!trafficEventActive && !trafficEventComplete && worldTime > 35.0f) trafficEventActive = true;
+        if (trafficEventActive) trafficEventClock += dt;
+        if (trafficEventActive && IsKeyPressed(KEY_E) && !driving && !phoneRequested && !settingsOpen) {
+            const float ex=camera.position.x-trafficEventPosition.x;
+            const float ez=camera.position.z-trafficEventPosition.z;
+            if (ex*ex+ez*ez < 2025.0f) { trafficEventActive=false; trafficEventComplete=true; }
+        }
+        if (IsKeyPressed(KEY_F1)) { settingsOpen = !settingsOpen; if (settingsOpen) EnableCursor(); else if (!driving && !phoneRequested && !cutsceneActive) DisableCursor(); }
+        if (IsKeyPressed(KEY_F2)) { cutsceneActive = !cutsceneActive; cutsceneTime = 0.0f; if (cutsceneActive) { settingsOpen=false; phoneRequested=false; EnableCursor(); } else if (!driving) DisableCursor(); }
+        if (IsKeyPressed(KEY_P)) { phoneRequested = !phoneRequested; if (phoneRequested) EnableCursor(); else if (!driving && !settingsOpen) DisableCursor(); }
+        if (IsKeyPressed(KEY_ESCAPE)) { if (phoneRequested) phoneRequested = false; else if (settingsOpen) settingsOpen = false; EnableCursor(); }
+        phoneAnim += ((phoneRequested ? 1.0f : 0.0f) - phoneAnim) * std::min(1.0f, dt * 10.5f);
+        if (phoneRequested) {
+            if (IsKeyPressed(KEY_ONE)) phoneApp=0; if (IsKeyPressed(KEY_TWO)) phoneApp=1;
+            if (IsKeyPressed(KEY_THREE)) phoneApp=2; if (IsKeyPressed(KEY_FOUR)) phoneApp=3;
+            if (IsKeyPressed(KEY_FIVE)) phoneApp=4; if (IsKeyPressed(KEY_SIX)) phoneApp=5;
+            if (IsKeyPressed(KEY_SEVEN)) phoneApp=6;
+        }
+        if (settingsOpen) {
+            if (IsKeyPressed(KEY_LEFT)) renderDistance = std::max(500.0f, renderDistance-250.0f);
+            if (IsKeyPressed(KEY_RIGHT)) renderDistance = std::min(4000.0f, renderDistance+250.0f);
+            if (IsKeyPressed(KEY_UP)) camera.fovy = std::max(55.0f, camera.fovy-2.0f);
+            if (IsKeyPressed(KEY_DOWN)) camera.fovy = std::min(90.0f, camera.fovy+2.0f);
+            if (IsKeyPressed(KEY_C)) cinematicBars = !cinematicBars;
+            if (IsKeyPressed(KEY_V)) showFps = !showFps;
+            if (IsKeyPressed(KEY_B)) cameraShake = !cameraShake;
+            if (IsKeyPressed(KEY_MINUS)) exposure = std::max(-0.5f, exposure-0.05f);
+            if (IsKeyPressed(KEY_EQUAL)) exposure = std::min(0.5f, exposure+0.05f);
+        }
+        if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving) DisableCursor();
+        if (IsKeyPressed(KEY_F)) {
+            driving = !driving;
+            if (driving) EnableCursor();
+            else DisableCursor();
+        }
+        collisionCooldown = std::max(0.0f, collisionCooldown - dt);
+        alarmTimer = std::max(0.0f, alarmTimer - dt);
+        if (alarmTimer <= 0.0f) vehicleAlarmActive = false;
+        if (!driving && parkedCarAvailable) {
+            const float dx = camera.position.x - parkedCarPosition.x;
+            const float dz = camera.position.z - parkedCarPosition.z;
+            if (dx*dx + dz*dz < 100.0f && IsKeyPressed(KEY_E)) {
+                // A single fictional game action; no lock bypass or real vehicle-theft procedure.
+                parkedCarAvailable = false;
+                vehicleAcquired = true;
+                vehicleAlarmActive = true;
+                alarmTimer = 18.0f;
+                vehicleMessage = "Fahrzeug uebernommen - Alarm ausgeloest!";
+                carPosition = parkedCarPosition;
+                carHeading = 0.0f;
+                carSpeed = 0.0f;
+                driving = true;
+                EnableCursor();
+            }
+        }
+        if (!cutsceneActive && driving && !settingsOpen && !phoneRequested) {
+            const float throttle = IsKeyDown(KEY_W) ? 1.0f : 0.0f;
+            const float brake = IsKeyDown(KEY_S) ? 1.0f : 0.0f;
+            const float steer = (IsKeyDown(KEY_D) ? 1.0f : 0.0f) - (IsKeyDown(KEY_A) ? 1.0f : 0.0f);
+            const float engineFactor = static_cast<float>(carDamage.engine_output());
+            carSpeed += (throttle * 26.0f * engineFactor - brake * 38.0f - (throttle == 0.0f && brake == 0.0f ? 5.0f : 0.0f)) * dt;
+            carSpeed = std::clamp(carSpeed, -12.0f, 42.0f);
+            carHeading += steer * (0.75f + std::abs(carSpeed) * 0.025f) * static_cast<float>(carDamage.steering_response()) * dt;
+            const Vector3 oldPosition = carPosition;
+            carPosition.x += std::sin(carHeading) * carSpeed * dt;
+            carPosition.z += std::cos(carHeading) * carSpeed * dt;
+            // Broad-phase building collision for the prototype. Impact values are game abstractions.
+            for (const auto& b : buildings) {
+                const float dx = std::abs(carPosition.x - b.p.x);
+                const float dz = std::abs(carPosition.z - b.p.z);
+                if (dx < b.size.x * 0.5f + 2.2f && dz < b.size.z * 0.5f + 4.0f && b.p.y > 2.0f) {
+                    const float impact = std::clamp(std::abs(carSpeed) / 42.0f, 0.08f, 0.85f);
+                    if (collisionCooldown <= 0.0f) {
+                        const VehicleZone impactZone = (std::abs(carSpeed) < 1.0f) ? VehicleZone::Front :
+                            (carSpeed > 0.0f ? VehicleZone::Front : VehicleZone::Rear);
+                        carDamage.apply_impact(impactZone, impact, static_cast<std::uint32_t>(worldTime * 1000.0f));
+                        carDamage.add_dirt(impact * 0.12);
+                        collisionCooldown = 0.9f;
+                    }
+                    carPosition = oldPosition;
+                    carSpeed *= -0.18f;
+                    break;
+                }
+            }
+            camera.target = {carPosition.x, carPosition.y + 1.0f, carPosition.z};
+            camera.position = {carPosition.x - std::sin(carHeading) * 16.0f, carPosition.y + 8.0f, carPosition.z - std::cos(carHeading) * 16.0f};
+            if (cameraShake) camera.position.y += std::abs(std::sin(worldTime*13.0f))*0.10f*std::min(1.0f,std::abs(carSpeed)/20.0f);
+            camera.up = {0,1,0};
+        } else if (!cutsceneActive && !driving && !settingsOpen && !phoneRequested) {
+            UpdateCamera(&camera, CAMERA_FIRST_PERSON);
+        }
+        if (cutsceneActive) {
+            cutsceneTime += dt;
+            const Vector3 cameraPath[4] = {{-420.0f,95.0f,-520.0f},{-180.0f,72.0f,-300.0f},{180.0f,58.0f,-40.0f},{420.0f,82.0f,260.0f}};
+            const Vector3 targetPath[4] = {{-70.0f,95.0f,180.0f},{-20.0f,110.0f,210.0f},{80.0f,125.0f,220.0f},{160.0f,105.0f,250.0f}};
+            const float progress = std::clamp(cutsceneTime/24.0f,0.0f,1.0f);
+            const float scaled = progress*3.0f;
+            const int segment = std::min(2,(int)scaled);
+            const float local = Smooth01(scaled-(float)segment);
+            camera.position = Vector3Lerp(cameraPath[segment],cameraPath[segment+1],local);
+            camera.target = Vector3Lerp(targetPath[segment],targetPath[segment+1],local);
+            camera.up = {0,1,0};
+            camera.fovy = 58.0f;
+            if (cutsceneTime >= 24.0f) { cutsceneActive=false; camera.fovy=68.0f; if (!driving) DisableCursor(); }
+        }
+        environment.update(dt);
+        wind.update(dt);
+        const auto env = environment.sample();
+
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_ONE)) { weather.type=Weather::Clear; weather.cloud_cover=0.05; weather.precipitation=0; weather.fog=0; environment.set_weather_target(weather,8); }
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_TWO)) { weather.type=Weather::Rain; weather.cloud_cover=0.9; weather.precipitation=0.75; weather.fog=0.12; environment.set_weather_target(weather,8); }
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_THREE)) { weather.type=Weather::Snow; weather.cloud_cover=0.85; weather.precipitation=0.65; weather.fog=0.18; weather.temperature_c=-2; environment.set_weather_target(weather,8); }
+        if (!phoneRequested && !settingsOpen && IsKeyPressed(KEY_FOUR)) { weather.type=Weather::Fog; weather.cloud_cover=0.8; weather.precipitation=0; weather.fog=0.75; environment.set_weather_target(weather,8); }
+
+        const float daylight = (float)env.daylight;
+        Color sky = MixColor(Color{8,12,30,255}, Color{105,170,220,255}, daylight);
+        const float sunWarmth = std::clamp(1.0f - std::abs((float)env.local_hour - 17.5f) / 3.0f, 0.0f, 1.0f);
+        sky = MixColor(sky, Color{226,151,105,255}, sunWarmth * (float)daylight * 0.28f);
+        sky = ColorBrightness(sky, exposure);
+        if (env.cloud_cover > 0.6) sky = MixColor(sky, Color{90,99,112,255}, (float)env.cloud_cover*0.55f);
+        BeginDrawing();
+        ClearBackground(sky);
+        BeginMode3D(camera);
+            // Main river and banks.
+            DrawCubeV({0,-1,0},{2400,2,170},{37,103,145,255});
+            DrawCubeV({0,-2,100},{2400,2,35},{104,112,98,255});
+            DrawCubeV({0,-2,-100},{2400,2,35},{104,112,98,255});
+            // Asphalt base gives streets a continuous surface between intersections.
+            DrawCubeV({0,-0.28f,0},{3900,0.35f,3900},Color{70,73,75,255});
+            // Roads, avenues and blocks. Local prototype streams a dense central slice.
+            for (int i=-1800;i<=1800;i+=300) {
+                DrawCubeV({(float)i,0,0},{30,0.25f,2300},{48,51,55,255});
+                DrawCubeV({0,0,(float)i},{2300,0.25f,30},{48,51,55,255});
+                for (int lane=-1;lane<=1;++lane) {
+                    DrawLine3D({(float)i+lane*4,0.2f,-1100},{(float)i+lane*4,0.2f,1100},{180,175,145,255});
+                    DrawLine3D({-1100,0.2f,(float)i+lane*4},{1100,0.2f,(float)i+lane*4},{180,175,145,255});
+                }
+                // Dashed lane separators and crosswalks add readable street detail.
+                for (int p=-1050;p<1050;p+=42) {
+                    DrawCubeV({(float)i,0.12f,(float)p},{0.45f,0.035f,18.0f},Color{215,211,190,255});
+                    DrawCubeV({(float)p,0.12f,(float)i},{18.0f,0.035f,0.45f},Color{215,211,190,255});
+                }
+                for (int side : {-1,1}) {
+                    DrawCubeV({(float)i+side*22.0f,0.12f,0},{0.8f,0.06f,2200.0f},Color{110,113,111,255});
+                }
+            }
+            for (const auto& b: buildings) {
+                const float bx = b.p.x - camera.position.x;
+                const float bz = b.p.z - camera.position.z;
+                if (bx*bx + bz*bz > renderDistance*renderDistance) continue;
+                DrawCubeV(b.p,b.size,b.color);
+                DrawCubeWiresV(b.p,b.size,Color{45,48,54,255});
+                // Repeated facade windows: varied lit interiors make the skyline less uniform.
+                const int floors = std::max(1, (int)(b.size.y / 10.0f));
+                const int bays = std::max(2, (int)(b.size.x / 7.0f));
+                for (int floor=0; floor<floors; ++floor) {
+                    const float wy = b.p.y - b.size.y*0.5f + 5.0f + floor*10.0f;
+                    for (int bay=0; bay<bays; bay+=facadeStep) {
+                        const float wx = b.p.x - b.size.x*0.5f + 4.0f + bay*6.0f;
+                        const bool lit = ((floor*13 + bay*7 + (int)b.p.x) % 9) == 0;
+                        const Color glass = lit ? Color{220,190,128,255} : Color{61,105,129,255};
+                        DrawCubeV({wx,wy,b.p.z+b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
+                        DrawCubeV({wx,wy,b.p.z-b.size.z*0.501f},{2.5f,3.8f,0.18f},glass);
+                    }
+                }
+                for (int floor=0; floor<floors; ++floor) {
+                    const float wy = b.p.y - b.size.y*0.5f + 5.0f + floor*10.0f;
+                    const int sideBays = std::max(2,(int)(b.size.z/7.0f));
+                    for (int bay=0; bay<sideBays; bay+=facadeStep) {
+                        const float wz=b.p.z-b.size.z*0.5f+4.0f+bay*6.0f;
+                        DrawCubeV({b.p.x+b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
+                        DrawCubeV({b.p.x-b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
+                    }
+                }
+            }
+            // Building details: parapets, rooftop plant rooms, shopfront glazing and balcony bands.
+            for (const auto& b: buildings) {
+                const float bx = b.p.x - camera.position.x;
+                const float bz = b.p.z - camera.position.z;
+                if (bx*bx + bz*bz > renderDistance*renderDistance) continue;
+                const float top=b.p.y+b.size.y*0.5f;
+                const std::uint32_t hash=CityHash((int)b.p.x,(int)b.p.z,11);
+                DrawCubeV({b.p.x,top+0.65f,b.p.z},{b.size.x+0.7f,1.3f,b.size.z+0.7f},Color{75,79,84,255});
+                if (b.size.y>48.0f && (hash%3u)!=0u) {
+                    const float roofH=2.0f+static_cast<float>((hash>>5)%5u);
+                    DrawCubeV({b.p.x,top+1.3f+roofH*0.5f,b.p.z},{b.size.x*0.28f,roofH,b.size.z*0.32f},Color{91,96,101,255});
+                    DrawCubeV({b.p.x+b.size.x*0.23f,top+1.8f,b.p.z-b.size.z*0.18f},{2.0f,2.4f,2.0f},Color{65,71,77,255});
+                }
+                // Shop-like street frontage on low-rise blocks, with recessed door and canopy.
+                if (b.size.y<75.0f) {
+                    const float frontZ=b.p.z+b.size.z*0.5f+0.12f;
+                    DrawCubeV({b.p.x,b.p.y-b.size.y*0.5f+3.1f,frontZ},{b.size.x*0.72f,4.4f,0.12f},Color{38,75,91,255});
+                    DrawCubeV({b.p.x,b.p.y-b.size.y*0.5f+5.7f,frontZ+0.32f},{b.size.x*0.82f,0.24f,0.8f},Color{74,81,87,255});
+                    DrawCubeV({b.p.x-b.size.x*0.29f,b.p.y-b.size.y*0.5f+2.4f,frontZ+0.2f},{0.75f,4.8f,0.35f},Color{82,66,52,255});
+                }
+                // Occasional balcony slabs on residential-looking facades.
+                if (b.size.y>35.0f && (hash%4u)==0u) {
+                    const int floors=std::min(8,std::max(2,(int)(b.size.y/16.0f)));
+                    for(int floor=1;floor<floors;++floor) {
+                        const float y=b.p.y-b.size.y*0.5f+floor*15.0f;
+                        DrawCubeV({b.p.x,y,b.p.z+b.size.z*0.5f+0.85f},{b.size.x*0.68f,0.22f,1.5f},Color{105,108,109,255});
+                        DrawCubeV({b.p.x,y+0.55f,b.p.z+b.size.z*0.5f+1.48f},{b.size.x*0.68f,0.85f,0.10f},Color{66,75,81,255});
+                    }
+                }
+            }
+
+            // Public transport stop, timetable panel and street furniture landmark.
+            DrawCubeV({-62.0f,1.65f,45.0f},{9.0f,0.18f,2.8f},Color{65,72,78,255});
+            DrawCubeV({-62.0f,3.15f,46.2f},{9.0f,2.8f,0.12f},Color{94,139,157,150});
+            DrawCubeV({-66.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
+            DrawCubeV({-58.0f,3.1f,45.0f},{0.12f,2.8f,2.6f},Color{75,82,88,255});
+            DrawCubeV({-68.0f,2.4f,43.2f},{0.18f,4.8f,0.18f},Color{55,60,64,255});
+            DrawCubeV({-68.0f,4.9f,43.2f},{1.25f,0.8f,0.18f},Color{35,101,139,255});
+            DrawCubeV({-62.0f,0.95f,48.4f},{7.8f,0.25f,0.35f},Color{44,48,53,255});
+
+            // Traffic-light heads at the main junction. Signals cycle slowly for visual life.
+            const int signalPhase=static_cast<int>(worldTime/7.0f)%3;
+            for (int side : {-1,1}) {
+                const float sx=side*18.0f;
+                DrawCylinder({sx,3.6f,-18.0f},0.12f,0.12f,7.2f,8,Color{47,51,55,255});
+                DrawCubeV({sx,7.0f,-18.0f},{0.55f,1.55f,0.48f},Color{31,34,37,255});
+                DrawSphere({sx,7.48f,-18.0f},0.16f,(signalPhase==0)?Color{235,65,52,255}:Color{75,35,32,255});
+                DrawSphere({sx,7.0f,-18.0f},0.16f,(signalPhase==1)?Color{240,177,49,255}:Color{75,62,34,255});
+                DrawSphere({sx,6.52f,-18.0f},0.16f,(signalPhase==2)?Color{65,207,112,255}:Color{32,68,46,255});
+            }
+
+            // Street furniture and trees: procedural props animate subtly with wind.
+            for (int i=-8;i<=8;++i) {
+                const float z=(float)i*145.0f;
+                DrawCylinder({-28.0f,5.0f,z},0.22f,0.22f,10.0f,8,Color{55,57,58,255});
+                DrawCubeV({-28.0f,10.0f,z},{1.4f,0.35f,0.7f},Color{190,184,145,255});
+                const float nightFactor=1.0f-daylight;
+                DrawSphere({-28.0f,10.2f,z},0.45f,MixColor(Color{255,224,155,255},Color{255,239,190,255},nightFactor));
+                if (nightFactor>0.12f) {
+                    DrawSphere({-28.0f,9.9f,z},1.25f,Fade(Color{255,205,125,255},nightFactor*0.16f));
+                    DrawCubeV({-28.0f,0.025f,z+8.0f},{4.8f,0.035f,15.0f},Fade(Color{255,205,135,255},nightFactor*0.09f));
+                }
+                const float sway=std::sin(worldTime*1.7f+i)*0.35f*(float)wind.sample(28.0, 8.0).vegetation_sway;
+                DrawCylinder({28.0f,3.0f,z},0.55f,0.38f,6.0f,7,Color{91,72,55,255});
+                DrawSphere({28.0f+sway,8.0f,z},3.0f,Color{55,105,68,255});
+                DrawSphere({29.0f+sway,9.3f,z+1.0f},2.1f,Color{65,119,73,255});
+            }
+            // Lightweight animated pedestrian silhouettes on the sidewalks.
+            for(int person=0;person<8;++person) {
+                const float phase=worldTime*(0.55f+(person%3)*0.12f)+person*1.7f;
+                const float px=-42.0f+(person%2)*84.0f;
+                const float pz=std::fmod(person*83.0f+phase*5.0f+2200.0f,440.0f)-220.0f;
+                const float stride=std::sin(phase*3.0f)*0.34f;
+                const Color outfit=(person%3==0)?Color{57,75,105,255}:((person%3==1)?Color{105,73,55,255}:Color{65,83,72,255});
+                DrawCubeV({px,2.25f,pz},{0.72f,1.05f,0.42f},outfit);
+                DrawSphere({px,3.05f,pz},0.25f,Color{190,155,128,255});
+                DrawCylinderEx({px-0.18f,1.95f,pz},{px-0.18f+stride,1.05f,pz},0.12f,0.085f,7,Color{35,39,47,255});
+                DrawCylinderEx({px+0.18f,1.95f,pz},{px+0.18f-stride,1.05f,pz},0.12f,0.085f,7,Color{35,39,47,255});
+                DrawCylinderEx({px-0.42f,2.65f,pz},{px-0.48f+stride*0.45f,1.95f,pz},0.09f,0.07f,7,outfit);
+                DrawCylinderEx({px+0.42f,2.65f,pz},{px+0.48f-stride*0.45f,1.95f,pz},0.09f,0.07f,7,outfit);
+            }
+            // Simple ambient traffic loop on the avenue. Vehicles are visual traffic proxies.
+            for(int traffic=0;traffic<5;++traffic) {
+                const float tz=std::fmod(worldTime*18.0f+traffic*155.0f+2200.0f,4400.0f)-2200.0f;
+                const float tx=(traffic%2==0)?-155.0f:155.0f;
+                const Color paint=(traffic%3==0)?Color{125,48,42,255}:((traffic%3==1)?Color{185,185,178,255}:Color{48,68,88,255});
+                DrawCubeV({tx,0.82f,tz},{3.5f,1.15f,6.2f},paint);
+                DrawCubeV({tx,1.55f,tz-0.2f},{2.8f,0.65f,2.8f},Color{68,103,124,220});
+                for(int side : {-1,1}) for(int axle : {-1,1})
+                    DrawCylinderEx({tx+side*1.78f,0.48f,tz+axle*1.9f},{tx+side*2.02f,0.48f,tz+axle*1.9f},0.38f,0.38f,10,Color{24,25,27,255});
+                const float nightFactor=1.0f-daylight;
+                const Color headLamp=Fade(Color{255,239,190,255},nightFactor*0.95f);
+                const Color tailLamp=Fade(Color{255,48,35,255},0.30f+nightFactor*0.70f);
+                DrawCubeV({tx-1.05f,0.86f,tz+3.12f},{0.62f,0.22f,0.12f},headLamp);
+                DrawCubeV({tx+1.05f,0.86f,tz+3.12f},{0.62f,0.22f,0.12f},headLamp);
+                DrawCubeV({tx-1.05f,0.86f,tz-3.12f},{0.62f,0.22f,0.12f},tailLamp);
+                DrawCubeV({tx+1.05f,0.86f,tz-3.12f},{0.62f,0.22f,0.12f},tailLamp);
+                if(nightFactor>0.15f) {
+                    DrawCubeV({tx,0.035f,tz+12.0f},{5.4f,0.025f,18.0f},Fade(Color{255,224,170,255},nightFactor*0.10f));
+                    DrawSphere({tx-1.05f,0.86f,tz+3.12f},0.58f,Fade(Color{255,228,175,255},nightFactor*0.12f));
+                    DrawSphere({tx+1.05f,0.86f,tz+3.12f},0.58f,Fade(Color{255,228,175,255},nightFactor*0.12f));
+                }
+            }
+            // A staged, non-graphic roadside incident: one stopped car, hazard flashers and a safe NPC nearby.
+            if (trafficEventActive || trafficEventComplete) {
+                const float blink=(std::fmod(worldTime*2.2f,1.0f)<0.5f)?1.0f:0.18f;
+                const Color hazard=Fade(Color{255,170,48,255},blink);
+                DrawCubeV({trafficEventPosition.x,0.82f,trafficEventPosition.z},{3.6f,1.2f,6.4f},Color{76,82,91,255});
+                DrawCubeV({trafficEventPosition.x,1.48f,trafficEventPosition.z-0.2f},{2.8f,0.62f,2.7f},Color{78,112,130,220});
+                for(int side : {-1,1}) {
+                    DrawCubeV({trafficEventPosition.x+side*1.2f,0.95f,trafficEventPosition.z+3.22f},{0.48f,0.22f,0.10f},hazard);
+                    DrawCubeV({trafficEventPosition.x+side*1.2f,0.95f,trafficEventPosition.z-3.22f},{0.48f,0.22f,0.10f},hazard);
+                }
+                DrawCylinder({trafficEventPosition.x+5.0f,0.55f,trafficEventPosition.z+4.0f},0.28f,0.04f,1.1f,6,Color{238,116,43,255});
+                DrawSphere({trafficEventPosition.x+6.0f,3.0f,trafficEventPosition.z+5.0f},0.25f,Color{190,155,128,255});
+                DrawCubeV({trafficEventPosition.x+6.0f,2.15f,trafficEventPosition.z+5.0f},{0.72f,1.05f,0.42f},Color{63,89,112,255});
+                if (trafficEventActive) DrawText("VERKEHRSVORFALL: Bereich sichern und Hilfe organisieren",32,GetScreenHeight()-126,16,ORANGE);
+            }
+            // Simple drivable sedan blockout; glass disappears when the corresponding pane breaks.
+            const float suspensionBob = driving ? std::abs(std::sin(worldTime*14.0f))*0.07f*std::min(1.0f,std::abs(carSpeed)/12.0f) : 0.0f;
+            const float carY=carPosition.y+suspensionBob;
+            DrawCubeV({carPosition.x, carY, carPosition.z}, {4.2f,1.35f,7.2f}, Color{42,54,69,255});
+            // Bumpers, grille, mirrors, wheel arches and animated wheel hubs.
+            DrawCubeV({carPosition.x,carY-0.18f,carPosition.z+3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
+            DrawCubeV({carPosition.x,carY-0.18f,carPosition.z-3.58f},{3.9f,0.32f,0.28f},Color{29,32,36,255});
+            DrawCubeV({carPosition.x,carY+0.12f,carPosition.z+3.66f},{1.45f,0.35f,0.08f},Color{28,31,34,255});
+            for (int side : {-1,1}) {
+                for (int axle : {-1,1}) {
+                    const Vector3 wheel={carPosition.x+side*2.05f,carY-0.38f,carPosition.z+axle*2.35f};
+                    const Vector3 axleStart={wheel.x-side*0.25f,wheel.y,wheel.z};
+                    const Vector3 axleEnd={wheel.x+side*0.25f,wheel.y,wheel.z};
+                    DrawCylinderEx(axleStart,axleEnd,0.68f,0.68f,18,Color{22,23,25,255});
+                    DrawCylinderEx({wheel.x+side*0.25f,wheel.y,wheel.z},{wheel.x+side*0.31f,wheel.y,wheel.z},0.36f,0.36f,16,Color{145,151,157,255});
+                    DrawSphere({wheel.x+side*0.34f,wheel.y,wheel.z},0.10f,Color{195,198,200,255});
+                }
+                DrawCubeV({carPosition.x+side*2.0f,carY+0.58f,carPosition.z+0.2f},{0.42f,0.22f,0.48f},Color{38,43,48,255});
+            }
+            const float lampPulse=0.82f+0.18f*std::sin(worldTime*2.0f);
+            DrawCubeV({carPosition.x-1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
+            DrawCubeV({carPosition.x+1.25f,carY+0.05f,carPosition.z+3.64f},{0.72f,0.28f,0.08f},Color{(unsigned char)(240*lampPulse),235,205,255});
+            DrawCubeV({carPosition.x, carY+0.92f, carPosition.z-0.15f}, {3.35f,1.05f,3.55f}, Color{54,68,82,255});
+            if (!carDamage.state().glass[0].broken)
+                DrawCubeV({carPosition.x, carY+1.0f, carPosition.z+1.72f}, {2.75f,0.78f,0.08f}, Color{105,155,177,190});
+            if (!carDamage.state().glass[2].broken)
+                DrawCubeV({carPosition.x-1.72f, carY+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
+            if (!carDamage.state().glass[3].broken)
+                DrawCubeV({carPosition.x+1.72f, carPosition.y+0.95f, carPosition.z-0.15f}, {0.06f,0.72f,1.25f}, Color{105,155,177,190});
+            // Damage visualization: dented bumpers/panels, paint scrapes, cracked glass and engine smoke.
+            const auto& damage=carDamage.state();
+            const float frontDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::Front)].deformation;
+            const float rearDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::Rear)].deformation;
+            const float leftDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::LeftSide)].deformation;
+            const float rightDent=(float)damage.zones[static_cast<std::size_t>(VehicleZone::RightSide)].deformation;
+            if(frontDent>0.015f) {
+                DrawCubeV({carPosition.x,carY-0.30f,carPosition.z+3.42f},{3.5f,0.42f+frontDent*0.22f,0.24f+frontDent*0.35f},Color{39,42,46,255});
+                DrawCubeV({carPosition.x-1.0f,carY+0.12f,carPosition.z+3.67f},{0.72f,0.25f,0.09f},Color{75,78,81,255});
+            }
+            if(rearDent>0.015f)
+                DrawCubeV({carPosition.x,carY-0.28f,carPosition.z-3.48f},{3.45f,0.38f+rearDent*0.25f,0.25f+rearDent*0.28f},Color{43,45,48,255});
+            if(leftDent>0.015f)
+                DrawCubeV({carPosition.x-2.04f+leftDent*0.20f,carY+0.05f,carPosition.z},{0.22f+leftDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
+            if(rightDent>0.015f)
+                DrawCubeV({carPosition.x+2.04f-rightDent*0.20f,carY+0.05f,carPosition.z},{0.22f+rightDent*0.25f,0.75f,2.4f},Color{54,57,61,255});
+            const float scratches=(float)damage.zones[0].paint_damage;
+            for(int mark=0;mark<(int)(scratches*12.0f);++mark) {
+                const float offset=(mark%4)*0.38f-0.57f;
+                DrawLine3D({carPosition.x+offset,carY+0.42f+mark*0.025f,carPosition.z+3.70f},
+                           {carPosition.x+offset+0.22f,carY+0.36f+mark*0.025f,carPosition.z+3.705f},Color{190,185,173,255});
+            }
+            if(!damage.glass[0].broken && damage.glass[0].integrity<0.98) {
+                const Vector3 glassCenter={carPosition.x,carY+1.0f,carPosition.z+1.77f};
+                for(int ray=0;ray<8;++ray) {
+                    const float a=ray*0.785398f;
+                    DrawLine3D(glassCenter,{glassCenter.x+std::cos(a)*1.25f,glassCenter.y+std::sin(a)*0.34f,glassCenter.z+0.01f},Color{205,220,225,220});
+                }
+                DrawSphere(glassCenter,0.045f,Color{220,230,232,230});
+            }
+            if(damage.engine_health<0.72) {
+                for(int puff=0;puff<5;++puff) {
+                    const float phase=worldTime*1.8f+puff*1.3f;
+                    const float rise=std::fmod(phase,2.8f);
+                    DrawSphere({carPosition.x+std::sin(phase)*0.22f,carY+1.5f+rise,carPosition.z+2.7f},0.18f+rise*0.09f,Fade(LIGHTGRAY,0.42f-rise*0.10f));
+                }
+            }
+            // Dirt accumulates as a translucent-looking dark lower trim band.
+            if(damage.dirt_amount>0.02)
+                DrawCubeV({carPosition.x,carY-0.48f,carPosition.z},{4.18f,0.18f,6.9f},Color{72,65,54,255});
+            // Subtle atmospheric horizon haze as layered distant skyline silhouettes.
+            for (int layer=0;layer<3;++layer) {
+                const float z=680.0f+layer*115.0f;
+                for (int i=0;i<32;++i) {
+                    const float x=-1450.0f+i*92.0f;
+                    const float h=35.0f+((i*37+layer*19)%95);
+                    DrawCubeV({x,h*0.5f,z},{55.0f,h,48.0f},MixColor(Color{71,83,98,255},sky,0.45f+layer*0.12f));
+                }
+            }
+            // Landmark tower cluster.
+            for (int i=0;i<9;++i) {
+                float x=-180.0f+i*45.0f;
+                float h=180.0f+float((i*47)%130);
+                DrawCubeV({x,h*0.5f,220},{28,h,28},{91,105,126,255});
+                DrawCubeWiresV({x,h*0.5f,220},{28,h,28},{48,55,66,255});
+            }
+            // Simple rain/snow particles as an initial visible weather pass.
+            if (env.rain_intensity>0.02 || env.snow_intensity>0.02) {
+                for (int i=0;i<260;++i) {
+                    float x=std::fmod(i*37.7f+worldTime*17.0f,500.0f)-250.0f;
+                    float z=std::fmod(i*19.3f+worldTime*31.0f,500.0f)-250.0f;
+                    float y=std::fmod(i*11.1f-worldTime*(env.snow_intensity>0.02?12.0f:90.0f),180.0f);
+                    if (y<0) y+=180.0f;
+                    if (env.snow_intensity>0.02) DrawSphere({x,y,z},0.7f,WHITE);
+                    else DrawLine3D({x,y,z},{x-1.0f,y-5.0f,z},Color{190,210,230,180});
+                }
+            }
+            DrawGrid(100,20.0f);
+        EndMode3D();
+        DrawRectangle(18,18,390,116,Color{0,0,0,155});
+        DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
+        const char* qualityName = graphicsPreset==GraphicsPreset::Low ? "LOW" :
+            (graphicsPreset==GraphicsPreset::Medium ? "MEDIUM" :
+            (graphicsPreset==GraphicsPreset::High ? "HIGH" : "ULTRA"));
+        DrawText(TextFormat("Grafik: %s | Sichtweite: %.1f km", qualityName, renderDistance/1000.0f),32,174,14,SKYBLUE);
+        DrawText(TextFormat("Zeit: %02d:%02d | Tag %d", (int)env.local_hour,(int)((env.local_hour-(int)env.local_hour)*60),env.day_of_year),32,60,17,LIGHTGRAY);
+        DrawText(TextFormat("Wind: %.1f m/s | Wolken: %.0f%%",env.wind_mps,env.cloud_cover*100),32,84,17,LIGHTGRAY);
+        if (driving) {
+            DrawText(TextFormat("FAHRZEUG | Tempo: %.0f km/h", std::abs(carSpeed) * 3.6f), 32, 112, 15, SKYBLUE);
+            DrawText(TextFormat("Motor %.0f%% | Reifen %.0f%% | Treffer %u", carDamage.state().engine_health*100.0, carDamage.state().tire_health*100.0, carDamage.state().collision_count), 32, 134, 14, LIGHTGRAY);
+            DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
+        } else {
+            DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | N Nacht/Tag | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
+            DrawText("Grafik: 5 Niedrig  6 Mittel  7 Hoch  8 Ultra",32,194,14,SKYBLUE);
+        }
+        if (trafficEventActive) {
+            DrawRectangle(18,GetScreenHeight()-116,610,38,Color{0,0,0,165});
+            DrawText("MISSION: Ruhig bleiben - zum markierten Vorfall gehen und E druecken",28,GetScreenHeight()-105,13,RAYWHITE);
+        } else if (trafficEventComplete) {
+            DrawText("MISSION ERLEDIGT: Vorfall gemeldet - danke fuer deine Hilfe!",32,GetScreenHeight()-126,16,GREEN);
+        }
+        if (vehicleAcquired) {
+            DrawRectangle(18, GetScreenHeight()-76, 520, 48, Color{0,0,0,165});
+            DrawText(vehicleMessage.c_str(), 30, GetScreenHeight()-62, 16, RAYWHITE);
+            if (vehicleAlarmActive) DrawText("FAHRZEUGALARM - fiktive Spielwelt", 30, GetScreenHeight()-94, 15, ORANGE);
+        } else if (parkedCarAvailable) {
+            const float dx = camera.position.x - parkedCarPosition.x;
+            const float dz = camera.position.z - parkedCarPosition.z;
+            if (!driving && dx*dx + dz*dz < 100.0f)
+                DrawText("E: Geparktes Fahrzeug uebernehmen (Spielaktion)", 32, GetScreenHeight()-42, 16, SKYBLUE);
+        }
+        DrawRectangle(18, GetScreenHeight()-34, 250, 18, Color{0,0,0,115});
+        DrawText("EARLY VISUAL PASS - PROTOTYP", 28, GetScreenHeight()-32, 12, LIGHTGRAY);
+        if (cinematicBars) { DrawRectangle(0,0,GetScreenWidth(),22,Color{0,0,0,150}); DrawRectangle(0,GetScreenHeight()-22,GetScreenWidth(),22,Color{0,0,0,150}); }
+        if (showFps && !cutsceneActive) DrawFPS(GetScreenWidth()-90,20);
+        if (cutsceneActive) {
+            const float fadeIn = Smooth01(cutsceneTime/1.2f);
+            const float fadeOut = Smooth01((24.0f-cutsceneTime)/1.4f);
+            const float alpha = std::min(fadeIn,fadeOut);
+            DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Fade(BLACK,0.10f*alpha));
+            DrawRectangle(0,GetScreenHeight()-150,GetScreenWidth(),150,Fade(BLACK,0.38f*alpha));
+            DrawText("FRANKFURT",54,GetScreenHeight()-112,34,Fade(RAYWHITE,alpha));
+            DrawText("Eine Stadt. Tausend Geschichten.",58,GetScreenHeight()-66,18,Fade(SKYBLUE,alpha));
+            DrawText("F2  CUTSCENE BEENDEN",GetScreenWidth()-245,GetScreenHeight()-52,12,Fade(LIGHTGRAY,alpha));
+        }
+        // Settings panel: live controls for the currently implemented prototype options.
+        if (settingsOpen) {
+            const int pw=510, ph=440, px=(GetScreenWidth()-pw)/2, py=(GetScreenHeight()-ph)/2;
+            DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Color{0,0,0,105});
+            DrawRectangleRounded({(float)px,(float)py,(float)pw,(float)ph},0.055f,12,Color{13,22,34,245});
+            DrawRectangle(px,py,pw,5,Color{65,174,225,255});
+            DrawText("EINSTELLUNGEN",px+28,py+24,28,RAYWHITE);
+            DrawText("GRAFIK & ANZEIGE",px+28,py+72,16,SKYBLUE);
+            DrawText(TextFormat("Qualitaet: %s   (5-8 zum Wechseln)",qualityName),px+28,py+108,17,LIGHTGRAY);
+            DrawText(TextFormat("Sichtweite: %.0f m   (Pfeil links/rechts)",renderDistance),px+28,py+144,17,LIGHTGRAY);
+            DrawText(TextFormat("Kamerawinkel: %.0f Grad   (Pfeil hoch/runter)",camera.fovy),px+28,py+180,17,LIGHTGRAY);
+            DrawText(TextFormat("Kinobalken: %s   (C)",cinematicBars?"AN":"AUS"),px+28,py+216,17,LIGHTGRAY);
+            DrawText(TextFormat("FPS-Anzeige: %s   (V)",showFps?"AN":"AUS"),px+28,py+252,17,LIGHTGRAY);
+            DrawText(TextFormat("Kamerawackeln: %s   (B)",cameraShake?"AN":"AUS"),px+28,py+288,17,LIGHTGRAY);
+            DrawText(TextFormat("Belichtung: %+.2f   (- / +)",exposure),px+28,py+324,17,LIGHTGRAY);
+            DrawText("F2: Filmische Frankfurt-Cutscene starten",px+28,py+360,15,SKYBLUE);
+            DrawText("ESC: Schliessen",px+28,py+ph-48,16,SKYBLUE);
+            DrawText("Hinweis: HDR, Bloom und Raytracing sind noch nicht aktiv.",px+28,py+ph-78,12,GRAY);
+        }
+        // Animated in-world smartphone: eased slide, scale-up and app launcher.
+        if (phoneAnim > 0.01f) {
+            const float w=300.0f, h=560.0f, slide=1.0f-phoneAnim;
+            const float x=GetScreenWidth()-w-36.0f+slide*360.0f;
+            const float y=(GetScreenHeight()-h)*0.5f+(1.0f-phoneAnim)*65.0f;
+            DrawRectangleRounded({x-5,y-5,w+10,h+10},0.085f,18,Color{3,5,8,255});
+            DrawRectangleRounded({x,y,w,h},0.075f,18,Color{19,24,32,255});
+            DrawRectangleRounded({x+8,y+8,w-16,h-16},0.06f,16,Color{12,19,29,255});
+            DrawRectangleRounded({x+111,y+12,78,7},0.5f,8,Color{70,78,88,255});
+            DrawText("09:41", (int)x+22,(int)y+28,17,RAYWHITE);
+            DrawText("5G  100%",(int)x+218,(int)y+29,13,LIGHTGRAY);
+            DrawText("FRANKFURT", (int)x+22,(int)y+72,23,RAYWHITE);
+            DrawText("Donnerstag  |  Dein Alltag", (int)x+22,(int)y+101,12,SKYBLUE);
+            const char* apps[7]={"KARTE","VERKEHR","TICKETS","BANK","NEWS","MUSIK","EINST."};
+            const Color appColors[7]={{52,130,191,255},{40,155,126,255},{194,133,48,255},{63,100,170,255},{154,83,83,255},{117,83,164,255},{85,96,108,255}};
+            for(int a=0;a<7;++a) {
+                const int col=a%3, row=a/3;
+                const float ax=x+22+col*88.0f, ay=y+145+row*94.0f;
+                DrawRectangleRounded({ax,ay,70,65},0.18f,8,appColors[a]);
+                DrawText(TextFormat("%d",a+1),(int)ax+27,(int)ay+10,23,RAYWHITE);
+                DrawText(apps[a],(int)ax+2,(int)ay+70,10,LIGHTGRAY);
+            }
+            DrawLine((int)x+20,(int)y+445,(int)x+280,(int)y+445,Color{65,78,91,255});
+            const char* appDetails[7]={"Stadtkarte | Zeil | Main | Sachsenhausen","U-Bahn | S-Bahn | Bus | Abfahrten","RMV-Verbindungen | Fahrkarten | Favoriten","Kontostand | Umsaetze | Karten","Lokale Meldungen | Wetter | Stadtleben","Playlist | Radio | Lautstaerke","Grafik | Audio | Steuerung"};
+            DrawText(appDetails[phoneApp],(int)x+18,(int)y+462,10,LIGHTGRAY);
+            DrawText("P oder ESC: Handy schliessen",(int)x+20,(int)y+520,10,SKYBLUE);
+        }
+        EndDrawing();
+    }
+    CloseWindow();
+    return 0;
+}
