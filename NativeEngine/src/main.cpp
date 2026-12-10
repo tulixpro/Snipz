@@ -96,12 +96,21 @@ int main() {
     Model coastalPalmModel = {0};
     Model waterfrontHotelModel = {0};
     Model coastalSpeedboatModel = {0};
-    const bool coastalPalmLoaded = FileExists("assets/models/coastal_palm.gltf");
-    const bool waterfrontHotelLoaded = FileExists("assets/models/waterfront_hotel.gltf");
-    const bool coastalSpeedboatLoaded = FileExists("assets/models/coastal_speedboat.gltf");
-    if (coastalPalmLoaded) coastalPalmModel = LoadModel("assets/models/coastal_palm.gltf");
-    if (waterfrontHotelLoaded) waterfrontHotelModel = LoadModel("assets/models/waterfront_hotel.gltf");
-    if (coastalSpeedboatLoaded) coastalSpeedboatModel = LoadModel("assets/models/coastal_speedboat.gltf");
+    bool coastalPalmLoaded = false;
+    bool waterfrontHotelLoaded = false;
+    bool coastalSpeedboatLoaded = false;
+    if (FileExists("assets/models/coastal_palm.gltf")) {
+        coastalPalmModel = LoadModel("assets/models/coastal_palm.gltf");
+        coastalPalmLoaded = coastalPalmModel.meshCount > 0;
+    }
+    if (FileExists("assets/models/waterfront_hotel.gltf")) {
+        waterfrontHotelModel = LoadModel("assets/models/waterfront_hotel.gltf");
+        waterfrontHotelLoaded = waterfrontHotelModel.meshCount > 0;
+    }
+    if (FileExists("assets/models/coastal_speedboat.gltf")) {
+        coastalSpeedboatModel = LoadModel("assets/models/coastal_speedboat.gltf");
+        coastalSpeedboatLoaded = coastalSpeedboatModel.meshCount > 0;
+    }
 
     // Loading screen: staged initialization of the first procedural city slice.
     const char* stages[] = {"Initialisiere Grafik...", "Erzeuge Strassennetz...",
