@@ -197,8 +197,8 @@ int main() {
             if (IsKeyPressed(KEY_EIGHT)) { graphicsPreset = GraphicsPreset::Ultra; applyGraphicsPreset(); renderDistance = 2600.0f; facadeStep = 1; }
         }
         const float dt = GetFrameTime();
-        if (!driving && !phoneRequested && !settingsOpen && !cutsceneActive) {
-            const float jx=camera.position.x-118.0f, jz=camera.position.z-350.0f;
+        if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && !cutsceneActive) {
+            const float jx=camera.position.x-270.0f, jz=camera.position.z-290.0f;
             if (IsKeyPressed(KEY_J) && jx*jx+jz*jz<3600.0f && !jobApplicationSubmitted) {
                 jobFormOpen=true; jobFormField=0; EnableCursor();
             }
@@ -225,7 +225,7 @@ int main() {
         worldTime += dt;
         if (!trafficEventActive && !trafficEventComplete && worldTime > 35.0f) trafficEventActive = true;
         if (trafficEventActive) trafficEventClock += dt;
-        if (trafficEventActive && IsKeyPressed(KEY_E) && !driving && !phoneRequested && !settingsOpen) {
+        if (trafficEventActive && IsKeyPressed(KEY_E) && !driving && !phoneRequested && !settingsOpen && !jobFormOpen) {
             const float ex=camera.position.x-trafficEventPosition.x;
             const float ez=camera.position.z-trafficEventPosition.z;
             if (ex*ex+ez*ez < 260.0f) { trafficEventActive=false; trafficEventComplete=true; }
@@ -254,7 +254,7 @@ int main() {
             if (IsKeyPressed(KEY_EQUAL)) exposure = std::min(0.5f, exposure+0.05f);
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving) DisableCursor();
-        if (!driving && !settingsOpen && !phoneRequested) {
+        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
             const bool insideBay = camera.position.x > -1880.0f && camera.position.x < -1360.0f &&
                                    camera.position.z > -1580.0f && camera.position.z < 1780.0f;
             playerSwimming = insideBay;
@@ -282,7 +282,7 @@ int main() {
                 }
             }
         }
-        if (!driving && !phoneRequested && !settingsOpen && IsKeyPressed(KEY_H)) {
+        if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && IsKeyPressed(KEY_H)) {
             const float bx=camera.position.x-footballPosition.x, bz=camera.position.z-footballPosition.z;
             if (bx*bx+bz*bz<100.0f) {
                 const Vector3 forward=Vector3Normalize(Vector3Subtract(camera.target,camera.position));
@@ -290,11 +290,11 @@ int main() {
                 footballPosition.y=1.0f;
             }
         }
-        if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && IsKeyPressed(KEY_E)) {
-            const float jx=camera.position.x-118.0f, jz=camera.position.z-350.0f;
+        if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && !jobFormOpen && IsKeyPressed(KEY_E)) {
+            const float jx=camera.position.x-270.0f, jz=camera.position.z-290.0f;
             if(jx*jx+jz*jz<3600.0f && !jobApplicationSubmitted) { jobFormOpen=true; jobFormField=0; EnableCursor(); }
         }
-        if (!driving && !phoneRequested && !settingsOpen && IsKeyPressed(KEY_E)) {
+        if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && IsKeyPressed(KEY_E)) {
             const float sx=camera.position.x-105.0f, sz=camera.position.z-325.0f;
             const float px=camera.position.x-packagePosition.x, pz=camera.position.z-packagePosition.z;
             const float rx=camera.position.x-carPosition.x, rz=camera.position.z-(carPosition.z-4.0f);
@@ -370,7 +370,7 @@ int main() {
             camera.fovy = 72.0f;
             if (cameraShake) camera.position.y += std::abs(std::sin(worldTime*13.0f))*0.025f*std::min(1.0f,std::abs(carSpeed)/20.0f);
             camera.up = {0,1,0};
-        } else if (!cutsceneActive && !driving && !settingsOpen && !phoneRequested) {
+        } else if (!cutsceneActive && !driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
             UpdateCamera(&camera, CAMERA_FIRST_PERSON);
         }
         if (cutsceneActive) {
@@ -388,7 +388,7 @@ int main() {
             if (cutsceneTime >= 24.0f) { cutsceneActive=false; camera.fovy=68.0f; if (!driving) DisableCursor(); }
         }
         footprintCooldown=std::max(0.0f,footprintCooldown-dt);
-        if (!driving && !phoneRequested && !settingsOpen && !playerSwimming) {
+        if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && !playerSwimming) {
             const Vector3 footPos={camera.position.x,0.035f,camera.position.z};
             const bool onSand=footPos.x>-1650.0f && footPos.x<-430.0f && footPos.z>-1450.0f && footPos.z<1680.0f;
             const float dx=footPos.x-lastFootprintPosition.x, dz=footPos.z-lastFootprintPosition.z;
@@ -795,14 +795,14 @@ int main() {
             if (!droppedLitter.empty()) DrawText(TextFormat("Herumliegender Abfall: %d", (int)droppedLitter.size()),32,272,12,ORANGE);
             DrawText("Grafik: 5 Niedrig  6 Mittel  7 Hoch  8 Ultra",32,194,14,SKYBLUE);
         }
-        if (!driving && !settingsOpen && !phoneRequested) {
+        if (!driving && !settingsOpen && !phoneRequested && !jobFormOpen) {
             DrawRectangle(18,GetScreenHeight()-188,720,25,Color{0,0,0,125});
             DrawText(shopMessage.c_str(),28,GetScreenHeight()-183,12,Color{255,220,150,255});
             DrawRectangle(18,GetScreenHeight()-156,610,25,Color{0,0,0,125});
             DrawText(litterMessage.c_str(),28,GetScreenHeight()-151,12,Color{210,220,210,255});
         }
         if (!jobApplicationSubmitted && !driving && !jobFormOpen) {
-            const float jx=camera.position.x-118.0f, jz=camera.position.z-350.0f;
+            const float jx=camera.position.x-270.0f, jz=camera.position.z-290.0f;
             if(jx*jx+jz*jz<3600.0f) DrawText("J oder E: JOB-BEWERBUNG AUSFUELLEN",32,GetScreenHeight()-220,16,Color{255,224,153,255});
         }
         if(jobApplicationSubmitted) DrawText(jobFormMessage.c_str(),32,GetScreenHeight()-220,15,GREEN);
