@@ -178,3 +178,12 @@ Keine Waffen-Kauf-, Waffeninventar- oder Waffenhandhabungsfunktion für dieses P
 Das Projekt erhält eine dedizierte Startkarte unter `/Game/Maps/FL_Main`. Ein kleines Python-Bootstrap-Skript erzeugt sie beim ersten Editorstart und lädt sie bei späteren Starts, ohne sie erneut zu überschreiben. Die Road-Geometrie des Greybox-Generators wurde korrigiert; ein PlayerStart ist vorgesehen. Das bleibt eine grobe Blockout-Karte.
 
 Die Story-/Handy-Konzeption ist in `FRANKFURT_LIFE_STORY_AND_PHONE.md` dokumentiert. Das Bug-/Testprotokoll steht in `FRANKFURT_LIFE_BUG_TESTPLAN.md`. Missionen und Smartphone-Apps sind Designspezifikationen, noch keine fertigen Gameplay-Blueprints.
+
+
+## 17. Erweiterte Starter-Stadt und strukturierte Gameplay-Daten
+
+Der Greybox-Generator ergänzt jetzt einen Hauptbahnhof-Blockout mit sechs Bahnsteigen, einen Busbahnhof mit zehn Bussteigen, Einzelhandels-Gebäudeschalen, Parkhäuser, Parkbuchten, Fahrradspur-Markierungen und Stadtteil-Marker (Innenstadt, Bankenviertel, Hauptbahnhof, Sachsenhausen, Osthafen, Messe). Das sind einfache Primitive, keine fertigen Modelle oder funktionierenden Verkehrsnetze.
+
+`Content/Data/FrankfurtLife_GameplayConfig.json` enthält strukturierte Prototyp-Daten: Spielwährung und Transaktionsarten, Smartphone-App-Aufteilung, ÖPNV-Zustände, NPC-Rollen, fiktive Stadtereignisse, 15 Missions-IDs und Fahrzeug-Kategorien mit dem Ziel von 100 unterschiedlichen Modellen. Die JSON-Datei ist noch nicht mit einem Runtime-System verbunden.
+
+Nächste echte Implementierungsschritte: JSON als Unreal Data Asset/Data Table verfügbar machen, UI-Widgets für Smartphone/Ticketkauf, SaveGame für Geld/Missionen, NPC- und Transit-Blueprints, anschließend Play-in-Editor- und Performance-Tests. Der Generator erzeugt weiterhin nur eine editierbare Greybox.
