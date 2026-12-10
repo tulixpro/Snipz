@@ -310,6 +310,76 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         DrawCubeV({330.0f,2.2f,472.0f},{4.0f,1.6f,0.14f},Color{59,102,115,255});
         DrawCubeV({330.0f,2.2f,471.9f},{2.8f,0.12f,0.03f},Color{233,224,201,255});
     }
+    // Municipal employment office with public entrance and a visible application counter.
+    if(visible(118.0f,350.0f,65.0f)) {
+        DrawCubeV({118.0f,2.1f,350.0f},{20.0f,4.2f,13.0f},Color{211,211,196,255});
+        DrawCubeV({118.0f,4.35f,350.0f},{21.0f,0.22f,14.0f},Color{52,83,91,255});
+        DrawCubeV({118.0f,2.25f,343.35f},{5.0f,2.6f,0.12f},Color{88,148,160,190});
+        DrawCubeV({118.0f,1.05f,343.2f},{2.1f,0.15f,0.1f},Color{49,57,60,255});
+        DrawCubeV({118.0f,3.8f,343.1f},{9.0f,0.38f,0.14f},Color{52,115,91,255});
+        DrawCubeV({118.0f,3.82f,343.0f},{7.4f,0.08f,0.04f},Color{239,233,211,255});
+        DrawCubeV({106.0f,1.0f,358.0f},{5.0f,0.18f,2.5f},Color{115,91,67,255});
+        DrawCubeV({106.0f,1.5f,358.0f},{0.12f,0.85f,2.2f},Color{77,83,81,255});
+        DrawCubeV({106.0f,1.0f,356.6f},{0.15f,1.0f,0.15f},Color{73,78,76,255});
+        DrawCubeV({106.0f,1.0f,359.4f},{0.15f,1.0f,0.15f},Color{73,78,76,255});
+        // Queue posts and a notice board outside the entrance.
+        for(int q=0;q<3;++q) {
+            DrawCylinder({128.0f+q*2.0f,0.55f,360.0f},0.12f,0.12f,1.1f,8,Color{72,79,80,255});
+            DrawSphere({128.0f+q*2.0f,1.12f,360.0f},0.12f,Color{205,179,112,255});
+        }
+        DrawCubeV({132.0f,1.6f,345.0f},{0.18f,3.2f,0.18f},Color{65,73,74,255});
+        DrawCubeV({132.0f,2.4f,345.0f},{3.6f,1.6f,0.15f},Color{69,105,117,255});
+        DrawCubeV({132.0f,2.4f,344.9f},{2.8f,0.1f,0.03f},Color{236,226,204,255});
+    }
+    // Demonstration safety presence: calm uniformed city officers and a marked patrol car.
+    if(visible(365.0f,520.0f,105.0f)) {
+        for(int officer=0;officer<4;++officer) {
+            const float x=337.0f+officer*17.0f;
+            const float z=545.0f+(officer%2)*12.0f;
+            DrawCylinder({x,0.92f,z},0.43f,0.36f,1.5f,8,Color{42,65,91,255});
+            DrawSphere({x,1.95f,z},0.34f,Color{194,160,130,255});
+            DrawCylinder({x,2.22f,z},0.36f,0.34f,0.16f,10,Color{38,59,84,255});
+            DrawCubeV({x,1.12f,z-0.39f},{0.22f,0.3f,0.06f},Color{207,190,126,255});
+        }
+        // Clearly marked, stationary patrol vehicle with non-flashing blue roof beacons.
+        const float cx=390.0f, cz=495.0f;
+        DrawCubeV({cx,0.85f,cz},{8.0f,1.15f,15.0f},Color{220,224,220,255});
+        DrawCubeV({cx,1.65f,cz-0.7f},{6.6f,0.85f,7.2f},Color{47,67,88,255});
+        DrawCubeV({cx,1.0f,cz+4.0f},{8.1f,0.38f,3.0f},Color{36,71,112,255});
+        DrawCubeV({cx,2.18f,cz-0.6f},{3.1f,0.18f,0.6f},Color{43,109,187,255});
+        DrawSphere({cx-1.0f,2.22f,cz-0.6f},0.28f,Color{55,132,220,255});
+        DrawSphere({cx+1.0f,2.22f,cz-0.6f},0.28f,Color{55,132,220,255});
+        for(int side=-1;side<=1;side+=2) for(int axle=-1;axle<=1;axle+=2)
+            DrawCylinderEx({cx+side*4.0f,0.52f,cz+axle*4.6f},{cx+side*4.0f,0.52f,cz+axle*4.6f+0.12f},0.72f,0.72f,12,Color{28,31,34,255});
+    }
+    // Controlled emergency-access lane: retractable bollards and a staffed checkpoint.
+    if(visible(355.0f,455.0f,55.0f)) {
+        DrawCubeV({355.0f,0.04f,455.0f},{26.0f,0.08f,18.0f},Color{86,89,85,255});
+        for(int b=0;b<5;++b) {
+            const float x=337.0f+b*9.0f;
+            DrawCylinder({x,0.82f,455.0f},0.34f,0.34f,1.64f,12,Color{72,78,79,255});
+            for(int stripe=0;stripe<4;++stripe)
+                DrawCylinder({x,0.3f+stripe*0.34f,455.0f},0.345f,0.345f,0.12f,12,(stripe%2)?Color{219,218,204,255}:Color{48,54,56,255});
+        }
+        DrawCubeV({355.0f,1.8f,443.0f},{8.0f,2.2f,0.16f},Color{51,84,94,255});
+        DrawCubeV({355.0f,2.2f,442.88f},{5.6f,0.12f,0.04f},Color{237,225,199,255});
+        DrawCubeV({355.0f,0.95f,468.0f},{6.0f,1.9f,12.0f},Color{213,218,211,255});
+        DrawCubeV({355.0f,2.0f,468.0f},{6.2f,0.22f,12.2f},Color{47,66,83,255});
+        DrawCubeV({355.0f,2.3f,463.0f},{0.12f,0.4f,0.12f},Color{54,59,61,255});
+    }
+    // Small urban texture pass: utility cabinets, benches, litter bins and bicycle stands.
+    for(int detail=0;detail<8;++detail) {
+        const float z=110.0f+detail*42.0f;
+        if(!visible(205.0f,z,18.0f)) continue;
+        DrawCubeV({205.0f,0.82f,z},{1.25f,1.64f,0.9f},Color{88,105,108,255});
+        DrawCubeV({204.98f,1.2f,z-0.47f},{0.86f,0.62f,0.035f},Color{54,65,69,255});
+        DrawCubeV({215.0f,0.62f,z+8.0f},{1.1f,1.24f,1.0f},Color{62,83,72,255});
+        DrawCubeV({225.0f,0.55f,z+8.0f},{3.0f,0.14f,0.9f},Color{122,91,64,255});
+        for(int rack=0;rack<2;++rack) {
+            DrawCylinderEx({232.0f+rack*2.0f,0.1f,z+6.0f},{232.0f+rack*2.0f,1.0f,z+6.0f},0.06f,0.06f,8,Color{80,89,91,255});
+            DrawCylinderEx({232.0f+rack*2.0f,1.0f,z+6.0f},{234.0f+rack*2.0f,1.0f,z+6.0f},0.06f,0.06f,8,Color{80,89,91,255});
+        }
+    }
     // Animated speedboat in the bay, purely decorative in this map slice.
     const float boatZ=-520.0f+std::fmod(time*19.0f,1900.0f);
     const float boatX=-1430.0f+std::sin(time*0.22f)*35.0f;
