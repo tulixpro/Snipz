@@ -135,6 +135,54 @@ def make_map():
     for i, (x,y) in enumerate([(-90000,0),(90000,0),(0,-90000),(0,90000)]):
         road("Highway_Ramp_%02d" % i,x,y,9000,9000,28)
 
+
+    # Transit hub: Hauptbahnhof-style station blockout, platforms and tracks.
+    # Greybox only; real rail meshes, signals, timetable AI and train assets come later.
+    building("Hauptbahnhof_Concourse", -92000, -25000, 26000, 10500, 2400)
+    for i in range(6):
+        x = -110000 + i * 6200
+        cube("Rail_Platform_%02d" % i, x, -39000, 35, 54, 310, 0.7)
+        cube("Rail_Track_Bed_%02d" % i, x + 2800, -39000, 12, 12, 360, 0.25)
+        cube("Platform_Canopy_%02d" % i, x, -39000, 520, 48, 260, 0.12)
+        cube("Platform_Sign_%02d" % i, x, -38700, 330, 2.2, 0.5, 5.5)
+
+    # Central bus terminal with bays and waiting shelter blocks.
+    building("ZOB_Terminal_Hall", -62000, -52000, 15500, 7800, 900)
+    for i in range(10):
+        x = -70000 + i * 1800
+        cube("Bus_Bay_%02d" % i, x, -61000, 12, 12, 460, 0.2)
+        cube("Bus_Shelter_Roof_%02d" % i, x, -60300, 330, 14, 7, 0.12)
+        cube("Bus_Stop_Pole_%02d" % i, x-600, -61000, 160, 0.12, 0.12, 3.2)
+
+    # Mixed-use retail streets: shop shells with visible entrance markers.
+    for i in range(8):
+        x = -48000 + i * 11500
+        building("Retail_Block_%02d" % i, x, 36000, 8200, 6800, 1250+(i%3)*250)
+        cube("Shop_Entrance_%02d" % i, x, 32500, 115, 2.2, 0.5, 2.3)
+        cube("Shop_Sign_%02d" % i, x, 32500, 410, 3.8, 0.35, 0.55)
+
+    # Parking areas and bicycle infrastructure.
+    for i in range(4):
+        x = 42000 + i * 17000
+        building("Parking_Garage_%02d" % i, x, -42000, 10500, 8500, 1700)
+        cube("Bike_Lane_NS_%02d" % i, x+6500, 0, 9, 2.8, 3300, 0.08)
+        for j in range(12):
+            cube("Parking_Bay_%02d_%02d" % (i,j),
+                 x-4200+(j%4)*2200, -45500+(j//4)*1700,
+                 10, 18, 7, 0.06)
+
+    # Named district markers make the greybox easier to navigate in the editor.
+    district_markers = [
+        ("Innenstadt", 0, 0), ("Bankenviertel", -18000, -18000),
+        ("Hauptbahnhof", -92000, -25000), ("Sachsenhausen", 0, 70000),
+        ("Osthafen", 122000, -112000), ("Messe", -105000, 80000)
+    ]
+    for name, x, y in district_markers:
+        marker = unreal.EditorLevelLibrary.spawn_actor_from_class(
+            unreal.TargetPoint, unreal.Vector(x, y, 250), unreal.Rotator(0,0,0))
+        if marker:
+            marker.set_actor_label(PREFIX + "District_" + name)
+
     sun = unreal.EditorLevelLibrary.spawn_actor_from_class(
         unreal.DirectionalLight, unreal.Vector(0,0,45000), unreal.Rotator(-45,0,0))
     if sun:
