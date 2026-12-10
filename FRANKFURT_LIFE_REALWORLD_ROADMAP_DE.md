@@ -48,3 +48,43 @@ Ampeln brauchen einen eindeutigen Zustandsautomaten (Rot → Rot/Gelb → Grün 
 6. Screenshots von Übersicht, Straßenniveau, Hafen und Innenraum dokumentieren.
 
 Ein grüner Editor-Viewport allein ist kein vollständiger Test. Dieses Repository kann den Unreal Editor nicht fernsteuern; die Tests müssen auf dem PC des Entwicklers ausgeführt werden.
+
+
+## 7. Lebendige Bevölkerung, Verkehr und Fahrzeugflotte
+
+### Menschen und NPCs
+- Eine Auswahl unterschiedlicher, wiedererkennbarer Stadtbewohner statt vieler identischer Klone: verschiedene Altersgruppen erwachsener Figuren, Frisuren, Kleidung, Berufe und Animationen.
+- Nahbereich: detaillierte, voll animierte NPCs mit Gesprächen und Interaktionen.
+- Mittel-/Fernbereich: vereinfachte Crowd-Varianten mit LOD, damit die Stadt nicht für jeden Passanten maximale Rechenleistung benötigt.
+- Tagesabläufe und Rollen: Pendler, Fahrgäste, Ladenpersonal, Lieferdienste, Bus-/Bahnpersonal und Fußgänger.
+- Crowd-Systeme und MetaHuman-Crowds sind in der Unreal-Dokumentation als experimentell beschrieben; vor einem größeren Einsatz müssen sie in UE 5.8.4 getestet werden.
+
+### Fahrzeuge — Zielbild, kein bereits vorhandener Bestand
+Ziel ist eine abwechslungsreiche Flotte mit ungefähr **100 sichtbaren Verkehrsfahrzeugen gleichzeitig** in einem passenden Testgebiet (fahrende und geparkte Fahrzeuge zusammen). Das bedeutet ausdrücklich nicht 100 vollständig einzigartige, hochdetaillierte Fahrzeugmodelle.
+
+Geplante Kategorien:
+- mehrere Pkw-Formen und Ausstattungsvarianten;
+- Elektroautos und Fahrzeuge mit Verbrennungsmotor;
+- Lieferwagen und leichte Nutzfahrzeuge;
+- Lkw und Sattelzüge;
+- unterschiedliche Stadt- und Regionalbusse;
+- Motorräder und Motorroller;
+- Einsatz-, Service- und kommunale Fahrzeuge.
+
+Für einen ersten Meilenstein reichen wenige saubere, lizenzierte Basismodelle pro Kategorie. Varianten entstehen über Lackierungen, Kennzeichen, Räder und kleine Ausstattungsunterschiede. Spielerfahrzeuge und nahe Verkehrsteilnehmer bekommen detailliertere Physik; weit entfernte Fahrzeuge werden vereinfacht simuliert oder dargestellt. Die tatsächliche Zahl muss auf der Zielhardware gemessen werden.
+
+### Bahnnetz
+- Mehrere Bahnhöfe und kleinere Haltepunkte mit Bahnsteigen, Zugängen, Anzeigen und Beleuchtung.
+- Ein klar abgegrenzter erster Streckenabschnitt mit fahrplanbasierten Zugbewegungen.
+- Später getrennte Linien für S-Bahn-/Regionalverkehr und Güterverkehr als Spielwelt-Kulisse.
+- Zuggeräusche: Rollgeräusch, Motor/Antrieb, Bremsen, Türen, Warntöne, Bahnhofsdurchsagen und Umgebungsatmosphäre. Nur selbst erstellte oder passend lizenzierte Audioaufnahmen verwenden.
+- Fahrgäste können an einem späteren Meilenstein ein- und aussteigen; das benötigt eigene Tür-, Haltepunkt- und Passagierlogik.
+
+### Audio und Stadtleben
+- Räumliche Geräusche je Zone: Innenstadt, Hafen, Park, Bahnhof, Straßenverkehr und Geschäfte.
+- Fahrzeugklang passend zu Fahrzeugtyp und Geschwindigkeit; Elektrofahrzeuge bekommen ein eigenes Klangbild.
+- Bahnhofsdurchsagen und Fahrgastgeräusche nur mit eigens erstellten oder lizenzierten Aufnahmen.
+- Geräusche dynamisch streamen und begrenzen, damit nicht alle Quellen gleichzeitig aktiv sind.
+
+### Performance-Regel
+Die Zielgröße von etwa 100 sichtbaren Fahrzeugen und vielen Passanten ist ein Entwicklungsziel, kein FPS-Versprechen. LODs, Instancing, Streaming, Spawn-Distanzen, vereinfachte Fernsimulation und Profiling sind Pflicht. Die endgültige Verkehrsdichte wird erst nach Messungen auf der Zielhardware festgelegt.
