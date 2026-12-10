@@ -116,6 +116,10 @@ int main() {
     float phoneAnim = 0.0f;
     int phoneApp = 0;
     PhoneSocialSystem socialPhone;
+    std::vector<Vector3> droppedLitter;
+    bool playerSwimming = false;
+    float swimBob = 0.0f;
+    std::string litterMessage = "G: Muell fallen lassen | E: nahe Muelleimer entsorgen";
     bool cinematicBars = true;
     bool showFps = true;
     bool cameraShake = true;
@@ -182,6 +186,34 @@ int main() {
             if (IsKeyPressed(KEY_EQUAL)) exposure = std::min(0.5f, exposure+0.05f);
         }
         if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !driving) DisableCursor();
+        if (!driving && !settingsOpen && !phoneRequested) {
+            const bool insideBay = camera.position.x > -1880.0f && camera.position.x < -1360.0f &&
+                                   camera.position.z > -1580.0f && camera.position.z < 1780.0f;
+            playerSwimming = insideBay;
+            if (playerSwimming) {
+                swimBob = std::sin(worldTime * 2.4f) * 0.12f;
+                const float dy = (1.55f + swimBob) - camera.position.y;
+                camera.position.y += dy * std::min(1.0f, dt * 5.0f);
+                camera.target.y += dy * std::min(1.0f, dt * 5.0f);
+            }
+            if (IsKeyPressed(KEY_G)) {
+                Vector3 drop = {camera.position.x, 0.18f, camera.position.z + 1.0f};
+                droppedLitter.push_back(drop);
+                if (droppedLitter.size() > 80) droppedLitter.erase(droppedLitter.begin());
+                litterMessage = "Abfall abgelegt. Suche einen Muelleimer und druecke E.";
+            }
+            if (IsKeyPressed(KEY_E) && !playerSwimming) {
+                for (std::size_t i=0; i<droppedLitter.size(); ++i) {
+                    const float dx=camera.position.x-droppedLitter[i].x;
+                    const float dz=camera.position.z-droppedLitter[i].z;
+                    if (dx*dx+dz*dz < 100.0f) {
+                        droppedLitter.erase(droppedLitter.begin()+static_cast<std::ptrdiff_t>(i));
+                        litterMessage = "Abfall ordentlich entsorgt. Danke!";
+                        break;
+                    }
+                }
+            }
+        }
         if (IsKeyPressed(KEY_F)) {
             driving = !driving;
             if (driving) EnableCursor();
@@ -543,6 +575,16 @@ int main() {
             }
             DrawGrid(100,20.0f);
             DrawCoastalCitySlice(worldTime, daylight, camera.position.x, camera.position.z, renderDistance);
+            for (int wave=0; wave<46; ++wave) {
+                const float z=-1500.0f+wave*70.0f+std::sin(worldTime*0.8f+wave)*5.0f;
+                const float x=-1850.0f+std::fmod(wave*41.0f+worldTime*9.0f,440.0f);
+                const float len=10.0f+4.0f*std::sin(worldTime+wave);
+                DrawLine3D({x,-0.86f,z},{x+len,-0.86f,z+1.6f},Fade(Color{173,222,226,255},0.22f+0.12f*daylight));
+            }
+            for (const Vector3& trash : droppedLitter) {
+                DrawCubeV(trash,{0.32f,0.28f,0.24f},Color{198,190,166,255});
+                DrawCubeV({trash.x+0.12f,trash.y+0.05f,trash.z-0.08f},{0.12f,0.12f,0.28f},Color{74,125,155,255});
+            }
         EndMode3D();
         DrawRectangle(18,18,390,116,Color{0,0,0,155});
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
@@ -558,7 +600,14 @@ int main() {
             DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
+            DrawText("G: Abfall ablegen | E: Abfall in der Naehe aufnehmen",32,232,13,Color{183,211,183,255});
+            if (playerSwimming) DrawText("IM WASSER | Schwimmen / Waten",32,252,14,Color{105,220,235,255});
+            if (!droppedLitter.empty()) DrawText(TextFormat("Herumliegender Abfall: %d", (int)droppedLitter.size()),32,272,12,ORANGE);
             DrawText("Grafik: 5 Niedrig  6 Mittel  7 Hoch  8 Ultra",32,194,14,SKYBLUE);
+        }
+        if (!driving && !settingsOpen && !phoneRequested) {
+            DrawRectangle(18,GetScreenHeight()-156,610,25,Color{0,0,0,125});
+            DrawText(litterMessage.c_str(),28,GetScreenHeight()-151,12,Color{210,220,210,255});
         }
         if (trafficEventActive) {
             DrawRectangle(18,GetScreenHeight()-116,610,38,Color{0,0,0,165});
