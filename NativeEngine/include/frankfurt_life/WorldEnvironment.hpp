@@ -62,7 +62,7 @@ public:
         hour_ = std::fmod(std::max(0.0, local_hour), 24.0);
     }
 
-    void set_weather_target(const WeatherState& target, double transition_seconds = 900.0) {
+    void set_time_scale(double game_seconds_per_real_second) {\n        time_scale_ = std::clamp(game_seconds_per_real_second, 0.0, 3600.0);\n    }\n\n    void set_weather_target(const WeatherState& target, double transition_seconds = 900.0) {
         target_ = target;
         target_.cloud_cover = clamp01(target_.cloud_cover);
         target_.precipitation = clamp01(target_.precipitation);
@@ -158,7 +158,7 @@ private:
 
     int day_{172};
     double hour_{12.0};
-    double transition_seconds_{900.0};
+    double transition_seconds_{900.0};\n    double time_scale_{60.0}; // default: one in-game minute per real second
     WeatherState current_{};
     WeatherState target_{};
     double wetness_{};
