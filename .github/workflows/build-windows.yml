@@ -1,4 +1,4 @@
-name: Build FRANKFURT LIFE (Windows) - Dev (Cockpit)
+name: Build FRANKFURT LIFE (Windows) - Coastal Details
 
 on:
   workflow_dispatch:
