@@ -16,6 +16,16 @@ using namespace frankfurt_life;
 
 static float Smooth01(float t) { t = std::clamp(t, 0.0f, 1.0f); return t*t*(3.0f-2.0f*t); }
 
+static const char* CurrencyCode(int mode) {
+    static const char* codes[] = {"EUR", "USD", "GBP", "CHF"};
+    return codes[std::clamp(mode, 0, 3)];
+}
+static double CurrencyRate(int mode) {
+    // Display-only conversion rates for the fictional game wallet; gameplay values remain in base credits.
+    static const double rates[] = {1.00, 1.08, 0.86, 0.95};
+    return rates[std::clamp(mode, 0, 3)];
+}
+
 static Color MixColor(Color a, Color b, float t) {
     t = std::clamp(t, 0.0f, 1.0f);
     return {
@@ -149,7 +159,8 @@ int main() {
     bool packagePurchased = false;
     bool carryingPackage = false;
     bool packageInTrunk = false;
-    int wallet = 2500;
+    int wallet = 2500; // Stored in base game credits; displayed in the selected currency.
+    int currencyMode = 0; // 0 EUR, 1 USD, 2 GBP, 3 CHF
     std::string shopMessage = "PIXEL PALACE: E nahe Eingang - Fernseher kaufen (650 Credits)";
     // Fictional job application paperwork; all entered data belongs to the game character.
     bool jobFormOpen = false;
@@ -197,6 +208,8 @@ int main() {
             if (IsKeyPressed(KEY_EIGHT)) { graphicsPreset = GraphicsPreset::Ultra; applyGraphicsPreset(); renderDistance = 2600.0f; facadeStep = 1; }
         }
         const float dt = GetFrameTime();
+        if (!phoneRequested && !settingsOpen && !jobFormOpen && IsKeyPressed(KEY_F9))
+            currencyMode = (currencyMode + 1) % 4;
         if (!driving && !phoneRequested && !settingsOpen && !jobFormOpen && !cutsceneActive) {
             const float jx=camera.position.x-270.0f, jz=camera.position.z-290.0f;
             if (IsKeyPressed(KEY_J) && jx*jx+jz*jz<3600.0f && !jobApplicationSubmitted) {
@@ -507,6 +520,26 @@ int main() {
                         DrawCubeV({b.p.x,y+0.55f,b.p.z+b.size.z*0.5f+1.48f},{b.size.x*0.68f,0.85f,0.10f},Color{66,75,81,255});
                     }
                 }
+                // Extra facade pass: window sills, AC units, rooftop service equipment and antennae.
+                if ((hash % 3u) == 0u) {
+                    const float frontZ = b.p.z + b.size.z * 0.5f + 0.28f;
+                    for (int bay=0; bay<std::min(5, std::max(2, (int)(b.size.x/12.0f))); ++bay) {
+                        const float wx=b.p.x-b.size.x*0.32f+bay*(b.size.x*0.16f);
+                        const float wy=b.p.y-b.size.y*0.5f+8.0f+(bay%3)*12.0f;
+                        DrawCubeV({wx,wy-2.15f,frontZ},{3.3f,0.22f,0.42f},Color{133,139,139,255});
+                        if (((hash >> (bay+4)) & 1u) != 0u) {
+                            DrawCubeV({wx+2.2f,wy-0.8f,frontZ+0.25f},{1.25f,0.95f,0.72f},Color{103,111,113,255});
+                            DrawCubeV({wx+2.2f,wy-0.8f,frontZ+0.63f},{0.82f,0.48f,0.035f},Color{53,65,72,255});
+                        }
+                    }
+                }
+                if (b.size.y > 55.0f && (hash % 5u) == 0u) {
+                    const float top=b.p.y+b.size.y*0.5f;
+                    DrawCubeV({b.p.x+b.size.x*0.24f,top+2.0f,b.p.z-b.size.z*0.18f},{5.5f,4.0f,5.0f},Color{112,119,120,255});
+                    DrawCubeV({b.p.x-b.size.x*0.22f,top+1.4f,b.p.z+b.size.z*0.18f},{3.0f,2.8f,3.0f},Color{87,98,105,255});
+                    DrawCylinderEx({b.p.x,top+1.0f,b.p.z},{b.p.x,top+9.0f,b.p.z},0.10f,0.045f,7,Color{72,80,84,255});
+                    DrawLine3D({b.p.x-2.0f,top+6.0f,b.p.z},{b.p.x+2.0f,top+6.0f,b.p.z},Color{80,87,91,255});
+                }
             }
 
             // Public transport stop, timetable panel and street furniture landmark.
@@ -790,7 +823,8 @@ int main() {
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
             DrawText("G: Abfall | E: Interaktion | H: Fussball | Spuren im Sand",32,232,13,Color{183,211,183,255});
-            DrawText(TextFormat("Credits: %d | PIXEL PALACE: Fernseher 650",wallet),32,292,13,Color{255,220,150,255});
+            DrawText(TextFormat("Geld: %.2f %s | Ladenpreis: %.2f %s",wallet*CurrencyRate(currencyMode),CurrencyCode(currencyMode),650.0*CurrencyRate(currencyMode),CurrencyCode(currencyMode)),32,292,13,Color{255,220,150,255});
+            DrawText("F9: Waehrung wechseln (EUR / USD / GBP / CHF)",32,312,12,Color{190,210,220,255});
             if (playerSwimming) DrawText("IM WASSER | Schwimmen / Waten",32,252,14,Color{105,220,235,255});
             if (!droppedLitter.empty()) DrawText(TextFormat("Herumliegender Abfall: %d", (int)droppedLitter.size()),32,272,12,ORANGE);
             DrawText("Grafik: 5 Niedrig  6 Mittel  7 Hoch  8 Ultra",32,194,14,SKYBLUE);
@@ -876,6 +910,7 @@ int main() {
             DrawText(TextFormat("Belichtung: %+.2f   (- / +)",exposure),px+28,py+324,17,LIGHTGRAY);
             DrawText("F2: Filmische Frankfurt-Cutscene starten",px+28,py+360,15,SKYBLUE);
             DrawText("ESC: Schliessen",px+28,py+ph-48,16,SKYBLUE);
+            DrawText(TextFormat("Waehrung: %s  (F9: EUR / USD / GBP / CHF)",CurrencyCode(currencyMode)),px+28,py+ph-108,14,Color{220,211,172,255});
             DrawText("Hinweis: HDR, Bloom und Raytracing sind noch nicht aktiv.",px+28,py+ph-78,12,GRAY);
         }
         // Animated in-world smartphone: eased slide, scale-up and app launcher.
