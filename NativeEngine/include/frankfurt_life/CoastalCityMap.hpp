@@ -468,8 +468,8 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
             const float rz=z+std::sin(a)*(1.0f+rock*0.48f);
             const float s=0.42f+((group+rock)%4)*0.19f;
             const Color stone=(rock%2)?Color{130,126,116,255}:Color{151,143,127,255};
-            DrawSphere({rx,0.16f*s,rz},{s*1.35f,s*0.55f,s},stone);
-            DrawSphere({rx-s*0.22f,0.34f*s,rz-s*0.18f},{s*0.55f,s*0.22f,s*0.52f},Color{169,159,139,255});
+            DrawSphere({rx,0.16f*s,rz},s,stone);
+            DrawSphere({rx-s*0.22f,0.34f*s,rz-s*0.18f},s*0.48f,Color{169,159,139,255});
         }
     }
     // Facade realism: recessed window frames, balcony rails, AC units and roof equipment.
