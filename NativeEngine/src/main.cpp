@@ -27,6 +27,27 @@ static Color MixColor(Color a, Color b, float t) {
 }
 
 struct Building { Vector3 p; Vector3 size; Color color; };
+struct SandFootprint { Vector3 p; float heading; };
+static void DrawBeachKids(float time) {
+    const Vector3 kids[2] = {{-1090.0f,0.0f,270.0f},{-1018.0f,0.0f,292.0f}};
+    const Color shirts[2] = {{74,151,204,255},{224,133,91,255}};
+    for (int i=0;i<2;++i) {
+        const float phase=time*2.8f+i*1.7f;
+        const Vector3 p=kids[i];
+        DrawSphere({p.x,p.y+1.05f,p.z},0.34f,Color{224,183,145,255});
+        DrawSphere({p.x,p.y+1.42f,p.z},0.27f,Color{91,64,43,255});
+        DrawCubeV({p.x,p.y+0.58f,p.z},{0.62f,0.72f,0.36f},shirts[i]);
+        DrawCylinderEx({p.x-0.18f,p.y+0.78f,p.z},{p.x-0.36f,p.y+0.48f+std::sin(phase)*0.12f,p.z+0.12f},0.09f,0.07f,6,Color{224,183,145,255});
+        DrawCylinderEx({p.x+0.18f,p.y+0.78f,p.z},{p.x+0.35f,p.y+0.48f+std::cos(phase)*0.12f,p.z+0.12f},0.09f,0.07f,6,Color{224,183,145,255});
+        DrawCylinderEx({p.x-0.15f,p.y+0.25f,p.z},{p.x-0.17f,p.y+0.04f,p.z+0.05f},0.10f,0.08f,6,Color{64,75,91,255});
+        DrawCylinderEx({p.x+0.15f,p.y+0.25f,p.z},{p.x+0.17f,p.y+0.04f,p.z+0.05f},0.10f,0.08f,6,Color{64,75,91,255});
+    }
+    DrawCylinder({-1055.0f,0.34f,318.0f},0.72f,0.82f,0.68f,8,Color{190,161,116,255});
+    DrawCylinder({-1055.0f,0.86f,318.0f},0.43f,0.43f,0.42f,8,Color{207,179,133,255});
+    DrawCylinder({-1080.0f,0.22f,322.0f},0.48f,0.58f,0.42f,8,Color{198,169,125,255});
+    DrawCubeV({-1055.0f,1.42f,318.0f},{0.08f,0.75f,0.08f},Color{89,78,64,255});
+    DrawTriangle3D({-1055.0f,1.78f,318.0f},{-1055.0f,1.48f,318.0f},{-1054.35f,1.62f,318.0f},Color{235,105,82,255});
+}
 static std::uint32_t CityHash(int x, int z, int seed) {
     std::uint32_t h = static_cast<std::uint32_t>(x) * 0x8da6b343u;
     h ^= static_cast<std::uint32_t>(z) * 0xd8163841u;
@@ -118,6 +139,9 @@ int main() {
     int phoneApp = 0;
     PhoneSocialSystem socialPhone;
     std::vector<Vector3> droppedLitter;
+    std::vector<SandFootprint> sandFootprints;
+    Vector3 lastFootprintPosition{0,0,0};
+    float footprintCooldown=0.0f;
     Vector3 footballPosition{-1010.0f,0.85f,210.0f};
     Vector3 packagePosition{105.0f,0.6f,325.0f};
     bool packagePurchased = false;
@@ -317,6 +341,19 @@ int main() {
             camera.up = {0,1,0};
             camera.fovy = 58.0f;
             if (cutsceneTime >= 24.0f) { cutsceneActive=false; camera.fovy=68.0f; if (!driving) DisableCursor(); }
+        }
+        footprintCooldown=std::max(0.0f,footprintCooldown-dt);
+        if (!driving && !phoneRequested && !settingsOpen && !playerSwimming) {
+            const Vector3 footPos={camera.position.x,0.035f,camera.position.z};
+            const bool onSand=footPos.x>-1650.0f && footPos.x<-430.0f && footPos.z>-1450.0f && footPos.z<1680.0f;
+            const float dx=footPos.x-lastFootprintPosition.x, dz=footPos.z-lastFootprintPosition.z;
+            if (onSand && footprintCooldown<=0.0f && dx*dx+dz*dz>0.42f) {
+                const float heading=std::atan2(camera.target.x-camera.position.x,camera.target.z-camera.position.z);
+                sandFootprints.push_back({footPos,heading});
+                if (sandFootprints.size()>180) sandFootprints.erase(sandFootprints.begin(),sandFootprints.begin()+2);
+                lastFootprintPosition=footPos;
+                footprintCooldown=0.22f;
+            }
         }
         const float seasonPhase=std::fmod(worldTime,260.0f);
         if (seasonPhase>220.0f && seasonPhase<221.0f) {
@@ -613,6 +650,17 @@ int main() {
             DrawGrid(100,20.0f);
             DrawCoastalCitySlice(worldTime, daylight, camera.position.x, camera.position.z, renderDistance);
             DrawWorldExpansion(worldTime,camera.position.x,camera.position.z,renderDistance,env.snow_intensity>0.08);
+            DrawBeachKids(worldTime);
+            for (std::size_t i=0;i<sandFootprints.size();++i) {
+                const auto& fp=sandFootprints[i];
+                const float side=(i%2==0)?-0.16f:0.16f;
+                const float fx=fp.p.x+std::cos(fp.heading)*side;
+                const float fz=fp.p.z-std::sin(fp.heading)*side;
+                const float toeX=fx+std::sin(fp.heading)*0.12f;
+                const float toeZ=fz+std::cos(fp.heading)*0.12f;
+                DrawCubeV({fx,0.012f,fz},{0.13f,0.018f,0.24f},Color{177,154,119,255});
+                DrawCubeV({toeX,0.012f,toeZ},{0.12f,0.018f,0.12f},Color{177,154,119,255});
+            }
             DrawFootball(footballPosition);
             if(packagePurchased && !packageInTrunk) {
                 const Vector3 boxPos=carryingPackage?Vector3{camera.position.x,camera.position.y-0.7f,camera.position.z+1.0f}:packagePosition;
@@ -652,7 +700,7 @@ int main() {
             DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
-            DrawText("G: Abfall ablegen | E: Abfall aufnehmen | H: Fussball kicken",32,232,13,Color{183,211,183,255});
+            DrawText("G: Abfall | E: Interaktion | H: Fussball | Spuren im Sand",32,232,13,Color{183,211,183,255});
             DrawText(TextFormat("Credits: %d | PIXEL PALACE: Fernseher 650",wallet),32,292,13,Color{255,220,150,255});
             if (playerSwimming) DrawText("IM WASSER | Schwimmen / Waten",32,252,14,Color{105,220,235,255});
             if (!droppedLitter.empty()) DrawText(TextFormat("Herumliegender Abfall: %d", (int)droppedLitter.size()),32,272,12,ORANGE);
