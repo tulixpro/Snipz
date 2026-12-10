@@ -1,9 +1,9 @@
-# FRANKFURT LIFE — Story, Missionen und Smartphone-Konzept
+# FRANKFURT LIFE — Story, Smartphone und Personalisierung
 
-**Status:** Designkonzept für den Prototyp. Diese Inhalte sind noch keine implementierten oder getesteten Spielsysteme.
+**Status:** Designkonzept für den Prototyp. Die beschriebenen Funktionen sind noch nicht als fertige Runtime-Systeme implementiert oder in Unreal getestet.
 
 ## Grundidee
-Der Spieler kommt nach Frankfurt, beginnt mit wenig Geld und baut sich ein eigenständiges Leben auf. Die Geschichte verbindet Alltag, Freundschaften, Arbeit, Mobilität und Entscheidungen mit der Zukunft eines alten Hafen- und Bahnviertels.
+Der Spieler kommt in eine Frankfurt-inspirierte Stadt, beginnt mit wenig Geld und baut sich ein eigenes Leben auf. Die Geschichte verbindet Alltag, Freundschaften, Arbeit, Mobilität, Fahrzeuge und Entscheidungen über die Zukunft eines alten Hafen- und Bahnviertels.
 
 ## Hauptfiguren
 - **Mika:** neue Person in der Stadt, Spielerfigur; Name und Aussehen später anpassbar.
@@ -13,53 +13,89 @@ Der Spieler kommt nach Frankfurt, beginnt mit wenig Geld und baut sich ein eigen
 - **Herr Yilmaz:** Kioskbetreiber und Kontaktpunkt für lokale Geschichten.
 
 ## Kapitel 1 — Ankommen
-1. **Ein neuer Morgen:** Start am Bahnhof, Orientierung und Karten-Einführung.
-2. **Das richtige Ticket:** Mit der Ingame-App eine Busfahrt planen und ein Ticket mit Spielgeld kaufen.
-3. **Zu spät:** Ein NPC verpasst den Bus; die Spielfigur hilft bei einer alternativen Verbindung.
-4. **Der erste Arbeitstag:** Einen legalen Aushilfsjob in einem Laden oder einer Werkstatt beginnen.
+1. Ein neuer Morgen — Start am Bahnhof und Karten-Einführung.
+2. Das richtige Ticket — Busfahrt planen und digitales Ticket mit Spielgeld kaufen.
+3. Zu spät — einem NPC nach einem verpassten Bus helfen.
+4. Der erste Arbeitstag — legalen Aushilfsjob beginnen.
 
 ## Kapitel 2 — Das Viertel
-5. **Kleine Wege:** Pakete zwischen Kiosk, Werkstatt und Hafen liefern.
-6. **Parkplatz gesucht:** Einen freien Parkplatz finden, Parkdauer wählen und Gebühr bezahlen.
-7. **Offene Türen:** Einen Laden betreten, mit Personal sprechen und einkaufen.
-8. **Nachbarschaftsabend:** Mit NPCs sprechen und ein Stadtteilfest vorbereiten.
+5. Kleine Wege — Pakete zwischen Kiosk, Werkstatt und Hafen liefern.
+6. Parkplatz gesucht — freien Parkplatz finden und bezahlen.
+7. Offene Türen — Laden betreten und einkaufen.
+8. Nachbarschaftsabend — Stadtteilfest vorbereiten.
 
 ## Kapitel 3 — Veränderungen am Hafen
-9. **Neue Pläne:** Hinweise zur Zukunft des Hafenviertels sammeln.
-10. **Der verpasste Anschluss:** Eine Zugverspätung verändert den Tagesplan; Fahrgäste reagieren unterschiedlich.
-11. **Stromausfall:** Bei einem fiktiven technischen Zwischenfall Bereiche absichern und Einsatzkräfte lotsen.
-12. **Eine Entscheidung:** Zwischen zwei legalen Zukunftsplänen für das Viertel wählen.
+9. Neue Pläne — Hinweise zur Zukunft des Hafenviertels sammeln.
+10. Der verpasste Anschluss — Zugverspätung verändert den Tagesplan.
+11. Stromausfall — Bereiche absichern und Einsatzkräfte lotsen.
+12. Eine Entscheidung — zwischen zwei legalen Zukunftsplänen wählen.
 
 ## Kapitel 4 — Eine Stadt für alle
-13. **Der große Tag:** Ein Stadtteil-Event mit Bussen, Bahn, Ständen und Besuchern organisieren.
-14. **Letzte Verbindung:** Fahrgäste sicher zu ihren Haltestellen bringen.
-15. **Frankfurt lebt:** Abschluss mit Konsequenzen, die sich je nach Entscheidungen verändern.
+13. Der große Tag — Stadtteil-Event organisieren.
+14. Letzte Verbindung — Fahrgäste sicher zu Haltestellen bringen.
+15. Frankfurt lebt — Abschluss mit Konsequenzen aus den Entscheidungen.
 
-## Missionsdaten
-Jede Mission sollte später als Data Asset oder Data Table mit ID, Titel, Beschreibung, Startbedingung, Zielen, beteiligten NPCs/Orten, Dialog-/Cutscene-Referenz, Spielgeld-Belohnung, Erfolg-/Abbruchbedingungen und gespeichertem Fortschritt angelegt werden. Für den ersten spielbaren Build reichen Missionen 1 bis 4.
-
-## Ingame-Smartphone
-Das Smartphone ist ein Spielmenü, keine Verbindung zu realen Zahlungsdiensten.
+## Smartphone — Funktionsumfang
 
 ### Apps
-1. **Karte:** Position, Ziele, Haltestellen, Bahnhöfe, Parkplätze und Missionsmarker.
+1. **Karte:** Spielerposition, Missionen, Läden, Autohaus, Parkplätze, Haltestellen, Bahnhöfe, Einsatz- und Straßensperrungsmarker; Filter und Routenplanung.
 2. **ÖPNV:** Linien, Abfahrten, Umstiege, Verspätungen und Alternativen.
 3. **Tickets:** fiktive Tickettypen, Kauf mit Spielgeld, digitales Ticket und Gültigkeit.
-4. **Bank:** Kontostand, Einnahmen, Ausgaben und Transaktionsverlauf; keine echten Konten.
+4. **Bank:** Kontostand, Einnahmen, Ausgaben und Transaktionsverlauf.
 5. **Jobs:** legale Tätigkeiten, Schichten, Aufgaben und Bezahlung.
 6. **Nachrichten:** Story-Dialoge, NPC-Nachrichten und Missionshinweise.
-7. **Fahrzeug:** eigenes Fahrzeug, Zustand, Parkposition und Werkstatttermine.
-8. **Einstellungen:** Audio, Untertitel, Grafik und Steuerung.
+7. **Fahrzeug:** eigene Fahrzeuge, Zustand, Parkposition, Wartung und aktives Fahrzeug.
+8. **Autohaus:** Fahrzeugkatalog nach Klassen, technische Spieldaten, Preis, Kaufbestätigung und Übergabe in die eigene Garage.
+9. **Personalisieren:** Hintergrundbild, Handyhüllenfarbe, Sperrbildschirm-Uhr, Benachrichtigungston, App-Layout und App-Symbole.
+10. **Stadtmeldung:** Verkehrsstörungen, Straßensperrungen sowie Statusmeldungen von Feuerwehr und Rettungsdienst.
+11. **Einstellungen:** Audio, Untertitel, Grafik, Steuerung und Barrierefreiheit.
 
-## NPC-Verhalten
-NPCs haben Rollen und Tagespläne: Pendler, Schüler, Ladenpersonal, Lieferdienste, Bus-/Bahnpersonal, Anwohner und Besucher. Sie reagieren auf Fahrplanänderungen, Regen, Verkehr, Einsatzfahrzeuge und andere fiktive Ereignisse. Reaktionen bleiben nicht-grafisch und situationsbezogen.
+### Handy-Personalisierung
+- Hintergrundbilder: Skyline bei Sonnenuntergang, Nacht-Skyline, Mainufer, Hafen und Standardmotiv.
+- Gehäuse-/Hüllenfarben und mehrere App-Symbolstile.
+- Kompaktes oder großes App-Raster.
+- Unterschiedliche Sperrbildschirm-Uhren und Benachrichtigungstöne.
+- Vorschau vor dem Übernehmen; Einstellungen pro Spielstand speichern.
+- Zusätzliche kosmetische Designs können über Missionen oder Spielgeld freigeschaltet werden.
+
+### Fahrzeugkauf
+- Fiktive Autohäuser und Gebrauchtwagenzentrum auf der Karte.
+- Katalog mit mindestens 100 unterschiedlichen Modellen als langfristiges Ziel, gruppiert nach Fahrzeugklasse.
+- Kauf ausschließlich mit Spielgeld: Kontostand prüfen, Kauf bestätigen, Betrag abbuchen, Fahrzeug in Garage/Inventar eintragen und Bankhistorie aktualisieren.
+- Fahrzeug-App zeigt Besitz, Zustand, Standort und aktives Fahrzeug.
+- Keine echten Zahlungen oder realen Kontodaten.
+
+## Himmel, Tageszeit und Wetter
+- Zeitgesteuerter Tagesablauf mit Morgendämmerung, Sonnenaufgang, Mittag, Golden Hour, Sonnenuntergang und Nacht.
+- Sonne bewegt sich passend zur Spielzeit; Himmelshelligkeit und Farbtemperatur ändern sich kontinuierlich.
+- Mond und Sterne werden nachts sichtbar und verblassen mit zunehmender Dämmerung.
+- Wolkenbewegung, Nebel, Bewölkung und Regen mit sanften Übergängen.
+- Straßen werden bei Regen über Material-Wetness und Pfützen sichtbar nass; Beleuchtung und Reflexionen müssen bei Tag und Nacht geprüft werden.
+- Straßenlaternen und Fahrzeugbeleuchtung schalten abhängig von Lichtverhältnissen.
+- Zieltechnik: Sky Atmosphere, Directional Light, Volumetric Clouds (mit Performance-Option), Lumen und skalierbare Schatten. Einstellungen müssen auf Zielhardware profiliert werden.
+
+## Rettungsdienst und andere Einsatzkräfte
+Polizei, Feuerwehr und Rettungsdienst bekommen getrennte Einsatzfahrzeuge und einen nachvollziehbaren Ablauf: Meldung, Zuweisung, Anfahrt, Eintreffen, Absicherung, Hilfe und Rückkehr. Verkehrsteilnehmer sollen Einsatzfahrzeugen Platz machen. Rettungsdienst-Szenen bleiben nicht-grafisch; NPCs erhalten Hilfe, ohne explizite Verletzungsdarstellungen.
+
+Mögliche Ereignisse: kleinere Verkehrsstörung, medizinischer Notfall, fiktiver Gebäudebrand und ÖPNV-Ausfall. Ereignisse müssen begrenzt, reproduzierbar testbar und nach einer Abklingzeit erneut auslösbar sein.
 
 ## Produktionsreihenfolge
-1. Startmenü und Spielerbewegung.
-2. Smartphone-Grundmenü mit Karte und ÖPNV-App.
-3. Eine Buslinie, eine Haltestelle und Ticketkauf mit Spielgeld.
-4. Missionen 1–4 mit Dialogen und gespeicherten Zielen.
-5. NPC-Tagesabläufe und verpasste Busse.
-6. Weitere Kapitel, Cutscenes und verzweigte Entscheidungen.
+1. Startmenü, Spielerbewegung und eine kleine spielbare Zone.
+2. Tag-Nacht-Zyklus mit Sonne, Mond, Sternen und automatischem Stadtlicht.
+3. Smartphone-Grundmenü mit Karte, Benachrichtigungen und Personalisierung.
+4. Geldsystem, Garage und ein funktionierender Fahrzeugkauf mit wenigen Testfahrzeugen.
+5. Wetter mit Regen und nassen Straßen.
+6. Eine getestete Rettungsdienst-Situation mit Dispatch, Anfahrt und Abschluss.
+7. Danach weitere Apps, Fahrzeugmodelle, NPC-Tagesabläufe und Missionen.
 
-Konflikte und Spannung entstehen über Dialog, Zeitdruck, Verkehr, Rettungsaufgaben und Hilfsmissionen.
+## Daten- und Speichermodell
+Jede Mission, App, Fahrzeugdefinition und Wetterkonfiguration sollte über Data Assets/Data Tables oder klar versionierte Datenstrukturen eingebunden werden. Spielgeld, Besitz, aktive Fahrzeuge, Handy-Design und Fortschritt gehören in ein SaveGame-System. Kauftransaktionen müssen atomar sein: erst Guthaben prüfen, dann genau einmal abbuchen und Besitz eintragen; bei Fehlern darf kein Geld verloren gehen.
+
+## Qualitätssicherung
+- Zeitübergänge und Wetterwechsel an festen Testzeiten prüfen.
+- Tag/Nacht mit Innenräumen, Fahrzeuglichtern, Schatten und Reflexionen testen.
+- Smartphone auf Tastatur/Maus und Controller prüfen; jede App muss sauber schließen und öffnen.
+- Fahrzeugkauf mit zu wenig Geld, ausreichendem Geld und schnellem Doppelklick testen.
+- Rettungsdienst bei blockierter Straße, mehreren Ereignissen und leerer Einsatzfahrzeug-Flotte testen.
+- Spielstand speichern, schließen, erneut öffnen und alle Zustände vergleichen.
+- Erst nach Tests in Unreal als implementiert markieren.
