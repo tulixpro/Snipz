@@ -153,8 +153,10 @@ int main() {
     weather.temperature_c = 19.0;
     environment.set_weather_target(weather, 4.0);
     WindSystem wind;
-    wind.set_base_wind(235.0, 3.5);
-    wind.set_gust_strength(0.25);
+    // A steady coastal breeze keeps vegetation visibly alive without violent motion.
+    wind.set_base_wind(235.0, 6.0);
+    wind.set_gust_strength(0.38);
+    wind.set_turbulence(0.28);
 
     float worldTime = 0.0f;
     GraphicsPreset graphicsPreset = GraphicsPreset::High;
@@ -825,8 +827,12 @@ int main() {
                     const float x=-600.0f+((i%3)-1)*30.0f;
                     const float dx=x-camera.position.x, dz=z-camera.position.z;
                     if (dx*dx+dz*dz > renderDistance*renderDistance) continue;
-                    const float sway=std::sin(worldTime*1.35f+i*1.71f)*2.0f;
-                    DrawModelEx(coastalPalmModel,{x,0.0f,z},{0,1,0},sway,{1.0f,1.08f,1.0f},WHITE);
+                    const auto localWind = wind.sample(x, z);
+                    const float gust = static_cast<float>(localWind.vegetation_sway);
+                    const float sway = std::sin(worldTime*1.05f+i*1.71f)*6.5f*gust
+                                     + std::sin(worldTime*0.47f+i*0.83f)*1.4f*gust;
+                    // Rotate around a horizontal axis so the palm leans with the breeze, rather than spinning in place.
+                    DrawModelEx(coastalPalmModel,{x,0.0f,z},{0,0,1},sway,{1.0f,1.08f,1.0f},WHITE);
                 }
             }
             // Waterfront hotels use the detailed multi-floor glTF facade module.
