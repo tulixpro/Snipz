@@ -3,6 +3,7 @@
 #include "frankfurt_life/WorldEnvironment.hpp"
 #include "frankfurt_life/WindSystem.hpp"
 #include "frankfurt_life/VehicleDamage.hpp"
+#include "frankfurt_life/RenderQuality.hpp"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -50,6 +51,7 @@ int main() {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
     InitWindow(1440, 900, "FRANKFURT LIFE - PC Prototype");
     SetTargetFPS(60);
+    SetWindowMinSize(960, 600);
     SetExitKey(KEY_NULL);
 
     // Loading screen: staged initialization of the first procedural city slice.
@@ -97,6 +99,14 @@ int main() {
     wind.set_gust_strength(0.25);
 
     float worldTime = 0.0f;
+    GraphicsPreset graphicsPreset = GraphicsPreset::High;
+    RenderQualitySettings graphics = make_render_settings(graphicsPreset);
+    const auto applyGraphicsPreset = [&]() {
+        graphics = make_render_settings(graphicsPreset);
+        SetTargetFPS(60);
+    };
+    float renderDistance = 1800.0f;
+    int facadeStep = 1;
     // Playable prototype vehicle. This is a first gameplay integration, not a finished car simulator.
     Vector3 carPosition{0.0f, 1.0f, -35.0f};
     float carSpeed = 0.0f;
@@ -112,6 +122,10 @@ int main() {
     float alarmTimer = 0.0f;
     std::string vehicleMessage = "Nahe am geparkten Auto: E druecken";
     while (!WindowShouldClose()) {
+        if (IsKeyPressed(KEY_FIVE)) { graphicsPreset = GraphicsPreset::Low; applyGraphicsPreset(); renderDistance = 850.0f; facadeStep = 3; }
+        if (IsKeyPressed(KEY_SIX)) { graphicsPreset = GraphicsPreset::Medium; applyGraphicsPreset(); renderDistance = 1250.0f; facadeStep = 2; }
+        if (IsKeyPressed(KEY_SEVEN)) { graphicsPreset = GraphicsPreset::High; applyGraphicsPreset(); renderDistance = 1800.0f; facadeStep = 1; }
+        if (IsKeyPressed(KEY_EIGHT)) { graphicsPreset = GraphicsPreset::Ultra; applyGraphicsPreset(); renderDistance = 2600.0f; facadeStep = 1; }
         const float dt = GetFrameTime();
         worldTime += dt;
         if (IsKeyPressed(KEY_ESCAPE)) EnableCursor();
@@ -187,6 +201,8 @@ int main() {
 
         const float daylight = (float)env.daylight;
         Color sky = MixColor(Color{8,12,30,255}, Color{105,170,220,255}, daylight);
+        const float sunWarmth = std::clamp(1.0f - std::abs((float)env.local_hour - 17.5f) / 3.0f, 0.0f, 1.0f);
+        sky = MixColor(sky, Color{226,151,105,255}, sunWarmth * (float)daylight * 0.28f);
         if (env.cloud_cover > 0.6) sky = MixColor(sky, Color{90,99,112,255}, (float)env.cloud_cover*0.55f);
         BeginDrawing();
         ClearBackground(sky);
@@ -215,6 +231,9 @@ int main() {
                 }
             }
             for (const auto& b: buildings) {
+                const float bx = b.p.x - camera.position.x;
+                const float bz = b.p.z - camera.position.z;
+                if (bx*bx + bz*bz > renderDistance*renderDistance) continue;
                 DrawCubeV(b.p,b.size,b.color);
                 DrawCubeWiresV(b.p,b.size,Color{45,48,54,255});
                 // Repeated facade windows: varied lit interiors make the skyline less uniform.
@@ -222,7 +241,7 @@ int main() {
                 const int bays = std::max(2, (int)(b.size.x / 7.0f));
                 for (int floor=0; floor<floors; ++floor) {
                     const float wy = b.p.y - b.size.y*0.5f + 5.0f + floor*10.0f;
-                    for (int bay=0; bay<bays; ++bay) {
+                    for (int bay=0; bay<bays; bay+=facadeStep) {
                         const float wx = b.p.x - b.size.x*0.5f + 4.0f + bay*6.0f;
                         const bool lit = ((floor*13 + bay*7 + (int)b.p.x) % 9) == 0;
                         const Color glass = lit ? Color{220,190,128,255} : Color{61,105,129,255};
@@ -233,7 +252,7 @@ int main() {
                 for (int floor=0; floor<floors; ++floor) {
                     const float wy = b.p.y - b.size.y*0.5f + 5.0f + floor*10.0f;
                     const int sideBays = std::max(2,(int)(b.size.z/7.0f));
-                    for (int bay=0; bay<sideBays; ++bay) {
+                    for (int bay=0; bay<sideBays; bay+=facadeStep) {
                         const float wz=b.p.z-b.size.z*0.5f+4.0f+bay*6.0f;
                         DrawCubeV({b.p.x+b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
                         DrawCubeV({b.p.x-b.size.x*0.501f,wy,wz},{0.18f,3.8f,2.5f},{72,119,143,255});
@@ -242,6 +261,9 @@ int main() {
             }
             // Building details: parapets, rooftop plant rooms, shopfront glazing and balcony bands.
             for (const auto& b: buildings) {
+                const float bx = b.p.x - camera.position.x;
+                const float bz = b.p.z - camera.position.z;
+                if (bx*bx + bz*bz > renderDistance*renderDistance) continue;
                 const float top=b.p.y+b.size.y*0.5f;
                 const std::uint32_t hash=CityHash((int)b.p.x,(int)b.p.z,11);
                 DrawCubeV({b.p.x,top+0.65f,b.p.z},{b.size.x+0.7f,1.3f,b.size.z+0.7f},Color{75,79,84,255});
@@ -423,6 +445,10 @@ int main() {
         EndMode3D();
         DrawRectangle(18,18,390,116,Color{0,0,0,155});
         DrawText("FRANKFURT LIFE",32,30,22,RAYWHITE);
+        const char* qualityName = graphicsPreset==GraphicsPreset::Low ? "LOW" :
+            (graphicsPreset==GraphicsPreset::Medium ? "MEDIUM" :
+            (graphicsPreset==GraphicsPreset::High ? "HIGH" : "ULTRA"));
+        DrawText(TextFormat("Grafik: %s | Sichtweite: %.1f km", qualityName, renderDistance/1000.0f),32,174,14,SKYBLUE);
         DrawText(TextFormat("Zeit: %02d:%02d | Tag %d", (int)env.local_hour,(int)((env.local_hour-(int)env.local_hour)*60),env.day_of_year),32,60,17,LIGHTGRAY);
         DrawText(TextFormat("Wind: %.1f m/s | Wolken: %.0f%%",env.wind_mps,env.cloud_cover*100),32,84,17,LIGHTGRAY);
         if (driving) {
@@ -431,6 +457,7 @@ int main() {
             DrawText("W/S Gas/Bremse  A/D Lenken  F Aussteigen", 32, 156, 14, SKYBLUE);
         } else {
             DrawText("1 Klar  2 Regen  3 Schnee  4 Nebel | WASD bewegen | F Fahrzeug",32,112,14,SKYBLUE);
+            DrawText("Grafik: 5 Niedrig  6 Mittel  7 Hoch  8 Ultra",32,194,14,SKYBLUE);
         }
         if (vehicleAcquired) {
             DrawRectangle(18, GetScreenHeight()-76, 520, 48, Color{0,0,0,165});
