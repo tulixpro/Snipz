@@ -1,4 +1,4 @@
-name: Build FRANKFURT LIFE (Windows) - Pedestrian Zone
+name: Build FRANKFURT LIFE (Windows) - Job Form and City
 
 on:
   workflow_dispatch:
