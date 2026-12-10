@@ -119,3 +119,55 @@ Ampeln brauchen einen eindeutigen Zustandsautomaten (Rot → Rot/Gelb → Grün 
 7. Fahrzeug- und NPC-Zahlen stufenweise erhöhen; erst nach Messung freigeben.
 
 Ein grüner Editor-Viewport allein ist kein vollständiger Test. Dieses Repository kann den Unreal Editor nicht fernsteuern; die Tests müssen auf dem PC des Entwicklers ausgeführt werden. Die 100 Fahrzeugmodelle, die vollständig begehbare Stadt und die Ereignissimulation sind Entwicklungsziele, keine bereits implementierten Funktionen.
+
+
+## 12. Größere Fahrzeug-Auswahl und zusätzliche Asset-Kandidaten
+
+Die 13 City-Sample-Fahrzeuge sind nur die erste realistische Fahrphysik-Referenz. Weitere Fab-Kandidaten zur Prüfung:
+
+- [Vehicle Variety Pack — 5 kostenlose, fahrbare Fahrzeuge mit Innenräumen](https://www.fab.com/listings/dc1ada50-2523-44b1-b0e2-a72d14076fb4): Sportwagen, Hatchback, Pickup, SUV und Kasten-Lkw.
+- [Vehicle Variety Pack Volume 2 — 4 kostenlose, fahrbare Fahrzeuge mit Innenräumen](https://www.fab.com/listings/591e3b3f-9d49-4cd2-8e28-d471c1a10cab): Limousine, Liefer-Lkw, SUV und Campervan.
+- [Everyday Vehicles Pack — 35 Assets](https://www.fab.com/listings/b74407df-f96b-4d09-a725-2e6d00ccbf97): laut Beschreibung 27 Fahrzeugmodelle plus 8 Straßen-/Garagenobjekte, darunter Pkw, Lieferfahrzeuge, Busse, Feuerwehr und Rettungswagen. Preis und Lizenz vor dem Kauf prüfen.
+- [Lowpoly City Vehicles — 84 stilisierte Fahrzeuge](https://www.fab.com/listings/755bc32f-870b-425e-b3f5-8fbe40ee79f3): sehr breite Auswahl von Fahrrädern und Pkw bis Bus, Tram, Metro, Schiff und Flugzeug. **Nicht fotorealistisch**, ohne LODs und ohne Animation/Rigging laut Listing; daher höchstens für entfernte Hintergrundfahrzeuge oder als Platzhalter verwenden, nicht als Kern der realistischen Nahbereichsflotte.
+
+Diese Pakete dürfen nicht einfach addiert und als 100 fertige, einzigartige, realistische Autos gezählt werden: Kategorien überschneiden sich, manche Assets sind stilisiert, einige sind nur statische Meshes und die Lizenz-/Engine-Kompatibilität muss geprüft werden. Ziel bleibt eine kuratierte Bibliothek mit mindestens 100 eigenständigen, glaubwürdigen Fahrzeugmodellen. Vor Import jedes Modell in einer Asset-Tabelle erfassen und Dubletten aussortieren.
+
+### Fahrzeugklassen für die vollständige Bibliothek
+- 35–45 Pkw-Modelle: Kleinstwagen, Kleinwagen, Kompaktklasse, Limousinen, Kombis, Coupés, Cabrios, SUVs und sportliche Fahrzeuge.
+- 10–15 Nutzfahrzeuge: Lieferwagen, Kastenwagen, Pick-ups, Abschleppwagen und Kleintransporter.
+- 10–15 schwere Fahrzeuge: verschiedene Lkw, Sattelzugmaschinen, Anhänger, Müllfahrzeuge und Baustellenfahrzeuge.
+- 8–12 Busse: Stadtbusse, Gelenkbusse, Elektrobusse, Überlandbusse und Reisebusse.
+- 8–12 Zweiräder: Fahrräder, E-Bikes, Motorroller und Motorräder.
+- 10–15 öffentliche und kommunale Fahrzeuge: Taxi, Polizei-, Feuerwehr-, Rettungs-, Straßenreinigungs- und Servicefahrzeuge.
+- Zusätzlich separate Schienenfahrzeuge: S-Bahn, Regionalzug, Tram und Güterzug.
+
+Die Zahlen sind Beschaffungsziele und keine bereits vorhandenen Assets. Für den realistischen Stil müssen Nahbereichsfahrzeuge hochwertige Materialien, Innenräume, korrekte Räder, Beleuchtung, LODs und passende Fahrphysik besitzen. Vereinfachte/stilisierte Modelle dürfen nicht unbemerkt mit den fotorealistischen Kernfahrzeugen vermischt werden.
+
+## 13. Fahrzeug-Interaktionen und fiktive Diebstahl-Szenen
+
+Fahrzeuge erhalten ein Interaktionssystem mit verschlossenen/unverschlossenen Zuständen, Besitzstatus, Alarmzustand und NPC-Reaktionen. Für eine fiktive Mission kann eine kurze, nicht-anleitende Animation abgespielt werden: Spieler startet eine abstrakte Interaktion, Kamera zeigt eine kurze inszenierte Szene, danach wechselt das Spiel in den Fahrmodus oder bricht die Aktion bei einer Reaktion ab. Keine realistischen Anleitungen, Werkzeuge, Schließsystem-Umgehung oder technische Schritte zum unerlaubten Öffnen/Starten eines echten Autos darstellen.
+
+Mögliche Spielreaktionen:
+- Fahrzeughupe oder Alarm als abstrakter Spieleffekt;
+- Besitzer/NPC bemerkt die Situation, ruft Hilfe oder entfernt sich;
+- Passanten schauen hin, halten Abstand oder verständigen die Polizei;
+- Polizei erhält einen fiktiven Einsatzhinweis und fährt zum markierten Ereignis;
+- Fahndungs-/Konsequenzsystem mit verständlichem Spielstatus, Abklingzeit und Auswirkungen auf Missionen;
+- Fahrzeugbesitz, Rückgabe, Abschleppen und Parkpositionen werden im Spielstand gespeichert.
+
+Die Animation soll filmisch und spielmechanisch funktionieren, nicht reale Vorgehensweisen nachbilden.
+
+## 14. NPC-Reaktionen als Zustands- und Ereignissystem
+
+NPCs erhalten kontextabhängige Reaktionszustände, beispielsweise Alltag, aufmerksam, überrascht, besorgt, ausweichend, Hilfe holen und beruhigt. Auslöser können laute Geräusche, ein Verkehrsunfall, ein Feuer, ein Einsatzfahrzeug, eine Verspätung oder ein sichtbarer Regelverstoß sein.
+
+- Reaktionen unterscheiden sich nach Rolle und Situation: Fahrgäste, Ladenpersonal, Anwohner, Radfahrer und Verkehrsteilnehmer.
+- NPCs können stehen bleiben, Abstand nehmen, andere warnen, einen sicheren Ort aufsuchen oder Hilfe rufen.
+- Rettungs- und Einsatzkräfte bekommen eigene Wegfindung, Ankunft, Absicherung und Abschlussanimationen.
+- Reaktionen müssen priorisiert und begrenzt werden, damit nicht die ganze Stadt gleichzeitig dieselbe Animation startet.
+- Keine grafischen Verletzungsdarstellungen; Notfälle werden zurückhaltend und nicht explizit inszeniert.
+
+## 15. Ausrüstung und Konflikte — sichere Spielgestaltung
+
+Keine Waffen-Kauf-, Waffeninventar- oder Waffenhandhabungsfunktion für dieses Projekt einplanen. Spannung und Konflikte können stattdessen über Dialoge, Verfolgungs-/Fluchtmissionen ohne Waffen, Alarmanlagen, Absperrungen, Beweissuche, Verhandlungen und Rettungsaufgaben entstehen. So bleiben die Ereignisse spielbar, ohne Waffen oder deren Einsatz nachzubilden.
+
