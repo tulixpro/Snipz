@@ -1,95 +1,79 @@
-# FRANKFURT LIFE — Unreal Engine 5.8.4 prototype
+# FRANKFURT LIFE — Entwicklungsprojekt
 
-**Status: early prototype. This is not a finished game or a finished realistic city.**
+**Zwei getrennte Entwicklungswege:**
 
-The project descriptor is content-only (no C++ module is required). It has not been opened, compiled, profiled, or tested in an Unreal Editor session by the assistant. Always keep a backup before running editor scripts.
+- **[Standalone-PC-Prototyp ohne Game-Engine](FRANKFURT_LIFE_PC/FrankfurtLife.html)** – eine einzelne Offline-HTML-Datei zum lokalen Spielen. [Startanleitung und Sicherheitsinfos](FRANKFURT_LIFE_PC/START_HIER_DE.md).
+- **[Unreal-Engine-5.8.4-Projekt](FrankfurtLife.uproject)** – separater technischer Greybox-Prototyp; benötigt Unreal Engine.
 
-## Current repository contents
+Der Standalone-Prototyp ist ein früher 2D-Aufbau und kein fertiges fotorealistisches 3D-Open-World-Spiel. Die Unreal-Projektdateien und die HTML-Spielversion sind getrennte Builds.
 
-- `FrankfurtLife.uproject`: Unreal Engine 5.8 project descriptor.
-- `Content/Python/BuildFrankfurtLifeBlockout.py`: creates a rough, editable layout from Unreal's built-in cube mesh. This is only a greybox and is not realistic art.
-- `Content/Python/BuildFrankfurtLifeSunset.py`: experimental visual script. **Do not run it for now**; it may remove generated map actors before material creation succeeds.
-- `Content/Python/InspectFrankfurtLife.py`: read-only project/level diagnostic. It does not delete or change actors.
+---
 
-## Recommended realistic-world foundation
+# Unreal Engine 5.8.4 – technischer Prototyp
 
-Use Epic's official **City Sample** as a separate source project, then migrate only the compatible assets and example systems that the project actually needs.
+**Status: frühes Prototyp-Projekt. Nicht als fertiges Spiel ausgeben.**
 
-1. In Epic Games Launcher or Fab, find the official **City Sample** by Epic Games.
-2. Check that the listing offers an Unreal Engine 5.8-compatible version, then add/download it to your library.
-3. Open City Sample separately first. Do not overwrite this project or copy the whole sample over it.
-4. Explore its city/PCG examples and test performance on your PC.
-5. Migrate selected assets into this project using Unreal's Content Browser **Asset Actions → Migrate**. Keep the original folder structure and required dependencies.
-6. Build an original Frankfurt-inspired layout: Main river, skyline, old town, port, rail corridor, stations, residential and industrial districts.
+Das Projekt wurde vom Assistenten nicht in einer lokalen Unreal-Editor-Sitzung geöffnet, kompiliert, profiliert oder getestet. Vor Editor-Skripten immer eine Sicherung anlegen.
 
-Official references:
-- City Sample on Fab: https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68
-- Epic's UE5.8 City Sample update: https://www.unrealengine.com/learning/city-sample-gets-a-major-update-with-pcg-and-unreal-mcp-workflows
-- Epic free content guide: https://dev.epicgames.com/documentation/en-us/unreal-engine/free-epic-games-content-for-unreal-engine
+## Aktuelle Repository-Inhalte
 
-**Important:** City Sample is a technical sample, not a ready-made Frankfurt map. Some systems and examples may be experimental or require extra setup. Verify the license and engine compatibility on each Fab listing. Do not redistribute purchased/downloaded asset files in this public repository.
+- `FrankfurtLife.uproject`: Unreal Engine 5.8-Projektbeschreibung.
+- `Content/Python/BuildFrankfurtLifeBlockout.py`: erstellt ein grobes, editierbares Layout aus Unreal-Standardwürfeln (Greybox, keine realistische Grafik).
+- `Content/Python/BuildFrankfurtLifeSunset.py`: experimentelles Visual-Skript. **Derzeit nicht ausführen**; es kann generierte Map-Objekte entfernen, bevor die Materialerstellung erfolgreich ist.
+- `Content/Python/InspectFrankfurtLife.py`: rein lesende Projekt-/Leveldiagnose.
 
-## Intended development order
+## Realistische Welt als spätere Grundlage
 
-1. Stabilize the project and create a saved startup map.
-2. Import and test a small set of licensed city/environment assets.
-3. Create one polished vertical slice: a few city blocks, a waterfront/harbor, one station, one enterable shop, a controllable character and a vehicle.
-4. Add traffic signals and pedestrian crossings with tested state logic.
-5. Add a rail route and a controllable train in a contained test section.
-6. Add weather, wet-road materials and reflections; profile quality settings.
-7. Expand the city with World Partition/streaming and HLODs where appropriate.
-8. Add NPC routines, jobs, story missions, interiors and cutscenes.
+Epic City Sample kann als separates Quellprojekt untersucht werden. Nur kompatible, lizenzierte Assets und benötigte Beispielsysteme sollten gezielt migriert werden. City Sample ist keine fertige Frankfurt-Karte; Lizenz und Engine-Kompatibilität jeder Ressource müssen geprüft werden. Keine gekauften oder heruntergeladenen Asset-Dateien in dieses öffentliche Repository hochladen.
 
-## Realism and feature status
+Offizielle Referenzen:
+- City Sample auf Fab: https://www.fab.com/listings/4898e707-7855-404b-af0e-a505ee690e68
+- Epic UE5.8 City Sample Update: https://www.unrealengine.com/learning/city-sample-gets-a-major-update-with-pcg-and-unreal-mcp-workflows
+- Epic Free Content Guide: https://dev.epicgames.com/documentation/en-us/unreal-engine/free-epic-games-content-for-unreal-engine
 
-Not implemented just by having this repository:
-- photorealistic scanned buildings/roads/foliage;
-- enterable, furnished shops and interiors;
-- working traffic lights, stop-sign rules or traffic simulation;
-- passenger trains, stations or train gameplay;
-- rain accumulation, puddles or wet-road reflections;
-- vehicle deformation, NPC schedules, jobs, story or cutscenes;
-- a finished start menu or three-camera gameplay switching.
+## Geplante Reihenfolge
 
-Those features need real Unreal assets, Blueprints/C++ gameplay systems, level design, animation, sound and in-editor testing. The goal is to build them incrementally rather than claim they already work.
+1. Projekt stabilisieren und Startkarte speichern.
+2. Kleine Auswahl lizenzierter Stadt-/Umgebungs-Assets importieren und testen.
+3. Einen polierten Vertical Slice erstellen: wenige Stadtblöcke, Mainufer/Hafen, Bahnhof, ein begehbarer Laden, Spielfigur und Fahrzeug.
+4. Ampeln und Fußgängerüberwege mit geprüfter Zustandslogik ergänzen.
+5. Eine Bahnstrecke und einen Zug in einem begrenzten Testabschnitt ergänzen.
+6. Wetter, nasse Straßen und Reflexionen ergänzen und Qualitätseinstellungen profilieren.
+7. Stadt mit World Partition/Streaming und HLODs erweitern.
+8. NPC-Routinen, Jobs, Story-Missionen, Innenräume und Zwischensequenzen ergänzen.
 
-## Generate the old greybox (optional)
+## Unreal-Funktionsstatus
 
-Only if you want to inspect the rough layout:
-1. Open `FrankfurtLife.uproject` in Unreal Engine 5.8.4.
-2. The enabled Python Editor Script Plugin detects `Content/Python/init_unreal.py` and runs the bootstrap when the editor starts.
-3. On the first run, it creates `/Game/Maps/FL_Main` and generates the editable greybox. On later runs, it loads the saved map instead of rebuilding it.
-4. Check the Output Log for `FRANKFURT LIFE bootstrap` messages. Keep a backup before first run.
+Noch nicht durch dieses Repository implementiert: fotorealistische Gebäude, begehbare Innenräume, Verkehrssimulation, Züge, dynamische Regenpfützen, Fahrzeugdeformation, NPC-Tagesabläufe, Jobs, Story, Cutscenes oder fertiges Startmenü. Dafür braucht es Assets, Blueprints/C++, Leveldesign, Animation, Sound und Tests im Editor.
 
-The greybox generator replaces actors with labels beginning `FL_Map_` and `FL_Blockout_` in the currently open level. The bootstrap creates a dedicated new map before running it. Do not manually rerun the generator in a level containing work you want to preserve.
+## Alte Greybox optional erzeugen
 
-## Project safety
+1. `FrankfurtLife.uproject` in Unreal Engine 5.8.4 öffnen.
+2. Das aktivierte Python Editor Script Plugin führt `Content/Python/init_unreal.py` beim Editorstart aus, sofern der Python-Startup-Ordner korrekt eingerichtet ist.
+3. Beim ersten Lauf wird `/Game/Maps/FL_Main` erstellt und die Greybox generiert.
+4. Output Log prüfen und vor dem ersten Lauf sichern.
 
-- Keep the `main` branch untouched; development is on `frankfurt-life-dev`.
-- Back up the project before running editor scripts.
-- Do not commit large marketplace asset packs or licensed source assets to this repository.
-- This is an original game concept; do not copy proprietary GTA assets, characters, maps, music or branding.
+Der Generator ersetzt Actors mit Labels `FL_Map_` und `FL_Blockout_` im aktuell offenen Level. Nicht manuell in einem Level mit eigenen Arbeiten ausführen.
 
-## Wichtige technische Grenze der Python-Skripte
+## Technische Grenze der Python-Skripte
 
-Die Dateien unter `Content/Python` sind Editor-Werkzeuge für den Aufbau und Import von Inhalten. Sie sind keine Laufzeit-Gameplay-Systeme und laufen nicht als Python-Code im fertigen Spiel. Für spielbare Funktionen wie Fahrzeugsteuerung, Schadensmodell, Smartphone-Apps, Inventar, Musikplayer, NPC-Verhalten und Missionen müssen entsprechende Unreal-Blueprints und/oder C++-Klassen erstellt und im Editor getestet werden. Epic dokumentiert ausdrücklich, dass das Python-Plugin für Editor-Automatisierung gedacht ist und nicht während PIE, Standalone oder in einem gepackten Spiel ausgeführt wird: https://dev.epicgames.com/documentation/en-us/unreal-engine/scripting-the-unreal-editor-using-python
+Dateien unter `Content/Python` sind Editor-Werkzeuge, keine Laufzeit-Gameplay-Systeme. Fahrzeugsteuerung, Schadensmodell, Smartphone-Apps, Inventar, NPC-Verhalten und Missionen müssen als Blueprints/C++ erstellt und im Editor getestet werden. Epic dokumentiert das Python-Plugin als Editor-Automatisierung, nicht als Runtime-Python für ein gepacktes Spiel: https://dev.epicgames.com/documentation/en-us/unreal-engine/scripting-the-unreal-editor-using-python
 
-## Aktueller visueller Stand der Map
+## Visueller Stand der Unreal-Map
 
-Der Map-Generator baut eine große, grobe Frankfurt-inspirierte Greybox aus Standardwürfeln. Straßen, Gebäude, Bahnhof, Busbahnhof, Hafen, Grünflächen, Beleuchtung und geparkte Fahrzeuge sind derzeit überwiegend Platzhalter-Geometrie. Es gibt noch keine fertigen fotorealistischen Gebäude- oder Fahrzeugmodelle, keine echten begehbaren Innenräume und keine funktionsfähige Verkehrssimulation. Die Map wurde nicht in einer lokalen UE-5.8.4-Installation ausgeführt oder visuell abgenommen. Bitte vor weiterem Ausbau in einer Kopie des Projekts testen.
+Der Generator baut eine grobe Frankfurt-inspirierte Greybox aus Standardwürfeln. Straßen, Gebäude, Bahnhof, Busbahnhof, Hafen, Grünflächen und Fahrzeuge sind Platzhalter. Keine fertigen fotorealistischen Modelle, keine echten begehbaren Innenräume und keine funktionsfähige Verkehrssimulation. Nicht lokal in UE 5.8.4 visuell abgenommen.
 
+## Generator-Stabilität
 
-## Technische Optimierung – Map-Generator
+- Engine-Cube-Ressource wird geprüft, bevor generierte Objekte gelöscht werden.
+- Fehlgeschlagene Actor-Spawns werden gezählt und im Output Log gemeldet.
+- Generator meldet Anzahl erzeugter Objekte und Spawn-Fehler.
+- Zeilenumbruch-Escaping wurde korrigiert.
 
-Der Greybox-Generator wurde zusätzlich abgesichert:
-- Die Engine-Cube-Ressource wird geprüft, bevor vorhandene generierte Map-Objekte gelöscht werden.
-- Ein fehlgeschlagener Actor-Spawn wird gezählt und im Output Log gemeldet.
-- Die Anzahl der erzeugten Objekte und Spawn-Fehler wird am Ende ausgegeben.
-- Ein fehlerhaftes Zeilenumbruch-Escaping im Generator wurde korrigiert.
+Das ist keine FPS-Garantie. Für eine große Stadt sind Instanced Static Meshes/HISM, PCG, World Partition und HLODs vorgesehen. Performance muss mit Unreal Insights und Stat-Befehlen gemessen werden.
 
-Das ist eine Stabilitätsverbesserung für das Editor-Werkzeug, keine Garantie für eine bestimmte Bildrate. Der Generator erstellt weiterhin viele einzelne Editor-Actors. Für die spätere große Stadt sollten wiederholte Objekte (z. B. Bäume, Laternen, Straßendetails) auf Instanced Static Meshes/HISM oder PCG umgestellt werden. Gebäude und Stadtteile sollten mit World Partition, HLODs und sinnvollen Streaming-Zellen aufgebaut werden. Erst nach einem UE-Test mit Unreal Insights und Stat-Befehlen lassen sich echte Performance-Engpässe sicher priorisieren.
+## Weitere Design-Spezifikationen
 
-
-## Neue Design-Spezifikation: Tutorial, Missionen, Wasser und NPCs
-
-Die detaillierte Planung liegt in [FRANKFURT_LIFE_TUTORIAL_MISSIONS_WATER_NPCS_DE.md](FRANKFURT_LIFE_TUTORIAL_MISSIONS_WATER_NPCS_DE.md). Sie enthält ein sechsteiliges Tutorial, 15 Missionen, eine Wasser-/Wetterdarstellung für Main und Hafen, NPC-Tagesabläufe und Reaktionszustände sowie Abnahmekriterien für einen spielbaren Vertical Slice. Diese Inhalte sind Planung und noch keine implementierten Spielfunktionen.
+- [Tutorial, Missionen, Wasser und NPC-System](FRANKFURT_LIFE_TUTORIAL_MISSIONS_WATER_NPCS_DE.md) – Planung, noch keine implementierten Spielfunktionen.
+- [Story und Smartphone](FRANKFURT_LIFE_STORY_AND_PHONE.md)
+- [Roadmap für die realistische Welt](FRANKFURT_LIFE_REALWORLD_ROADMAP_DE.md)
