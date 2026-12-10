@@ -11,6 +11,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawCubeV({-880.0f,-0.5f,120.0f},{16.0f,0.3f,3100.0f},Color{226,208,163,255});
     // Boardwalk planks, railings and repeating lamps.
     for(int z=-1450;z<=1650;z+=24) {
+        if(!visible(-700.0f,(float)z,170.0f)) continue;
         DrawCubeV({-700.0f,0.18f,(float)z},{310.0f,0.22f,1.1f},Color{130,91,61,255});
         if(z%96==0) {
             DrawCylinder({-545.0f,2.0f,(float)z},0.12f,0.12f,4.0f,8,Color{54,59,61,255});
@@ -21,6 +22,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     // Pier fingers, mooring posts, small marina slips.
     for(int p=0;p<5;++p) {
         const float z=-900.0f+p*440.0f;
+        if(!visible(-1280.0f,z,280.0f)) continue;
         DrawCubeV({-1280.0f,0.35f,z},{520.0f,0.7f,18.0f},Color{116,83,57,255});
         for(int side=-1;side<=1;side+=2)
             for(int k=0;k<8;++k)
@@ -31,6 +33,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     // Palm trees with curved-looking fronds, varied lean and subtle wind.
     for(int i=0;i<34;++i) {
         const float z=-1500.0f+i*92.0f;
+        if(!visible(-600.0f,z,15.0f)) continue;
         const float sway=std::sin(time*1.35f+i*1.71f)*0.45f;
         const float x=-600.0f+((i%3)-1)*30.0f;
         DrawCylinderEx({x,0,z},{x+sway,10.5f,z},0.48f,0.28f,9,Color{116,86,57,255});
@@ -44,6 +47,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     for(int i=0;i<16;++i) {
         const float z=-1350.0f+i*170.0f;
         const float x=-940.0f+(i%2)*125.0f;
+        if(!visible(x,z,25.0f)) continue;
         DrawCylinder({x,2.0f,z},3.8f,0.15f,0.35f,12,(i%2)?Color{224,95,78,255}:Color{63,139,184,255});
         DrawCylinder({x,1.0f,z},0.10f,0.10f,2.0f,8,Color{220,220,210,255});
         DrawCubeV({x+20.0f,0.5f,z+12.0f},{3.0f,0.35f,7.0f},Color{224,218,194,255});
@@ -53,6 +57,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     // Waterfront hotels: pastel podiums and glowing rooftop signs.
     for(int i=0;i<7;++i) {
         const float x=-350.0f+i*175.0f;
+        if(!visible(x,-420.0f,90.0f)) continue;
         const float h=48.0f+(i%3)*22.0f;
         const Color facade=(i%3==0)?Color{221,177,143,255}:((i%3==1)?Color{188,205,199,255}:Color{213,196,157,255});
         DrawCubeV({x,h*0.5f,-420.0f},{115.0f,h,95.0f},facade);
@@ -60,10 +65,12 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
         for(int floor=0;floor<(int)(h/7);++floor)
             for(int bay=-2;bay<=2;++bay)
                 DrawCubeV({x+bay*18.0f,5.0f+floor*7.0f,-371.8f},{9.0f,3.8f,0.25f},Color{67,126,150,255});
-        DrawText("OCEAN", (int)x-28, (int)(h+8), 13, Fade(Color{255,222,155,255},0.5f+0.5f*(1.0f-daylight)));
+        DrawCubeV({x,h+5.0f,-370.0f},{35.0f,3.0f,0.8f},Color{32,78,94,255});
+        DrawCubeV({x,h+5.0f,-369.4f},{26.0f,0.35f,0.12f},Fade(Color{255,220,150,255},0.45f+0.55f*(1.0f-daylight)));
     }
     // Road markings, drains, manholes and curb paint in the beach-side boulevard.
     for(int z=-1500;z<1700;z+=38) {
+        if(!visible(-390.0f,(float)z,20.0f)) continue;
         DrawCubeV({-390.0f,0.08f,(float)z},{0.5f,0.04f,15.0f},Color{229,218,184,255});
         if(z%152==0) {
             DrawCylinder({-330.0f,0.09f,(float)z},1.15f,1.15f,0.08f,16,Color{67,70,69,255});
@@ -74,6 +81,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     for(int i=0;i<24;++i) {
         const float z=-1450.0f+i*128.0f;
         const float x=-315.0f+(i%2)*62.0f;
+        if(!visible(x,z,25.0f)) continue;
         DrawCubeV({x,0.42f,z},{4.4f,0.18f,1.25f},Color{105,75,53,255});
         DrawCubeV({x,0.72f,z-0.48f},{4.4f,0.75f,0.14f},Color{91,68,51,255});
         DrawCubeV({x+8.0f,0.55f,z+1.5f},{1.0f,1.1f,1.0f},Color{58,68,68,255});
@@ -89,6 +97,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     // Bike lane and protected curb separators along the waterfront avenue.
     DrawCubeV({-250.0f,0.07f,100.0f},{5.0f,0.08f,3000.0f},Color{56,117,99,255});
     for(int z=-1450;z<1550;z+=180) {
+        if(!visible(-250.0f,(float)z,10.0f)) continue;
         DrawLine3D({-250.0f,0.13f,(float)z},{-250.0f,0.13f,(float)z+38.0f},Color{231,235,219,255});
         DrawCubeV({-236.0f,0.4f,(float)z},{0.65f,0.8f,0.65f},Color{188,190,181,255});
     }
@@ -99,11 +108,12 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawCubeV({-414.5f,3.0f,34.8f},{0.12f,2.7f,3.0f},Color{60,69,76,255});
     DrawCubeV({-360.0f,1.5f,48.0f},{8.0f,3.0f,6.0f},Color{207,145,82,255});
     DrawCubeV({-360.0f,3.1f,48.0f},{9.0f,0.35f,6.8f},Color{66,83,91,255});
-    DrawText("JUICE", -378, 38, 13, Color{255,240,205,255});
+    DrawCubeV({-360.0f,2.1f,51.15f},{5.8f,0.8f,0.12f},Color{247,213,147,255});
     // Extra beach dressing: dunes, rock clusters, shells, sea grass and tidal pools.
     for(int i=0;i<42;++i) {
         const float z=-1480.0f+i*74.0f;
         const float x=-1160.0f+std::sin(i*1.73f)*115.0f;
+        if(!visible(x,z,12.0f)) continue;
         const float scale=0.65f+(i%4)*0.22f;
         DrawSphere({x,0.12f,z},scale,Color{133,126,111,255});
         DrawSphere({x+0.22f,0.23f,z-0.18f},scale*0.62f,Color{158,148,127,255});
@@ -122,13 +132,14 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     for(int i=0;i<18;++i) {
         const float z=-1370.0f+i*158.0f;
         const float x=-890.0f+std::sin(i*2.1f)*22.0f;
+        if(!visible(x,z,8.0f)) continue;
         DrawCylinder({x,-0.05f,z},2.4f,3.2f,0.035f,18,Color{83,157,166,190});
         DrawCylinder({x,-0.025f,z},1.6f,2.1f,0.025f,18,Color{117,185,185,170});
         DrawLine3D({x-8.0f,0.015f,z+5.0f},{x+7.0f,0.015f,z+6.5f},Color{224,204,163,180});
     }
     // Lifeguard lookout, rescue ring and beach information board.
     DrawCubeV({-1000.0f,2.1f,690.0f},{5.5f,0.35f,5.0f},Color{231,224,202,255});
-    for(int sx : {-1,1}) for(int sz : {-1,1})
+    for(int sx=-1;sx<=1;sx+=2) for(int sz=-1;sz<=1;sz+=2)
         DrawCylinder({-1000.0f+sx*2.1f,1.05f,690.0f+sz*1.8f},0.13f,0.13f,2.1f,8,Color{190,175,148,255});
     DrawCubeV({-1000.0f,3.45f,690.0f},{5.8f,2.4f,5.2f},Color{224,91,70,255});
     DrawCubeV({-1000.0f,4.75f,690.0f},{6.4f,0.25f,5.8f},Color{246,239,216,255});
@@ -136,10 +147,11 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     DrawTorus({-996.2f,2.2f,686.8f},0.35f,0.10f,12,8,Color{239,86,67,255});
     DrawCubeV({-1085.0f,1.0f,570.0f},{0.18f,2.0f,0.18f},Color{78,75,68,255});
     DrawCubeV({-1085.0f,1.8f,570.0f},{3.0f,1.1f,0.15f},Color{34,105,135,255});
-    DrawText("BEACH INFO", -1100, 562, 12, RAYWHITE);
+    DrawCubeV({-1085.0f,2.05f,570.1f},{2.4f,0.12f,0.08f},Color{243,224,184,255});
     // Outdoor rinse showers and wooden beach access mats.
     for(int i=0;i<5;++i) {
         const float z=-980.0f+i*390.0f;
+        if(!visible(-835.0f,z,55.0f)) continue;
         DrawCylinder({-835.0f,1.55f,z},0.09f,0.09f,3.1f,8,Color{93,112,119,255});
         DrawCylinderEx({-835.0f,3.0f,z},{-835.0f,3.0f,z+0.7f},0.07f,0.07f,8,Color{93,112,119,255});
         DrawCubeV({-850.0f,0.035f,z+28.0f},{2.5f,0.08f,20.0f},Color{143,111,77,255});
@@ -148,6 +160,7 @@ inline void DrawCoastalCitySlice(float time, float daylight, float viewX, float 
     // Marina detail: safety ladders, rope lines and colored navigation markers.
     for(int p=0;p<5;++p) {
         const float z=-900.0f+p*440.0f;
+        if(!visible(-1530.0f,z,70.0f)) continue;
         DrawLine3D({-1530.0f,0.8f,z-7.0f},{-1530.0f,0.8f,z+7.0f},Color{192,184,164,255});
         DrawLine3D({-1528.0f,0.2f,z-7.0f},{-1528.0f,1.4f,z-7.0f},Color{192,184,164,255});
         DrawLine3D({-1528.0f,0.2f,z+7.0f},{-1528.0f,1.4f,z+7.0f},Color{192,184,164,255});
