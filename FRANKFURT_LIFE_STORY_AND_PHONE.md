@@ -99,3 +99,11 @@ Jede Mission, App, Fahrzeugdefinition und Wetterkonfiguration sollte über Data 
 - Rettungsdienst bei blockierter Straße, mehreren Ereignissen und leerer Einsatzfahrzeug-Flotte testen.
 - Spielstand speichern, schließen, erneut öffnen und alle Zustände vergleichen.
 - Erst nach Tests in Unreal als implementiert markieren.
+
+## Fahrräder und E-Scooter
+
+Die Stadt erhält Fahrräder, E-Bikes, Lastenräder und E-Scooter. Geplant sind Fahrradwege, Abstellbügel, Leihroller-Stationen, Ladepunkte und Reparaturständer. Eigene Fahrzeuge werden in der Fahrzeug-App angezeigt; Leihroller können an markierten Stationen fiktiv ausgeliehen und zurückgegeben werden. Ein Akku-Status ist für elektrische Modelle vorgesehen. Die Fahrbarkeit muss mit eigenen Unreal-Pawns/Blueprints umgesetzt und getestet werden; reine 3D-Modelle sind zunächst nur Kulisse.
+
+Die 100 unterschiedlichen Pkw-Modelle bleiben ein separates Ziel. Fahrräder und E-Scooter werden zusätzlich gezählt.
+
+Eine recherchierte Importliste mit Asset-Kandidaten und Lizenz-/Qualitätsprüfung steht in FRANKFURT_LIFE_ASSET_MANIFEST_DE.md.
