@@ -92,6 +92,17 @@ int main() {
     SetWindowMinSize(960, 600);
     SetExitKey(KEY_NULL);
 
+    // Load optimized glTF coastal assets from the bundled assets folder.
+    Model coastalPalmModel = {0};
+    Model waterfrontHotelModel = {0};
+    Model coastalSpeedboatModel = {0};
+    const bool coastalPalmLoaded = FileExists("assets/models/coastal_palm.gltf");
+    const bool waterfrontHotelLoaded = FileExists("assets/models/waterfront_hotel.gltf");
+    const bool coastalSpeedboatLoaded = FileExists("assets/models/coastal_speedboat.gltf");
+    if (coastalPalmLoaded) coastalPalmModel = LoadModel("assets/models/coastal_palm.gltf");
+    if (waterfrontHotelLoaded) waterfrontHotelModel = LoadModel("assets/models/waterfront_hotel.gltf");
+    if (coastalSpeedboatLoaded) coastalSpeedboatModel = LoadModel("assets/models/coastal_speedboat.gltf");
+
     // Loading screen: staged initialization of the first procedural city slice.
     const char* stages[] = {"Initialisiere Grafik...", "Erzeuge Strassennetz...",
         "Baue Skyline und Stadtviertel...", "Lade Umwelt und Tageszeit...", "Bereit."};
@@ -796,7 +807,37 @@ int main() {
                 }
             }
             // The explicit road network below replaces the debug grid to avoid a wireframe-like ground.
-            DrawCoastalCitySlice(worldTime, daylight, camera.position.x, camera.position.z, renderDistance);
+            DrawCoastalCitySlice(worldTime, daylight, camera.position.x, camera.position.z, renderDistance,
+                                 !coastalPalmLoaded, !waterfrontHotelLoaded, !coastalSpeedboatLoaded);
+            // Detailed glTF palm trees replace the original primitive tree blockout.
+            if (coastalPalmLoaded) {
+                for (int i=0;i<34;++i) {
+                    const float z=-1500.0f+i*92.0f;
+                    const float x=-600.0f+((i%3)-1)*30.0f;
+                    const float dx=x-camera.position.x, dz=z-camera.position.z;
+                    if (dx*dx+dz*dz > renderDistance*renderDistance) continue;
+                    const float sway=std::sin(worldTime*1.35f+i*1.71f)*2.0f;
+                    DrawModelEx(coastalPalmModel,{x,0.0f,z},{0,1,0},sway,{1.0f,1.08f,1.0f},WHITE);
+                }
+            }
+            // Waterfront hotels use the detailed multi-floor glTF facade module.
+            if (waterfrontHotelLoaded) {
+                for (int i=0;i<7;++i) {
+                    const float x=-350.0f+i*175.0f;
+                    const float dx=x-camera.position.x, dz=-420.0f-camera.position.z;
+                    if (dx*dx+dz*dz > renderDistance*renderDistance) continue;
+                    DrawModelEx(waterfrontHotelModel,{x,0.0f,-420.0f},{0,1,0},0.0f,{8.2f,3.3f,9.5f},WHITE);
+                }
+            }
+            // Animated glTF speedboat moving slowly through the bay.
+            if (coastalSpeedboatLoaded) {
+                const float boatZ=-520.0f+std::fmod(worldTime*19.0f,1900.0f);
+                const float boatX=-1430.0f+std::sin(worldTime*0.22f)*35.0f;
+                const float bob=std::sin(worldTime*2.2f)*0.18f;
+                const float dx=boatX-camera.position.x, dz=boatZ-camera.position.z;
+                if (dx*dx+dz*dz < renderDistance*renderDistance)
+                    DrawModelEx(coastalSpeedboatModel,{boatX,0.8f+bob,boatZ},{0,1,0},0.0f,{2.1f,1.5f,2.1f},WHITE);
+            }
             DrawWorldExpansion(worldTime,camera.position.x,camera.position.z,renderDistance,env.snow_intensity>0.08);
             DrawBeachKids(worldTime,camera.position.x,camera.position.z);
             for (std::size_t i=0;i<sandFootprints.size();++i) {
@@ -1032,6 +1073,9 @@ int main() {
         }
         EndDrawing();
     }
+    if (coastalPalmModel.meshCount>0) UnloadModel(coastalPalmModel);
+    if (waterfrontHotelModel.meshCount>0) UnloadModel(waterfrontHotelModel);
+    if (coastalSpeedboatModel.meshCount>0) UnloadModel(coastalSpeedboatModel);
     CloseWindow();
     return 0;
 }
